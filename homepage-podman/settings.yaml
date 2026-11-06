@@ -8,15 +8,10 @@ disableUpdateCheck: true
 showStats: false
 statusStyle: "dot"
 layout:
-  Infrastructure:
+  Useful:
     style: row
     columns: 5
-    tab: main
-  Media:
-    style: row
-    columns: 5
-    tab: main
   Other:
     style: row
-    columns: 7
+    columns: 5
     tab: main
