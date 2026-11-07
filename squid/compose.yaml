@@ -2,7 +2,7 @@
 name: squid
 services:
   squid:
-    image: git.holmlab.org/shady/squid:7.2-26.04_edge@sha256:0094613be0c7196632dc210bf5c6269830552ad44aeba110467c5823664f155e
+    image: git.holmlab.org/shady/squid:7.2-26.04_edge@sha256:28d03e9b908b2aab035bffaad9d94dbfb393a869593a73b1274602efdb321211
     container_name: squid
     volumes:
       - /data/config_storage/komodo/etc_komodo/repos/compose_main/squid/squid.conf:/etc/squid/squid.conf:ro
