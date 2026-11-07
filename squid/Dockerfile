@@ -1,3 +1,3 @@
-FROM docker.io/ubuntu/squid:7.2-26.04_edge@sha256:9134914972b6119a2265fd96f694a627c68070a2a6d905d1383cd87f9c2e5cdd
+FROM docker.io/ubuntu/squid:7.2-26.04_edge@sha256:041c64dd14c81548023c9532e4c2fac487e9a3f9f490913b50547d2974722025
 
 COPY squid-log-layer.yaml /var/lib/pebble/default/layers/002-squid-log.yaml
