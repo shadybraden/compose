@@ -31,5 +31,10 @@ services:
       - "homepage.name=qbittorrent"
       - "homepage.icon=/images/qbittorrent.png"
       - "homepage.href=https://qbittorrent.${DOMAIN}/"
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 8G
     security_opt:
       - no-new-privileges:true  # helps to increase security
