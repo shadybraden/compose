@@ -4,7 +4,6 @@ services:
   database-podman:
     image: ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0
     container_name: immich_postgres-podman
-    userns_mode: keep-id:uid=999,gid=999
     volumes:
       - ${HOME}/config_storage/immich-podman/postgres:/var/lib/postgresql/data:z
     environment:
@@ -22,10 +21,14 @@ services:
     restart: "no"
     labels:
       - env=production
+    userns_mode: keep-id:uid=999,gid=999
 
   immich-machine-learning-podman:
     image: ghcr.io/immich-app/immich-machine-learning:v3.3.6
     container_name: immich_machine_learning-podman
+    depends_on:
+      - database-podman
+      - redis-podman
     volumes:
       - model-cache-podman:/cache
     environment:
@@ -35,9 +38,6 @@ services:
       - DB_USERNAME=postgres
       - DB_DATABASE_NAME=immich
       - POSTGRES_PASSWORD=${IMMICH_DB_PASSWORD}
-    depends_on:
-      - database-podman
-      - redis-podman
     networks:
       - intranet-backend
     restart: "no"
