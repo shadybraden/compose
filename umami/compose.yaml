@@ -10,6 +10,7 @@ services:
     environment:
       DATABASE_URL: postgresql://umami:${POSTGRES_PASSWORD}@umami_db:5432/umami
       APP_SECRET: ${APP_SECRET}
+      TWO_FACTOR_ENCRYPTION_KEY: ${TWO_FACTOR_ENCRYPTION_KEY}
       DISABLE_TELEMETRY: 1
       TZ: ${TZ}
       NO_PROXY: localhost
