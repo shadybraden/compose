@@ -2,7 +2,7 @@
 name: kener
 services:
   kener:
-    image: rajnandan1/kener:v4.2.0
+    image: rajnandan1/kener:v4.2.1
     container_name: kener
     depends_on:
       - kener_postgres
