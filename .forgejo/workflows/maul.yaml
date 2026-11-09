@@ -121,7 +121,7 @@ jobs:
 
   Maul-Services:
     needs: [Configure-User-Maul, Service-Detection]
-    if: needs.Detect.outputs.services != ''
+    if: needs.Service-Detection.outputs.services != ''
     runs-on: tools_container
     steps:
       - name: Checkout
@@ -139,7 +139,7 @@ jobs:
 
       - name: Deploy services to Maul via Ansible
         run: |
-          for s in ${{ needs.Detect.outputs.services }}; do
+          for s in ${{ needs.Service-Detection.outputs.services }}; do
             ansible-playbook playbooks/maul_service.yaml -e service="$s"
           done
         env:
