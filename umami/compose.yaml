@@ -9,13 +9,14 @@ services:
         condition: service_healthy
     environment:
       DATABASE_URL: postgresql://umami:${POSTGRES_PASSWORD}@umami_db:5432/umami
-      APP_SECRET: replace-me-with-a-random-string
+      APP_SECRET: ${APP_SECRET}
       DISABLE_TELEMETRY: 1
-    ports:
-      - '0.0.0.0:61074:3000'
+      TZ: ${TZ}
+      NO_PROXY: localhost
+      no_proxy: localhost
     networks:
-      - intranet
-    restart: always
+      - intranet-backend
+    restart: unless-stopped
     healthcheck:
       test: ["CMD-SHELL", "curl http://localhost:3000/api/heartbeat"]
       interval: 5s
@@ -32,7 +33,7 @@ services:
       - "traefik.http.routers.analytics-secure.tls=true"
       - "traefik.http.routers.analytics-secure.service=analytics"
       - "traefik.http.services.analytics.loadbalancer.server.port=3000"  # port of the service.
-      - "traefik.docker.network=intranet"
+      - "traefik.docker.network=intranet-backend"
       - "homepage.group=Other"
       - "homepage.name=analytics"
       - "homepage.icon=/images/umami.png"
@@ -42,7 +43,7 @@ services:
       - no-new-privileges:true  # helps to increase security
 
   umami_db:
-    image: postgres:15.19-alpine3.24  #15.17-alpine3.23  # pinned to 15-alpine https://github.com/umami-software/umami/blob/master/docker-compose.yml
+    image: docker.io/postgres:15.19-alpine3.24  #15.17-alpine3.23  # pinned to 15-alpine https://github.com/umami-software/umami/blob/master/docker-compose.yml
     container_name: umami_db
     volumes:
       - /data/config_storage/umami:/var/lib/postgresql/data
@@ -51,8 +52,8 @@ services:
       POSTGRES_USER: umami
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     networks:
-      - intranet
-    restart: always
+      - intranet-backend
+    restart: unless-stopped
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
@@ -62,5 +63,5 @@ services:
       - no-new-privileges:true  # helps to increase security
 
 networks:
-  intranet:
+  intranet-backend:
     external: true
