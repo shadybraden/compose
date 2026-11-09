@@ -1,5 +1,8 @@
 ---
 http:
+  serversTransports:
+    crafty-transport:
+      insecureSkipVerify: true
   middlewares:
     default-security-headers:
       headers:
