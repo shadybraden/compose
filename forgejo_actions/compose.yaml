@@ -7,6 +7,11 @@ services:
     command: ['dockerd', '-H', 'tcp://0.0.0.0:2375', '--tls=false']
     restart: 'unless-stopped'
     privileged: 'true'
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 8G
 
   runner:
     image: 'data.forgejo.org/forgejo/runner:13.2.1'
@@ -25,3 +30,8 @@ services:
     user: 1001:1001
     links:
       - docker-in-docker
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 8G
