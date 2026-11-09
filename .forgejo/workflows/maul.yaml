@@ -28,66 +28,7 @@ on:
     branches: [main]
 
 jobs:
-  Core:
-    runs-on: tools_container
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7.0.1
-
-      - name: Set up SSH
-        run: |
-          mkdir -p ~/.ssh
-          echo "${{ secrets.CORE_SSH_PRIVATE_KEY }}" > ~/.ssh/id_ed25519
-          chmod 600 ~/.ssh/id_ed25519
-
-      - name: Run Ansible "core"
-        run: |
-          ansible-playbook playbooks/core.yaml
-        env:
-          ANSIBLE_HOST_KEY_CHECKING: "False"
-          ANSIBLE_FORCE_COLOR: "1"
-
-      - name: Notify failure
-        if: failure()
-        run: |
-          curl -X POST https://ntfy.holmlab.org/${{ secrets.NTFY_TOPIC }} \
-            -H "Title: ‼️ Actions failed" \
-            -H "Priority: low" \
-            -d "Workflow '${{ github.workflow }}' failed"
-
-  Maul:
-    needs: Core
-    runs-on: tools_container
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7.0.1
-
-      - name: Set up SSH
-        run: |
-          mkdir -p ~/.ssh
-          echo "${{ secrets.MAUL_SSH_PRIVATE_KEY }}" > ~/.ssh/id_ed25519
-          chmod 600 ~/.ssh/id_ed25519
-
-      - name: Install Ansible collections
-        run: |
-          ansible-galaxy collection install -r requirements.yml
-
-      - name: Run Ansible "maul"
-        run: |
-          ansible-playbook playbooks/maul.yaml
-        env:
-          ANSIBLE_HOST_KEY_CHECKING: "False"
-          ANSIBLE_FORCE_COLOR: "1"
-
-      - name: Notify failure
-        if: failure()
-        run: |
-          curl -X POST https://ntfy.holmlab.org/${{ secrets.NTFY_TOPIC }} \
-            -H "Title: ‼️ Actions failed" \
-            -H "Priority: low" \
-            -d "Workflow '${{ github.workflow }}' failed"
-
-  Detect:
+  Service-Detection:
     runs-on: tools_container
     outputs:
       services: ${{ steps.services.outputs.services }}
@@ -119,6 +60,64 @@ jobs:
           echo "Services to deploy: ${SELECTED:-none}"
           echo "services=$SELECTED" >> "$GITHUB_OUTPUT"
 
+  Configure-Core-Config:
+    runs-on: tools_container
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.CORE_SSH_PRIVATE_KEY }}" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+
+      - name: Run Ansible "core"
+        run: |
+          ansible-playbook playbooks/core.yaml
+        env:
+          ANSIBLE_HOST_KEY_CHECKING: "False"
+          ANSIBLE_FORCE_COLOR: "1"
+
+      - name: Notify failure
+        if: failure()
+        run: |
+          curl -X POST https://ntfy.holmlab.org/${{ secrets.NTFY_TOPIC }} \
+            -H "Title: ‼️ Actions failed" \
+            -H "Priority: low" \
+            -d "Workflow '${{ github.workflow }}' failed"
+
+  Configure-User-Maul:
+    needs: Core
+    runs-on: tools_container
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.MAUL_SSH_PRIVATE_KEY }}" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+
+      - name: Install Ansible collections
+        run: |
+          ansible-galaxy collection install -r requirements.yml
+
+      - name: Run Ansible "maul"
+        run: |
+          ansible-playbook playbooks/maul.yaml
+        env:
+          ANSIBLE_HOST_KEY_CHECKING: "False"
+          ANSIBLE_FORCE_COLOR: "1"
+
+      - name: Notify failure
+        if: failure()
+        run: |
+          curl -X POST https://ntfy.holmlab.org/${{ secrets.NTFY_TOPIC }} \
+            -H "Title: ‼️ Actions failed" \
+            -H "Priority: low" \
+            -d "Workflow '${{ github.workflow }}' failed"
   Maul-Services:
     needs: [Maul, Detect]
     if: needs.Detect.outputs.services != ''
