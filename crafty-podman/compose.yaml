@@ -5,11 +5,11 @@ services:
     image: registry.gitlab.com/crafty-controller/crafty-4:4.11.0
     container_name: crafty_container
     volumes:
-      - ${HOME}/config_storage/crafty/backups:/crafty/backups:z
-      - ${HOME}/config_storage/crafty/logs:/crafty/logs:z
-      - ${HOME}/config_storage/crafty/servers:/crafty/servers:z
-      - ${HOME}/config_storage/crafty/config:/crafty/app/config:z
-      - ${HOME}/config_storage/crafty/import:/crafty/import:z
+      - ${HOME}/config_storage/crafty-podman/backups:/crafty/backups:z
+      - ${HOME}/config_storage/crafty-podman/logs:/crafty/logs:z
+      - ${HOME}/config_storage/crafty-podman/servers:/crafty/servers:z
+      - ${HOME}/config_storage/crafty-podman/config:/crafty/app/config:z
+      - ${HOME}/config_storage/crafty-podman/import:/crafty/import:z
     environment:
       - TZ=${TZ}
     ports:
@@ -56,6 +56,7 @@ services:
       - env=production
     security_opt:
       - no-new-privileges:true  # helps to increase security
+    userns_mode: keep-id:uid=999,gid=999
 
 networks:
   intranet:
