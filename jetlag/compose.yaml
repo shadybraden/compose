@@ -13,6 +13,7 @@ services:
       - no_proxy=localhost
     networks:
       - intranet-backend
+    restart: unless-stopped
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8089/"]
       interval: 30s
