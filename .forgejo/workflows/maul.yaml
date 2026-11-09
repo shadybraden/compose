@@ -118,6 +118,7 @@ jobs:
             -H "Title: ‼️ Actions failed" \
             -H "Priority: low" \
             -d "Workflow '${{ github.workflow }}' failed"
+
   Maul-Services:
     needs: [Configure-User-Maul, Service-Detection]
     if: needs.Detect.outputs.services != ''
