@@ -39,8 +39,8 @@ services:
       - "traefik.http.routers.trek-secure.service=trek"
       - "traefik.http.services.trek.loadbalancer.server.port=3000"  # port of the service.
       - "traefik.docker.network=intranet-backend"
-      - "homepage.group=Other"
-      - "homepage.name=trek"
+      - "homepage.group=Useful"
+      - "homepage.name=Travel"
       - "homepage.icon=/images/trek.png"
       - "homepage.href=https://travel.${DOMAIN}/"
       - env="production"

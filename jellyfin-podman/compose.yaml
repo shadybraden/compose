@@ -26,7 +26,7 @@ services:
       - "traefik.http.routers.jellyfin-secure.service=jellyfin"
       - "traefik.http.services.jellyfin.loadbalancer.server.port=8096"  # port of the service
       - "traefik.docker.network=intranet-backend"
-      - "homepage.group=Media"
+      - "homepage.group=Useful"
       - "homepage.name=Jellyfin"
       - "homepage.icon=/images/jellyfin.png"
       - "homepage.href=https://jellyfin.${DOMAIN}/"
