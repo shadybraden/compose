@@ -1,9 +1,9 @@
 ---
-name: crafty_container
+name: crafty
 services:
   crafty:
     image: registry.gitlab.com/crafty-controller/crafty-4:4.11.0
-    container_name: crafty_container
+    container_name: crafty
     volumes:
       - ${HOME}/config_storage/crafty-podman/backups:/crafty/backups:z
       - ${HOME}/config_storage/crafty-podman/logs:/crafty/logs:z
