@@ -30,7 +30,7 @@ services:
       - "traefik.docker.network=intranet-backend"
       - "homepage.group=Other"
       - "homepage.name=jetlag.shadybraden.com"
-      - "homepage.icon=/images/jetlag.png"
+      - "homepage.icon=/images/jetlag.jpg"
       - "homepage.href=https://jetlag.${DOMAIN}/"
     user: "101:101"
     cap_add:
