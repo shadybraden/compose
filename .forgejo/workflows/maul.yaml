@@ -88,7 +88,7 @@ jobs:
             -d "Workflow '${{ github.workflow }}' failed"
 
   Configure-User-Maul:
-    needs: Core
+    needs: Configure-Core-Config
     runs-on: tools_container
     steps:
       - name: Checkout
@@ -119,7 +119,7 @@ jobs:
             -H "Priority: low" \
             -d "Workflow '${{ github.workflow }}' failed"
   Maul-Services:
-    needs: [Maul, Detect]
+    needs: [Configure-User-Maul, Service-Detection]
     if: needs.Detect.outputs.services != ''
     runs-on: tools_container
     steps:
