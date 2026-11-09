@@ -1,0 +1,39 @@
+---
+name: jellyfin
+services:
+  jellyfin:
+    image: docker.io/jellyfin/jellyfin:12.4
+    container_name: jellyfin
+    volumes:
+      - ${HOME}/config_storage/jellyfin/config:/config:z
+      - ${HOME}/config_storage/jellyfin/cache:/cache:z
+      - ${HOME}/shows:/shows:ro,z
+      - ${HOME}/movies:/movies:ro,z
+    environment:
+      - TZ=${TZ}
+    networks:
+      - intranet-backend
+    restart: unless-stopped
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.jellyfin.entrypoints=http"
+      - "traefik.http.routers.jellyfin.rule=Host(`jellyfin.${DOMAIN}`)"
+      - "traefik.http.middlewares.jellyfin-https-redirect.redirectscheme.scheme=https"
+      - "traefik.http.routers.jellyfin.middlewares=jellyfin-https-redirect"
+      - "traefik.http.routers.jellyfin-secure.entrypoints=https"
+      - "traefik.http.routers.jellyfin-secure.rule=Host(`jellyfin.${DOMAIN}`)"
+      - "traefik.http.routers.jellyfin-secure.tls=true"
+      - "traefik.http.routers.jellyfin-secure.service=jellyfin"
+      - "traefik.http.services.jellyfin.loadbalancer.server.port=8096"  # port of the service
+      - "traefik.docker.network=intranet-backend"
+      - "homepage.group=Media"
+      - "homepage.name=Jellyfin"
+      - "homepage.icon=/images/jellyfin.png"
+      - "homepage.href=https://jellyfin.${DOMAIN}/"
+      - env=production
+    security_opt:
+      - no-new-privileges:true  # helps to increase security
+
+networks:
+  intranet-backend:
+    external: true
