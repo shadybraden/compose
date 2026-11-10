@@ -105,7 +105,7 @@
         "path": "/etc/firewalld/zones/public.xml",
         "contents": {
           "compression": "gzip",
-          "source": "data:;base64,H4sIAAAAAAAC/1SPsU7EMBBE+/uK1dZgJ+gKCjsnuisQOin5AeNsiCXHjtZOIHw9MhYIynk7s6NRl4/Fw06cXAwaW9EgULBxdOFN45an+0e8dCf1GQN1JwCV5si5u22v3lklqyp8pGTZrdnF0PX9FSaOCzw/vUAM/riD6zDc+gpNON5nYhJK/g2VJ7x5gskszh8a3bqfseDSGje2BGYcmVLS2DaiFa1o5MMZ5Y+HeHeWIJiFNKY0/16MtbTmb6Vk6ahL/vnnnNdUEkrWrV8BAAD//2mz05AaAQAA"
+          "source": "data:;base64,H4sIAAAAAAAC/1SPwU7DMBBE7/2K1Z7BTqoeONipuPWAUKX0B4yzIZYcO1o7gfD1yFggepy3Mzsadf6cPWzEycWgsRUNAgUbBxfeNa55fHzCc3dQXzFQdwBQaYqcu+v65p1VsqrCB0qW3ZJdDF3fX2DkOMPL8yvE4PcHuNxu175CE/aPiZiEkv9D5QmvnmA0s/O7RrdsJyy4tMaVLYEZBqaUNLaNaMVRNPJ4QvnrId6cJQhmJo0pTX8XYy0t+UcpWTrqkjv/lPOSSkLJuvU7AAD//wcYnTwaAQAA"
         },
         "mode": 420
       },
