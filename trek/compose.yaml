@@ -2,7 +2,7 @@
 name: trek
 services:
   app:
-    image: mauriceboe/trek:5.1.2
+    image: docker.io/mauriceboe/trek:5.1.2
     container_name: trek
     volumes:
       - /data/config_storage/trek/data:/app/data
