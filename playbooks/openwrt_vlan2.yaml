@@ -11,7 +11,7 @@
     maul_mac: "{{ lookup('env', 'MAUL_MAC') }}"
     squid_ip: 10.1.1.65
     squid_port: 3128
-    maul_443_enabled: true
+    maul_443_enabled: false
   tasks:
     - name: Configure VLAN2 interface
       ansible.builtin.shell: |
