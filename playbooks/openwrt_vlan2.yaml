@@ -33,10 +33,21 @@
         if ! uci -q get dhcp.{{ vlan_network }} >/dev/null; then
           uci set dhcp.{{ vlan_network }}=dhcp
           uci set dhcp.{{ vlan_network }}.interface='{{ vlan_network }}'
-          uci set dhcp.{{ vlan_network }}.start='100'
-          uci set dhcp.{{ vlan_network }}.limit='51'
-          uci set dhcp.{{ vlan_network }}.leasetime='12h'
-          uci add_list dhcp.{{ vlan_network }}.dhcp_option='6,1.1.1.2'
+        fi
+        changed=0
+        want() {
+          key="$1"; val="$2"
+          if [ "$(uci -q get dhcp.{{ vlan_network }}.$key)" != "$val" ]; then
+            uci set dhcp.{{ vlan_network }}.$key="$val"
+            changed=1
+          fi
+        }
+        want start '100'
+        want limit '51'
+        want leasetime '12h'
+        want dhcpv4 'server'
+        want dhcp_option '6,1.1.1.2'
+        if [ "$changed" = 1 ]; then
           uci commit dhcp
           echo changed
         fi
