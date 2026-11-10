@@ -108,6 +108,24 @@ storage:
           export no_proxy="localhost,127.0.0.1,maul.shadybraden.com,.maul.shadybraden.com"
           export NO_PROXY="localhost,127.0.0.1,maul.shadybraden.com,.maul.shadybraden.com"
 
+    - path: /etc/NetworkManager/system-connections/wired-dhcp.nmconnection
+      mode: 0600
+      contents:
+        inline: |
+          [connection]
+          id=wired-dhcp
+          type=ethernet
+          autoconnect=true
+          autoconnect-priority=100
+
+          [ethernet]
+
+          [ipv4]
+          method=auto
+
+          [ipv6]
+          method=disabled
+
     - path: /etc/firewalld/zones/public.xml
       mode: 0644
       overwrite: true
@@ -117,6 +135,11 @@ storage:
           <zone>
             <short>Public</short>
             <description>SSH from LAN only, HTTPS from anywhere.</description>
+            <rule family="ipv4">
+              <source address="10.1.1.0/24"/>
+              <service name="ssh"/>
+              <accept/>
+            </rule>
             <rule family="ipv4">
               <source address="10.1.2.0/24"/>
               <service name="ssh"/>

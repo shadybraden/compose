@@ -101,11 +101,19 @@
         "mode": 420
       },
       {
+        "path": "/etc/NetworkManager/system-connections/wired-dhcp.nmconnection",
+        "contents": {
+          "compression": "gzip",
+          "source": "data:;base64,H4sIAAAAAAAC/0zLzQrCQAxF4f19l0IFcZcnKbOokwsT0MkQU6VvL+IPbj/OWar3zprmvcBUHhbUSVsdyH1QmI3RmVi39E8rGRv/YRphHpa7HOYZWL5TARYb92PBldlc5fW87fQztdt6vlDxDAAA//+72OAYiwAAAA=="
+        },
+        "mode": 384
+      },
+      {
         "overwrite": true,
         "path": "/etc/firewalld/zones/public.xml",
         "contents": {
           "compression": "gzip",
-          "source": "data:;base64,H4sIAAAAAAAC/1SPwU7DMBBE7/2K1Z7BTqoeONipuPWAUKX0B4yzIZYcO1o7gfD1yFggepy3Mzsadf6cPWzEycWgsRUNAgUbBxfeNa55fHzCc3dQXzFQdwBQaYqcu+v65p1VsqrCB0qW3ZJdDF3fX2DkOMPL8yvE4PcHuNxu175CE/aPiZiEkv9D5QmvnmA0s/O7RrdsJyy4tMaVLYEZBqaUNLaNaMVRNPJ4QvnrId6cJQhmJo0pTX8XYy0t+UcpWTrqkjv/lPOSSkLJuvU7AAD//wcYnTwaAQAA"
+          "source": "data:;base64,H4sIAAAAAAAC/6SQMU7EMBBF+z3FaGqwk9UWFHZWdFsgtFJyAeNMiCXHjsZOIJwemQgELVv+5//9pFHn98nDSpxcDBprUSFQsLF34VXjkof7Bzw3B/URAzUHAJXGyLm5Li/eWSX3VHhPybKbs4uhadsLDBwneHp8hhj8dgeXrru2OzRhexuJSSj5e1Q+4cUTDGZyftPo5vWEBRdrXNgSmL5nSkljXYla1KKSxxPK7w7x6ixBMBNpTGn8eTHW0py/kpLF8Q/Z8TbZ3/6Y85zKQsn9sJ8BAAD///DAMfWHAQAA"
         },
         "mode": 420
       },
