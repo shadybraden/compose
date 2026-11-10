@@ -178,7 +178,20 @@
         }
         set_rule ssh-to-vlan src=lan dest=vlan2 proto=tcp dest_port=22 target=ACCEPT
         set_rule vlan2-to-squid-proxy src=vlan2 dest=lan proto=tcp dest_ip={{ squid_ip }} dest_port={{ squid_port }} target=ACCEPT
-        set_rule vlan2-ntp src=vlan2 dest=wan proto=udp dest_port=123 target=ACCEPT
+        ntp_idx=""
+        i=0
+        while uci -q get firewall.@rule[$i] >/dev/null; do
+          if [ "$(uci -q get firewall.@rule[$i].name)" = "vlan2-ntp" ]; then
+            ntp_idx=$i
+            break
+          fi
+          i=$((i+1))
+        done
+        if [ -n "$ntp_idx" ] && [ -n "$(uci -q get firewall.@rule[$ntp_idx].dest)" ]; then
+          uci delete firewall.@rule[$ntp_idx].dest
+          changed=1
+        fi
+        set_rule vlan2-ntp src=vlan2 proto=udp dest_port=123 target=ACCEPT
         set_rule vlan2-router-dhcp-67-68 src=vlan2 proto=udp dest_port='67-68' target=ACCEPT
         if [ "$changed" = 1 ]; then
           uci commit firewall
