@@ -36,7 +36,7 @@
           uci set dhcp.{{ vlan_network }}.start='100'
           uci set dhcp.{{ vlan_network }}.limit='51'
           uci set dhcp.{{ vlan_network }}.leasetime='12h'
-          uci add_list dhcp.{{ vlan_network }}.dhcp_option='6,1.1.1.1'
+          uci add_list dhcp.{{ vlan_network }}.dhcp_option='6,1.1.1.2'
           uci commit dhcp
           echo changed
         fi
