@@ -18,7 +18,7 @@ services:
       - DB_DATABASE_NAME=immich
     networks:
       - intranet-backend
-    restart: "no"
+    restart: unless-stopped
     labels:
       - env=production
     userns_mode: keep-id:uid=999,gid=999
@@ -40,7 +40,7 @@ services:
       - POSTGRES_PASSWORD=${IMMICH_DB_PASSWORD}
     networks:
       - intranet-backend
-    restart: "no"
+    restart: unless-stopped
     healthcheck:
       disable: true
     labels:
@@ -66,7 +66,7 @@ services:
       - '0.0.0.0:48408:2283'
     networks:
       - intranet-backend
-    restart: "no"
+    restart: unless-stopped
     healthcheck:
       disable: true
     labels:
@@ -101,7 +101,7 @@ services:
       - POSTGRES_PASSWORD=${IMMICH_DB_PASSWORD}
     networks:
       - intranet-backend
-    restart: "no"
+    restart: unless-stopped
     healthcheck:
       test: redis-cli ping || exit 1
     labels:
