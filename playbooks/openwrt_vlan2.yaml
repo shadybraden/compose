@@ -132,9 +132,9 @@
             changed=1
           fi
         }
-        want input 'REJECT'
+        want input 'ACCEPT'
         want output 'ACCEPT'
-        want forward 'REJECT'
+        want forward 'ACCEPT'
         want masq '0'
         if ! uci -q get firewall.@zone[$idx].network | tr ' ' '\n' | grep -qx '{{ vlan_network }}'; then
           uci add_list firewall.@zone[$idx].network='{{ vlan_network }}'
@@ -193,6 +193,10 @@
         fi
         set_rule vlan2-ntp src=vlan2 proto=udp dest_port=123 target=ACCEPT
         set_rule vlan2-router-dhcp-67-68 src=vlan2 proto=udp dest_port='67-68' target=ACCEPT
+        set_rule vlan2-to-lan-all src=vlan2 dest=lan proto=all target=ACCEPT
+        set_rule lan-to-vlan2-all src=lan dest=vlan2 proto=all target=ACCEPT
+        set_rule vlan2-to-vlan2-all src=vlan2 dest=vlan2 proto=all target=ACCEPT
+        set_rule vlan2-dhcp-all src=vlan2 proto=udp dest_port='67-68' target=ACCEPT
         if [ "$changed" = 1 ]; then
           uci commit firewall
           echo changed
