@@ -8,7 +8,7 @@ on:
       - 'playbooks/openwrt_vlan2.yaml'
 
 jobs:
-  OpenWRT:
+  OpenWRT-Config:
     runs-on: tools_container
     steps:
       - name: Checkout
