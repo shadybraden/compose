@@ -115,7 +115,7 @@
         uci set firewall.@redirect[-1].proto='tcp'
         uci set firewall.@redirect[-1].target='DNAT'
         uci set firewall.@redirect[-1].family='ipv4'
-        uci set firewall.@redirect[-1].enabled='1'
+        uci set firewall.@redirect[-1].enabled='0'
         uci commit firewall
         echo changed
       register: fw_redirect

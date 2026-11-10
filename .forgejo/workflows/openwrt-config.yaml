@@ -22,7 +22,7 @@ jobs:
 
       - name: Run Ansible "openwrt"
         run: |
-          ansible-playbook playbooks/openwrt_vlan2.yaml
+          ansible-playbook playbooks/openwrt_vlan2.yaml -v
         env:
           ANSIBLE_HOST_KEY_CHECKING: "False"
           MAUL_MAC: "${{ secrets.MAUL_MAC }}"
