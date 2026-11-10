@@ -5,7 +5,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'playbooks/openwrt-config.yaml'
+      - 'playbooks/openwrt_vlan2.yaml'
 
 jobs:
   OpenWRT:
