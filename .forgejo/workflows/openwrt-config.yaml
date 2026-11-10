@@ -1,4 +1,4 @@
-name: Configure and update OpenWRT dnscrypt-proxy and pihole
+name: Configure OpenWRT VLANs ETC.
 
 on:
   workflow_dispatch:
@@ -20,7 +20,7 @@ jobs:
           echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
 
-      - name: Run Ansible "openwrt"
+      - name: Run Ansible "openwrt_vlan2"
         run: |
           ansible-playbook playbooks/openwrt_vlan2.yaml -v
         env:

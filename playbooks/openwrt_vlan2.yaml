@@ -10,6 +10,7 @@
     maul_mac: "{{ lookup('env', 'MAUL_MAC') }}"
     squid_ip: 10.1.1.65
     squid_port: 3128
+    maul_443_enabled: false
   tasks:
     - name: Create VLAN2 interface
       ansible.builtin.shell: |
@@ -102,20 +103,25 @@
     - name: Port-forward 443 from wan to maul
       ansible.builtin.shell: |
         set -e
-        if uci show firewall | grep -q "name='maul 443'"; then
+        desired='{{ '1' if maul_443_enabled else '0' }}'
+        if ! uci show firewall | grep -q "name='maul 443'"; then
+          uci add firewall redirect
+          uci set firewall.@redirect[-1].name='maul 443'
+          uci set firewall.@redirect[-1].src='wan'
+          uci set firewall.@redirect[-1].src_dport='443'
+          uci set firewall.@redirect[-1].dest='vlan2'
+          uci set firewall.@redirect[-1].dest_ip='{{ maul_vlan_ip }}'
+          uci set firewall.@redirect[-1].dest_port='443'
+          uci set firewall.@redirect[-1].proto='tcp'
+          uci set firewall.@redirect[-1].target='DNAT'
+          uci set firewall.@redirect[-1].family='ipv4'
+        fi
+        idx=$(uci show firewall | sed -n "s/^firewall\.@redirect\[\([0-9]*\)\]\.name='maul 443'$/\1/p")
+        current=$(uci -q get firewall.@redirect[$idx].enabled || echo 0)
+        if [ "$current" = "$desired" ]; then
           exit 0
         fi
-        uci add firewall redirect
-        uci set firewall.@redirect[-1].name='maul 443'
-        uci set firewall.@redirect[-1].src='wan'
-        uci set firewall.@redirect[-1].src_dport='443'
-        uci set firewall.@redirect[-1].dest='vlan2'
-        uci set firewall.@redirect[-1].dest_ip='{{ maul_vlan_ip }}'
-        uci set firewall.@redirect[-1].dest_port='443'
-        uci set firewall.@redirect[-1].proto='tcp'
-        uci set firewall.@redirect[-1].target='DNAT'
-        uci set firewall.@redirect[-1].family='ipv4'
-        uci set firewall.@redirect[-1].enabled='0'
+        uci set firewall.@redirect[$idx].enabled="$desired"
         uci commit firewall
         echo changed
       register: fw_redirect
