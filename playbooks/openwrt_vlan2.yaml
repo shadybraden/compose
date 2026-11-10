@@ -1,0 +1,129 @@
+---
+- name: Configure VLAN2 isolation on openwrt
+  hosts: router
+  vars:
+    vlan_network: VLAN2
+    vlan_device: br-lan.2
+    vlan_ip: 10.1.2.1
+    vlan_netmask: 255.255.255.0
+    maul_vlan_ip: 10.1.2.69
+    maul_mac: "{{ lookup('env', 'MAUL_MAC') }}"
+    squid_ip: 10.1.1.65
+    squid_port: 3128
+  tasks:
+    - name: Create VLAN2 interface
+      ansible.builtin.shell: |
+        set -e
+        if ! uci -q get network.{{ vlan_network }} >/dev/null; then
+          uci set network.{{ vlan_network }}=interface
+          uci set network.{{ vlan_network }}.proto='static'
+          uci set network.{{ vlan_network }}.device='{{ vlan_device }}'
+          uci set network.{{ vlan_network }}.ipaddr='{{ vlan_ip }}'
+          uci set network.{{ vlan_network }}.netmask='{{ vlan_netmask }}'
+          uci commit network
+          echo changed
+        fi
+      register: vlan_iface
+      changed_when: "'changed' in vlan_iface.stdout"
+
+    - name: Enable DHCP on VLAN2
+      ansible.builtin.shell: |
+        set -e
+        if ! uci -q get dhcp.{{ vlan_network }} >/dev/null; then
+          uci set dhcp.{{ vlan_network }}=dhcp
+          uci set dhcp.{{ vlan_network }}.interface='{{ vlan_network }}'
+          uci set dhcp.{{ vlan_network }}.start='100'
+          uci set dhcp.{{ vlan_network }}.limit='51'
+          uci set dhcp.{{ vlan_network }}.leasetime='12h'
+          uci add_list dhcp.{{ vlan_network }}.dhcp_option='6,1.1.1.1'
+          uci commit dhcp
+          echo changed
+        fi
+      register: vlan_dhcp
+      changed_when: "'changed' in vlan_dhcp.stdout"
+
+    - name: Static DHCP lease for maul on VLAN2
+      ansible.builtin.shell: |
+        set -e
+        if uci show dhcp | grep -q "ip='{{ maul_vlan_ip }}'"; then
+          exit 0
+        fi
+        uci add dhcp host
+        uci set dhcp.@host[-1].name='maul'
+        uci set dhcp.@host[-1].mac='{{ maul_mac }}'
+        uci set dhcp.@host[-1].ip='{{ maul_vlan_ip }}'
+        uci commit dhcp
+        echo changed
+      when: maul_mac | length > 0
+      register: maul_lease
+      changed_when: "'changed' in maul_lease.stdout"
+
+    - name: Create vlan2 firewall zone
+      ansible.builtin.shell: |
+        set -e
+        if uci show firewall | grep -q "name='vlan2'"; then
+          exit 0
+        fi
+        uci add firewall zone
+        uci set firewall.@zone[-1].name='vlan2'
+        uci set firewall.@zone[-1].input='REJECT'
+        uci set firewall.@zone[-1].output='ACCEPT'
+        uci set firewall.@zone[-1].forward='REJECT'
+        uci set firewall.@zone[-1].masq='0'
+        uci add_list firewall.@zone[-1].network='{{ vlan_network }}'
+        uci commit firewall
+        echo changed
+      register: fw_zone
+      changed_when: "'changed' in fw_zone.stdout"
+
+    - name: Firewall traffic rules for vlan2
+      ansible.builtin.shell: |
+        set -e
+        add_rule() {
+          name="$1"; shift
+          if uci show firewall | grep -q "name='$name'"; then
+            return 0
+          fi
+          uci add firewall rule
+          uci set "firewall.@rule[-1].name=$name"
+          for kv in "$@"; do
+            uci set "firewall.@rule[-1].${kv%%=*}=${kv#*=}"
+          done
+          echo changed
+        }
+        add_rule ssh-to-vlan src=lan dest=vlan2 proto=tcp dest_port=22 target=ACCEPT
+        add_rule vlan2-to-squid-proxy src=vlan2 dest=lan proto=tcp dest_ip={{ squid_ip }} dest_port={{ squid_port }} target=ACCEPT
+        add_rule vlan2-ntp src=vlan2 dest=wan proto=udp dest_port=123 target=ACCEPT
+        add_rule vlan2-router-dhcp-67-68 src=vlan2 proto=udp dest_port='67-68' target=ACCEPT
+        uci commit firewall
+      register: fw_rules
+      changed_when: "'changed' in fw_rules.stdout"
+
+    - name: Port-forward 443 from wan to maul
+      ansible.builtin.shell: |
+        set -e
+        if uci show firewall | grep -q "name='maul 443'"; then
+          exit 0
+        fi
+        uci add firewall redirect
+        uci set firewall.@redirect[-1].name='maul 443'
+        uci set firewall.@redirect[-1].src='wan'
+        uci set firewall.@redirect[-1].src_dport='443'
+        uci set firewall.@redirect[-1].dest='vlan2'
+        uci set firewall.@redirect[-1].dest_ip='{{ maul_vlan_ip }}'
+        uci set firewall.@redirect[-1].dest_port='443'
+        uci set firewall.@redirect[-1].proto='tcp'
+        uci set firewall.@redirect[-1].target='DNAT'
+        uci set firewall.@redirect[-1].family='ipv4'
+        uci set firewall.@redirect[-1].enabled='1'
+        uci commit firewall
+        echo changed
+      register: fw_redirect
+      changed_when: "'changed' in fw_redirect.stdout"
+
+    - name: Reload network, dhcp and firewall
+      ansible.builtin.shell: /etc/init.d/network reload && /etc/init.d/dnsmasq reload && /etc/init.d/firewall reload
+      when: >-
+        vlan_iface.changed or vlan_dhcp.changed or
+        (maul_lease is defined and maul_lease.changed) or
+        fw_zone.changed or fw_rules.changed or fw_redirect.changed
