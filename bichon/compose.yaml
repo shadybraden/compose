@@ -2,7 +2,7 @@
 name: bichon
 services:
   bichon:
-    image: rustmailer/bichon:2.3.2
+    image: rustmailer/bichon:2.4.0
     container_name: bichon
     volumes:
       - /data/config_storage/bichon:/data
