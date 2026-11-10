@@ -6,35 +6,47 @@
     vlan_device: br-lan.2
     vlan_ip: 10.1.2.1
     vlan_netmask: 255.255.255.0
+    vlan_dhcp_dns: 1.1.1.2
     maul_vlan_ip: 10.1.2.69
     maul_mac: "{{ lookup('env', 'MAUL_MAC') }}"
     squid_ip: 10.1.1.65
     squid_port: 3128
     maul_443_enabled: true
   tasks:
-    - name: Create VLAN2 interface
+    - name: Configure VLAN2 interface
       ansible.builtin.shell: |
         set -e
+        changed=0
         if ! uci -q get network.{{ vlan_network }} >/dev/null; then
           uci set network.{{ vlan_network }}=interface
-          uci set network.{{ vlan_network }}.proto='static'
-          uci set network.{{ vlan_network }}.device='{{ vlan_device }}'
-          uci set network.{{ vlan_network }}.ipaddr='{{ vlan_ip }}'
-          uci set network.{{ vlan_network }}.netmask='{{ vlan_netmask }}'
+          changed=1
+        fi
+        want() {
+          key="$1"; val="$2"
+          if [ "$(uci -q get network.{{ vlan_network }}.$key)" != "$val" ]; then
+            uci set network.{{ vlan_network }}.$key="$val"
+            changed=1
+          fi
+        }
+        want proto 'static'
+        want device '{{ vlan_device }}'
+        want ipaddr '{{ vlan_ip }}'
+        want netmask '{{ vlan_netmask }}'
+        if [ "$changed" = 1 ]; then
           uci commit network
           echo changed
         fi
       register: vlan_iface
       changed_when: "'changed' in vlan_iface.stdout"
 
-    - name: Enable DHCP on VLAN2
+    - name: Configure DHCP on VLAN2
       ansible.builtin.shell: |
         set -e
+        changed=0
         if ! uci -q get dhcp.{{ vlan_network }} >/dev/null; then
           uci set dhcp.{{ vlan_network }}=dhcp
-          uci set dhcp.{{ vlan_network }}.interface='{{ vlan_network }}'
+          changed=1
         fi
-        changed=0
         want() {
           key="$1"; val="$2"
           if [ "$(uci -q get dhcp.{{ vlan_network }}.$key)" != "$val" ]; then
@@ -42,11 +54,12 @@
             changed=1
           fi
         }
+        want interface '{{ vlan_network }}'
         want start '100'
         want limit '51'
         want leasetime '12h'
         want dhcpv4 'server'
-        want dhcp_option '6,1.1.1.2'
+        want dhcp_option '6,{{ vlan_dhcp_dns }}'
         if [ "$changed" = 1 ]; then
           uci commit dhcp
           echo changed
@@ -57,84 +70,163 @@
     - name: Static DHCP lease for maul on VLAN2
       ansible.builtin.shell: |
         set -e
-        if uci show dhcp | grep -q "ip='{{ maul_vlan_ip }}'"; then
+        if [ -z "{{ maul_mac }}" ]; then
           exit 0
         fi
-        uci add dhcp host
-        uci set dhcp.@host[-1].name='maul'
-        uci set dhcp.@host[-1].mac='{{ maul_mac }}'
-        uci set dhcp.@host[-1].ip='{{ maul_vlan_ip }}'
-        uci commit dhcp
-        echo changed
-      when: maul_mac | length > 0
+        idx=""
+        i=0
+        while uci -q get dhcp.@host[$i] >/dev/null; do
+          if [ "$(uci -q get dhcp.@host[$i].name)" = "maul" ]; then
+            idx=$i
+            break
+          fi
+          i=$((i+1))
+        done
+        changed=0
+        if [ -z "$idx" ]; then
+          uci add dhcp host
+          idx="$(uci show dhcp | grep -c '^dhcp\.@host\[')"
+          idx=$((idx-1))
+          uci set dhcp.@host[$idx].name='maul'
+          changed=1
+        fi
+        want() {
+          key="$1"; val="$2"
+          if [ "$(uci -q get dhcp.@host[$idx].$key)" != "$val" ]; then
+            uci set dhcp.@host[$idx].$key="$val"
+            changed=1
+          fi
+        }
+        want mac '{{ maul_mac }}'
+        want ip '{{ maul_vlan_ip }}'
+        if [ "$changed" = 1 ]; then
+          uci commit dhcp
+          echo changed
+        fi
       register: maul_lease
       changed_when: "'changed' in maul_lease.stdout"
 
-    - name: Create vlan2 firewall zone
+    - name: Configure vlan2 firewall zone
       ansible.builtin.shell: |
         set -e
-        if uci show firewall | grep -q "name='vlan2'"; then
-          exit 0
+        changed=0
+        idx=""
+        i=0
+        while uci -q get firewall.@zone[$i] >/dev/null; do
+          if [ "$(uci -q get firewall.@zone[$i].name)" = "vlan2" ]; then
+            idx=$i
+            break
+          fi
+          i=$((i+1))
+        done
+        if [ -z "$idx" ]; then
+          uci add firewall zone
+          idx=$((i))
+          uci set firewall.@zone[$idx].name='vlan2'
+          changed=1
         fi
-        uci add firewall zone
-        uci set firewall.@zone[-1].name='vlan2'
-        uci set firewall.@zone[-1].input='REJECT'
-        uci set firewall.@zone[-1].output='ACCEPT'
-        uci set firewall.@zone[-1].forward='REJECT'
-        uci set firewall.@zone[-1].masq='0'
-        uci add_list firewall.@zone[-1].network='{{ vlan_network }}'
-        uci commit firewall
-        echo changed
+        want() {
+          key="$1"; val="$2"
+          if [ "$(uci -q get firewall.@zone[$idx].$key)" != "$val" ]; then
+            uci set firewall.@zone[$idx].$key="$val"
+            changed=1
+          fi
+        }
+        want input 'REJECT'
+        want output 'ACCEPT'
+        want forward 'REJECT'
+        want masq '0'
+        if ! uci -q get firewall.@zone[$idx].network | tr ' ' '\n' | grep -qx '{{ vlan_network }}'; then
+          uci add_list firewall.@zone[$idx].network='{{ vlan_network }}'
+          changed=1
+        fi
+        if [ "$changed" = 1 ]; then
+          uci commit firewall
+          echo changed
+        fi
       register: fw_zone
       changed_when: "'changed' in fw_zone.stdout"
 
     - name: Firewall traffic rules for vlan2
       ansible.builtin.shell: |
         set -e
-        add_rule() {
+        changed=0
+        set_rule() {
           name="$1"; shift
-          if uci show firewall | grep -q "name='$name'"; then
-            return 0
-          fi
-          uci add firewall rule
-          uci set "firewall.@rule[-1].name=$name"
-          for kv in "$@"; do
-            uci set "firewall.@rule[-1].${kv%%=*}=${kv#*=}"
+          idx=""
+          i=0
+          while uci -q get firewall.@rule[$i] >/dev/null; do
+            if [ "$(uci -q get firewall.@rule[$i].name)" = "$name" ]; then
+              idx=$i
+              break
+            fi
+            i=$((i+1))
           done
-          echo changed
+          if [ -z "$idx" ]; then
+            uci add firewall rule
+            idx=$i
+            uci set firewall.@rule[$idx].name="$name"
+            changed=1
+          fi
+          for kv in "$@"; do
+            key="${kv%%=*}"; val="${kv#*=}"
+            if [ "$(uci -q get firewall.@rule[$idx].$key)" != "$val" ]; then
+              uci set firewall.@rule[$idx].$key="$val"
+              changed=1
+            fi
+          done
         }
-        add_rule ssh-to-vlan src=lan dest=vlan2 proto=tcp dest_port=22 target=ACCEPT
-        add_rule vlan2-to-squid-proxy src=vlan2 dest=lan proto=tcp dest_ip={{ squid_ip }} dest_port={{ squid_port }} target=ACCEPT
-        add_rule vlan2-ntp src=vlan2 dest=wan proto=udp dest_port=123 target=ACCEPT
-        add_rule vlan2-router-dhcp-67-68 src=vlan2 proto=udp dest_port='67-68' target=ACCEPT
-        uci commit firewall
+        set_rule ssh-to-vlan src=lan dest=vlan2 proto=tcp dest_port=22 target=ACCEPT
+        set_rule vlan2-to-squid-proxy src=vlan2 dest=lan proto=tcp dest_ip={{ squid_ip }} dest_port={{ squid_port }} target=ACCEPT
+        set_rule vlan2-ntp src=vlan2 dest=wan proto=udp dest_port=123 target=ACCEPT
+        set_rule vlan2-router-dhcp-67-68 src=vlan2 proto=udp dest_port='67-68' target=ACCEPT
+        if [ "$changed" = 1 ]; then
+          uci commit firewall
+          echo changed
+        fi
       register: fw_rules
       changed_when: "'changed' in fw_rules.stdout"
 
     - name: Port-forward 443 from wan to maul
       ansible.builtin.shell: |
         set -e
+        changed=0
         desired='{{ '1' if maul_443_enabled else '0' }}'
-        if ! uci show firewall | grep -q "name='maul 443'"; then
+        idx=""
+        i=0
+        while uci -q get firewall.@redirect[$i] >/dev/null; do
+          if [ "$(uci -q get firewall.@redirect[$i].name)" = "maul 443" ]; then
+            idx=$i
+            break
+          fi
+          i=$((i+1))
+        done
+        if [ -z "$idx" ]; then
           uci add firewall redirect
-          uci set firewall.@redirect[-1].name='maul 443'
-          uci set firewall.@redirect[-1].src='wan'
-          uci set firewall.@redirect[-1].src_dport='443'
-          uci set firewall.@redirect[-1].dest='vlan2'
-          uci set firewall.@redirect[-1].dest_ip='{{ maul_vlan_ip }}'
-          uci set firewall.@redirect[-1].dest_port='443'
-          uci set firewall.@redirect[-1].proto='tcp'
-          uci set firewall.@redirect[-1].target='DNAT'
-          uci set firewall.@redirect[-1].family='ipv4'
+          idx=$i
+          uci set firewall.@redirect[$idx].name='maul 443'
+          changed=1
         fi
-        idx=$(uci show firewall | sed -n "s/^firewall\.@redirect\[\([0-9]*\)\]\.name='maul 443'$/\1/p")
-        current=$(uci -q get firewall.@redirect[$idx].enabled || echo 0)
-        if [ "$current" = "$desired" ]; then
-          exit 0
+        want() {
+          key="$1"; val="$2"
+          if [ "$(uci -q get firewall.@redirect[$idx].$key)" != "$val" ]; then
+            uci set firewall.@redirect[$idx].$key="$val"
+            changed=1
+          fi
+        }
+        want src 'wan'
+        want src_dport '443'
+        want dest 'vlan2'
+        want dest_ip '{{ maul_vlan_ip }}'
+        want dest_port '443'
+        want proto 'tcp'
+        want target 'DNAT'
+        want family 'ipv4'
+        want enabled "$desired"
+        if [ "$changed" = 1 ]; then
+          uci commit firewall
+          echo changed
         fi
-        uci set firewall.@redirect[$idx].enabled="$desired"
-        uci commit firewall
-        echo changed
       register: fw_redirect
       changed_when: "'changed' in fw_redirect.stdout"
 
