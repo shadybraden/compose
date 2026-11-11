@@ -2,7 +2,7 @@
 name: traefik
 services:
   traefik:
-    image: docker.io/traefik:v3.7.17
+    image: docker.io/traefik:v3.7.18
     container_name: traefik
     volumes:
       - ${XDG_RUNTIME_DIR}/podman/podman.sock:/var/run/docker.sock:ro  # rootless podman socket
