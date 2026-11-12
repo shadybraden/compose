@@ -28,13 +28,6 @@ services:
     logging:
       options:
         max-size: 10m
-    cap_drop:
-      - ALL
-    expose:
-      - '9986'
-    mem_limit: 256m
-    pids_limit: 64
-    read_only: true
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.weather.entrypoints=http"
@@ -47,6 +40,13 @@ services:
       - "traefik.http.routers.weather-secure.service=weather"
       - "traefik.http.services.weather.loadbalancer.server.port=9986"  # port of the service.
       - "traefik.docker.network=intranet-backend"
+    cap_drop:
+      - ALL
+    expose:
+      - '9986'
+    mem_limit: 256m
+    pids_limit: 64
+    read_only: true
     security_opt:
       - no-new-privileges:true  # helps to increase security
     tmpfs:
