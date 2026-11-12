@@ -2,11 +2,8 @@
 name: jetlag
 services:
   nginx:
-    image: docker.io/nginx:1.31.8
+    image: git.holmlab.org/shady/jetlag:0.0.1
     container_name: jetlag
-    volumes:
-      - ${HOME}/config_storage/jetlag_map/dist:/usr/share/nginx/html:ro,z
-      - ./default.conf:/etc/nginx/conf.d/default.conf:ro,z  # listen on 8089, non-root cannot bind 80\
     environment:
       - TZ=${TZ}
       - NO_PROXY=localhost
