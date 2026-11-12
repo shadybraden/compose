@@ -46,7 +46,7 @@ services:
       #- "traefik.http.routers.infisical-secure.middlewares=tinyauth"
 
   infisical-db:
-    image: postgres:14.24-alpine3.24  # pinned to 14-alpine - https://raw.githubusercontent.com/Infisical/infisical/main/docker-compose.prod.yml
+    image: postgres:14.25-alpine3.24  # pinned to 14-alpine - https://raw.githubusercontent.com/Infisical/infisical/main/docker-compose.prod.yml
     container_name: infisical-db
     volumes:
       - /data/config_storage/infisical/pg_data:/var/lib/postgresql/data

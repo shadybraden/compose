@@ -62,7 +62,7 @@ services:
       - no-new-privileges:true  # helps to increase security
 
   invidious-db:
-    image: postgres:14.24  # pinned to postgres14 - https://docs.invidious.io/installation/#docker-compose-method-production
+    image: postgres:14.25  # pinned to postgres14 - https://docs.invidious.io/installation/#docker-compose-method-production
     container_name: invidious-db
     volumes:
       - /data/config_storage/invidious/db:/var/lib/postgresql/data
