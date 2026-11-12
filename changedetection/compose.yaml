@@ -1,6 +1,25 @@
 ---
 name: changedetection
 services:
+
+  # Chrome-over-Playwright sidecar for fetching JavaScript-heavy pages (upstream recommended)
+  browser-sockpuppet-chrome:
+    image: dgtlmoon/sockpuppetbrowser:0.0.4  # pinned to latest upstream release (upstream docs use :latest)
+    container_name: browser-sockpuppet-chrome
+    environment:
+      - SCREEN_WIDTH=1920
+      - SCREEN_HEIGHT=1024
+      - SCREEN_DEPTH=16
+      - MAX_CONCURRENT_CHROME_PROCESSES=10
+    networks:
+      - intranet
+    restart: unless-stopped
+    cap_add:
+      - SYS_ADMIN  # may be needed for Chrome sandboxing on some platforms
+    hostname: browser-sockpuppet-chrome
+    security_opt:
+      - no-new-privileges:true  # helps to increase security
+
   changedetection:
     # Pinned to the latest upstream release (0.70.3) - docs compose file uses untagged image
     image: ghcr.io/dgtlmoon/changedetection.io:0.70.3
@@ -38,24 +57,6 @@ services:
     dns:
       - ${DNS_SERVER1}
       - ${DNS_SERVER2}
-    security_opt:
-      - no-new-privileges:true  # helps to increase security
-
-  # Chrome-over-Playwright sidecar for fetching JavaScript-heavy pages (upstream recommended)
-  browser-sockpuppet-chrome:
-    image: dgtlmoon/sockpuppetbrowser:0.0.4  # pinned to latest upstream release (upstream docs use :latest)
-    container_name: browser-sockpuppet-chrome
-    environment:
-      - SCREEN_WIDTH=1920
-      - SCREEN_HEIGHT=1024
-      - SCREEN_DEPTH=16
-      - MAX_CONCURRENT_CHROME_PROCESSES=10
-    networks:
-      - intranet
-    restart: unless-stopped
-    cap_add:
-      - SYS_ADMIN  # may be needed for Chrome sandboxing on some platforms
-    hostname: browser-sockpuppet-chrome
     security_opt:
       - no-new-privileges:true  # helps to increase security
 
