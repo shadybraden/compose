@@ -65,7 +65,7 @@
 
     - name: Print Latest Stable VERSION
       ansible.builtin.debug:
-        msg: "{{ coreos_stable.stdout }}"
+        msg: "{{ latest_stable_version }}"
 
     - name: Notify if maul is not on the latest stable release
       ansible.builtin.command:
