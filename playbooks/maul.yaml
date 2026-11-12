@@ -52,11 +52,8 @@
       ansible.builtin.debug:
         msg: "{{ os_version.stdout }}"
 
-    - name: Fetch latest stable CoreOS metal release
-      ansible.builtin.uri:
-        url: https://builds.coreos.fedoraproject.org/streams/stable.json
-        return_content: true
-        body_format: json
+    - name: Fetch latest stable CoreOS stream
+      ansible.builtin.command: curl -fsSL https://builds.coreos.fedoraproject.org/streams/stable.json
       register: coreos_stable
       delegate_to: localhost
       changed_when: false
@@ -64,7 +61,7 @@
     - name: Compare maul VERSION to latest stable
       ansible.builtin.set_fact:
         maul_version: '{{ os_version.stdout.split(''"'')[1] }}'
-        latest_stable_version: "{{ coreos_stable.json.architectures['x86_64'].artifacts.metal.release }}"
+        latest_stable_version: "{{ (coreos_stable.stdout | from_json).architectures['x86_64'].artifacts.metal.release }}"
 
     - name: Notify if maul is not on the latest stable release
       ansible.builtin.uri:
