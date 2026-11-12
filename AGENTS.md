@@ -48,7 +48,7 @@ See IaC repo (typically at .,/IaC) for `tools_container` Dockerfile and build. T
 Jobs, in order:
 
 1. **Core**: runs `playbooks/core.yaml` with `CORE_SSH_PRIVATE_KEY`. Bootstraps python3 and podman-compose with `rpm-ostree`, reboots if needed, and installs sysbench and btop. Reboots the host when packages change.
-2. **Maul**: needs Core. Runs `playbooks/maul.yaml` with `MAUL_SSH_PRIVATE_KEY`. Creates the networks, enables the podman socket and `podman-restart`, refreshes the shared repo `icons` (→ `~/icons`), builds the sites on the runner and copies only their output to maul, and prints the OS version.
+2. **Maul**: needs Core. Runs `playbooks/maul.yaml` with `MAUL_SSH_PRIVATE_KEY`. Creates the networks, enables the podman socket and `podman-restart`, refreshes the shared repo `icons` (→ `~/icons`), and prints the OS version.
 3. **Detect**: needs Maul. Works out which services to deploy.
    - Manual dispatch: the `service` input.
    - Push: every changed `*/compose.yaml` whose directory name is in `MAUL_SERVICES`.
@@ -78,11 +78,10 @@ Notes:
 
 `playbooks/maul.yaml` defines `shared_repos`. `playbooks/tasks/maul_repo.yaml` clones each repo on the runner when `main`'s commit differs from the one recorded in `~/.revisions/<name>`, clears the destination, and copies the files to maul. `.git` is not copied.
 
-## Sites (built on the runner)
+## Sites
 
-- `playbooks/maul.yaml` defines `sites`. `playbooks/tasks/maul_site.yaml` clones each repo on the runner when `main`'s commit differs from the one recorded in `~/.revisions/<name>`, runs `build`, and copies only the `output` folder to `dest` on maul. The source repo is never copied to maul.
-- `shadybradencom` is no longer built on the runner or copied by Ansible. Its site is baked into the `git.holmlab.org/shady/shadybradencom` image, and `shadybradencom/compose.yaml` runs that image on `intranet-backend` (listening on 8088). It deploys like any other service through `MAUL_SERVICES`.
-- `jetlag_map` (repo `JetLagHideAndSeek`): `npm install` then `BASE=/ npm run build` on the runner, copies `dist` to `~/config_storage/jetlag_map/dist`. `jetlag/compose.yaml` serves that folder.
+- No sites are built by Ansible anymore. Site content ships in versioned images, and `shadybradencom` and `jetlag` deploy like any other service through `MAUL_SERVICES`.
+- `shadybradencom/compose.yaml` runs the `git.holmlab.org/shady/shadybradencom` image on `intranet-backend` (listening on 8088).
 - `hugo-builder/` is a leftover from the Komodo setup. Not used on maul.
 
 ## Traefik on maul (`traefik-podman/`)

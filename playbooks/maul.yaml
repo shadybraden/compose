@@ -5,13 +5,6 @@
       - name: icons
         repo: https://git.holmlab.org/shady/icons
         dest: ~/icons
-    sites:
-      - name: jetlag_map
-        repo: https://git.holmlab.org/shady/JetLagHideAndSeek
-        npm: true
-        build: BASE=/ npm run build
-        output: dist
-        dest: ~/config_storage/jetlag_map/dist
   tasks:
     - name: Create intranet network
       containers.podman.podman_network:
@@ -45,12 +38,6 @@
       loop: "{{ shared_repos }}"
       loop_control:
         loop_var: repo
-
-    - name: Build and deploy sites
-      ansible.builtin.include_tasks: tasks/maul_site.yaml
-      loop: "{{ sites }}"
-      loop_control:
-        loop_var: site
 
 - name: Show maul OS version
   hosts: maul
