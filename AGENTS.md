@@ -56,7 +56,7 @@ Jobs, in order:
 
 **`MAUL_SERVICES` is the list of main podman containers.** Currently: `chhoto-url traefik-podman tinyauth-podman homepage-podman dozzle-podman shadybradencom mealie-podman jetlag immich-podman umami crafty-podman jellyfin-podman trek-podman`. Adding a service means adding its directory name to `MAUL_SERVICES` and to the `options` list of the `service` input. Both places must match.
 
-Failure notifications go to ntfy via `NTFY_TOPIC`.
+Failure notifications go to ntfy via `NTFY_TOPIC`. `playbooks/maul.yaml` also compares maul's `VERSION` from `/etc/os-release` with the `metal` release in the Fedora CoreOS stable stream (`builds.coreos.fedoraproject.org/streams/stable.json`, x86_64) and posts to ntfy when they differ. The check runs on the runner, not maul.
 
 ## Deploying a service: `playbooks/maul_service.yaml`
 
