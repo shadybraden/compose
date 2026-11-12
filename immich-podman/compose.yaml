@@ -24,7 +24,7 @@ services:
     userns_mode: keep-id:uid=999,gid=999
 
   immich-machine-learning-podman:
-    image: ghcr.io/immich-app/immich-machine-learning:v3.3.6
+    image: ghcr.io/immich-app/immich-machine-learning:v3.4.1
     container_name: immich_machine_learning-podman
     depends_on:
       - database-podman
@@ -47,7 +47,7 @@ services:
       - env=production
 
   immich-server-podman:
-    image: ghcr.io/immich-app/immich-server:v3.3.6
+    image: ghcr.io/immich-app/immich-server:v3.4.1
     container_name: immich_server-podman
     depends_on:
       - database-podman
