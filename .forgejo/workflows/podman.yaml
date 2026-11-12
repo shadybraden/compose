@@ -7,6 +7,7 @@ on:
       - 'playbooks/holmie-podman.yaml'
       - 'playbooks/mck-podman.yaml'
       - 'weather/compose.yaml'
+      - 'immich-public/podman.yaml'
   workflow_dispatch:
     inputs:
       command:
