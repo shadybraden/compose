@@ -48,7 +48,7 @@
       register: os_version
       changed_when: false
 
-    - name: Print VERSION
+    - name: Print Maul VERSION
       ansible.builtin.debug:
         msg: "{{ os_version.stdout }}"
 
@@ -62,6 +62,10 @@
       ansible.builtin.set_fact:
         maul_version: '{{ os_version.stdout.split(''"'')[1] }}'
         latest_stable_version: "{{ (coreos_stable.stdout | from_json).architectures['x86_64'].artifacts.metal.release }}"
+
+    - name: Print Latest Stable VERSION
+      ansible.builtin.debug:
+        msg: "{{ latest_stable_version.stdout }}"
 
     - name: Notify if maul is not on the latest stable release
       ansible.builtin.command:
