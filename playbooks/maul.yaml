@@ -60,7 +60,7 @@
 
     - name: Compare maul VERSION to latest stable
       ansible.builtin.set_fact:
-        maul_version: '{{ os_version.stdout.split(''"'')[1] }}'
+        maul_version: '{{ os_version.stdout.split(''"'')[1].split('' '')[0] }}'
         latest_stable_version: "{{ (coreos_stable.stdout | from_json).architectures['x86_64'].artifacts.metal.release }}"
 
     - name: Print Latest Stable VERSION
