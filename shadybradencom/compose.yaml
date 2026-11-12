@@ -2,7 +2,7 @@
 name: shadybradencom
 services:
   shadybradencom:
-    image: git.holmlab.org/shady/shadybradencom:1.0.1
+    image: git.holmlab.org/shady/shadybradencom:1.0.2
     container_name: shadybradencom
     environment:
       - TZ=America/New_York
