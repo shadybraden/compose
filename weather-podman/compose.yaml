@@ -2,7 +2,7 @@
 name: weather
 services:
   weather:
-    image: git.holmlab.org/shady/weather:0.1.33
+    image: git.holmlab.org/shady/weather:0.1.35
     container_name: weather
     volumes:
       - ${HOME}/config_storage/weather/weather.xml:/data/weather.xml:ro,z
