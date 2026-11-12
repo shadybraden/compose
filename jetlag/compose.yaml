@@ -2,7 +2,7 @@
 name: jetlag
 services:
   nginx:
-    image: git.holmlab.org/shady/jetlag:0.0.3
+    image: git.holmlab.org/shady/jetlag:0.0.4
     container_name: jetlag
     environment:
       - TZ=${TZ}
