@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       service:
-        description: 'Service directory to deploy to Maul (none skips the Maul-Services job)'
+        description: 'Service to deploy'
         required: true
         type: choice
         default: none
