@@ -64,14 +64,20 @@
         latest_stable_version: "{{ (coreos_stable.stdout | from_json).architectures['x86_64'].artifacts.metal.release }}"
 
     - name: Notify if maul is not on the latest stable release
-      ansible.builtin.uri:
-        url: "https://ntfy.holmlab.org/{{ lookup('ansible.builtin.env', 'NTFY_TOPIC') }}"
-        method: POST
-        body: "maul is on {{ maul_version }}, latest stable metal is {{ latest_stable_version }}"
-        headers:
-          Title: "maul is not on the latest stable CoreOS"
-          Priority: default
-          Tags: warning
-        status_code: 200
+      ansible.builtin.command:
+        argv:
+          - curl
+          - -fsS
+          - -X
+          - POST
+          - "https://ntfy.holmlab.org/{{ lookup('ansible.builtin.env', 'NTFY_TOPIC') }}"
+          - -H
+          - "Title: maul is not on the latest stable CoreOS"
+          - -H
+          - "Priority: low"
+          - -H
+          - "Tags: warning"
+          - -d
+          - "maul is on {{ maul_version }}, latest stable metal is {{ latest_stable_version }}"
       delegate_to: localhost
       when: maul_version != latest_stable_version
