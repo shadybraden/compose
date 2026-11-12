@@ -5,6 +5,8 @@ services:
     # Pinned to the latest upstream release (0.70.3) - docs compose file uses untagged image
     image: ghcr.io/dgtlmoon/changedetection.io:0.70.3
     container_name: changedetection
+    depends_on:
+      - browser-sockpuppet-chrome
     volumes:
       - /data/config_storage/changedetection:/datastore
     environment:
@@ -13,6 +15,7 @@ services:
       - USE_X_SETTINGS=1  # respect reverse proxy X-Forwarded headers
       - LLM_FEATURES_DISABLED=true  # disable AI features (privacy default)
       - DISABLE_VERSION_CHECK=true  # no telemetry/version check call-home
+      - PLAYWRIGHT_DRIVER_URL=ws://browser-sockpuppet-chrome:3000  # use the Chrome sidecar for JS pages
     networks:
       - intranet
     restart: unless-stopped
@@ -35,7 +38,24 @@ services:
     dns:
       - ${DNS_SERVER1}
       - ${DNS_SERVER2}
+    security_opt:
+      - no-new-privileges:true  # helps to increase security
 
+  # Chrome-over-Playwright sidecar for fetching JavaScript-heavy pages (upstream recommended)
+  browser-sockpuppet-chrome:
+    image: dgtlmoon/sockpuppetbrowser:0.0.4  # pinned to latest upstream release (upstream docs use :latest)
+    container_name: browser-sockpuppet-chrome
+    environment:
+      - SCREEN_WIDTH=1920
+      - SCREEN_HEIGHT=1024
+      - SCREEN_DEPTH=16
+      - MAX_CONCURRENT_CHROME_PROCESSES=10
+    networks:
+      - intranet
+    restart: unless-stopped
+    cap_add:
+      - SYS_ADMIN  # may be needed for Chrome sandboxing on some platforms
+    hostname: browser-sockpuppet-chrome
     security_opt:
       - no-new-privileges:true  # helps to increase security
 
