@@ -5,19 +5,7 @@
       - name: icons
         repo: https://git.holmlab.org/shady/icons
         dest: ~/icons
-    hugo_image: docker.io/hugomods/hugo:0.165.0
-    hugo_base_url: https://maul.shadybraden.com/
     sites:
-      - name: shadybradencom
-        repo: https://git.holmlab.org/shady/shadybradencom
-        pull_image: "{{ hugo_image }}"
-        build: >-
-          podman --storage-driver vfs run --rm
-          -v $PWD:/src:z
-          -w /src --entrypoint hugo {{ hugo_image }}
-          --destination /src/public --cleanDestinationDir --minify --baseURL={{ hugo_base_url }}
-        output: public
-        dest: ~/config_storage/shadybradencom/public
       - name: jetlag_map
         repo: https://git.holmlab.org/shady/JetLagHideAndSeek
         npm: true

@@ -6,7 +6,7 @@ Guidance for AI agents working in this repo. Read this before changing anything 
 
 A compose-based homelab. Two deployment targets share the repo:
 
-- **Maul (podman, this doc's focus).** Fedora CoreOS host at `10.1.1.69`, deployed by Ansible from Forgejo Actions. Service folders named `*-podman` (plus `chhoto-url`, `shadybradencom` and others) are the maul containers. Their compose files are rootless podman compose.
+- **Maul (podman, this doc's focus).** Fedora CoreOS host at `10.1.1.69`, deployed by Ansible from Forgejo Actions. Service folders named `*-podman` (plus `chhoto-url` and others) are the maul containers. Their compose files are rootless podman compose.
 - **Docker hosts (Komodo).** The other service folders (`dozzle/`, `homepage/`, `tinyauth/`, `traefik/`, etc.) are Docker compose for the Komodo-managed hosts. Their compose files often reference Komodo paths such as `/data/config_storage/komodo/...`. The separate IaC repo is what Komodo deploys from; this repo is the podman side of the same homelab. Do not switch a Komodo compose file to podman unless asked. Create a `-podman` copy instead.
 
 ## Maul
@@ -54,7 +54,7 @@ Jobs, in order:
    - Push: every changed `*/compose.yaml` whose directory name is in `MAUL_SERVICES`.
 4. **Maul-Services**: needs Detect, runs only when Detect found something. Runs `playbooks/maul_service.yaml -e service=<name>` for each.
 
-**`MAUL_SERVICES` is the list of main podman containers.** Currently: `chhoto-url traefik-podman tinyauth-podman homepage-podman dozzle-podman shadybradencom`. Adding a service means adding its directory name to `MAUL_SERVICES` and to the `options` list of the `service` input. Both places must match.
+**`MAUL_SERVICES` is the list of main podman containers.** Currently: `chhoto-url traefik-podman tinyauth-podman homepage-podman dozzle-podman shadybradencom mealie-podman jetlag immich-podman umami crafty-podman jellyfin-podman trek-podman`. Adding a service means adding its directory name to `MAUL_SERVICES` and to the `options` list of the `service` input. Both places must match.
 
 Failure notifications go to ntfy via `NTFY_TOPIC`.
 
@@ -81,7 +81,7 @@ Notes:
 ## Sites (built on the runner)
 
 - `playbooks/maul.yaml` defines `sites`. `playbooks/tasks/maul_site.yaml` clones each repo on the runner when `main`'s commit differs from the one recorded in `~/.revisions/<name>`, runs `build`, and copies only the `output` folder to `dest` on maul. The source repo is never copied to maul.
-- `shadybradencom`: hugo image `hugomods/hugo:0.165.0` (pulled on the runner) builds into `public`, copied to `~/config_storage/shadybradencom/public`. `shadybradencom/compose.yaml` is nginx serving that folder on `intranet-backend` (listening on 8088). Traefik routes `${DOMAIN}` (the bare domain, `maul.shadybraden.com` on maul) to it.
+- `shadybradencom` is no longer built on the runner or copied by Ansible. Its site is baked into the `git.holmlab.org/shady/shadybradencom` image, and `shadybradencom/compose.yaml` runs that image on `intranet-backend` (listening on 8088). It deploys like any other service through `MAUL_SERVICES`.
 - `jetlag_map` (repo `JetLagHideAndSeek`): `npm install` then `BASE=/ npm run build` on the runner, copies `dist` to `~/config_storage/jetlag_map/dist`. `jetlag/compose.yaml` serves that folder.
 - `hugo-builder/` is a leftover from the Komodo setup. Not used on maul.
 
