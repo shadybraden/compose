@@ -26,7 +26,7 @@ services:
       - "traefik.http.routers.dozzle-secure.service=dozzle"
       - "traefik.http.services.dozzle.loadbalancer.server.port=8080"  # port of the service.
       - "traefik.docker.network=intranet"
-      - "homepage.group=Other"
+      - "homepage.group=Infrastructure"
       - "homepage.name=dozzle"
       - "homepage.icon=/images/dozzle.png"
       - "homepage.href=https://dozzle.${DOMAIN}/"
