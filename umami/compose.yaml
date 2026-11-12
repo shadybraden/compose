@@ -44,7 +44,7 @@ services:
       - no-new-privileges:true  # helps to increase security
 
   umami_db:
-    image: docker.io/postgres:15.19-alpine3.24  #15.17-alpine3.23  # pinned to 15-alpine https://github.com/umami-software/umami/blob/master/docker-compose.yml
+    image: docker.io/postgres:15.20-alpine3.24  #15.17-alpine3.23  # pinned to 15-alpine https://github.com/umami-software/umami/blob/master/docker-compose.yml
     container_name: umami_db
     volumes:
       - ${HOME}/config_storage/umami/data:/var/lib/postgresql/data:z
