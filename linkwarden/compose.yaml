@@ -33,7 +33,7 @@ services:
       - no-new-privileges:true  # helps to increase security
 
   postgres:
-    image: postgres:16.15-alpine  # pined to 16-alpine - https://github.com/linkwarden/linkwarden/blob/main/docker-compose.yml
+    image: postgres:16.16-alpine  # pined to 16-alpine - https://github.com/linkwarden/linkwarden/blob/main/docker-compose.yml
     container_name: linkwarden_postgres
     volumes:
       - /data/config_storage/linkwarden/pgdata:/var/lib/postgresql/data
