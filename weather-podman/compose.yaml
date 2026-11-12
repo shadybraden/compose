@@ -40,6 +40,10 @@ services:
       - "traefik.http.routers.weather-secure.service=weather"
       - "traefik.http.services.weather.loadbalancer.server.port=9986"  # port of the service.
       - "traefik.docker.network=intranet-backend"
+      - "homepage.group=Other"
+      - "homepage.name=Weather"
+      - "homepage.icon=/images/weather.png"
+      - "homepage.href=https://weather.${DOMAIN}/"
     cap_drop:
       - ALL
     expose:
