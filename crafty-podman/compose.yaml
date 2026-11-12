@@ -16,7 +16,7 @@ services:
       - '0.0.0.0:19132:19132/udp'  # BEDROCK
       - '0.0.0.0:25500-25600:25500-25600'  # MC SERV PORT RANGE
     networks:
-      - intranet
+      - intranet-backend
     restart: unless-stopped
     labels:
       - "traefik.enable=true"
@@ -25,7 +25,7 @@ services:
       - "traefik.http.routers.crafty-secure.tls=true"
       - "traefik.http.routers.crafty-secure.service=crafty"
       - "traefik.http.services.crafty.loadbalancer.server.port=8443"  # port of the service.
-      - "traefik.docker.network=intranet"
+      - "traefik.docker.network=intranet-backend"
       - "traefik.http.services.crafty.loadbalancer.server.scheme=https"  # tell traefik to connect to Crafty via https instead of http
       - "traefik.http.services.crafty.loadbalancer.serversTransport=crafty-transport@file"
       - "homepage.group=Other"
@@ -48,5 +48,5 @@ services:
     userns_mode: keep-id:uid=999,gid=999
 
 networks:
-  intranet:
+  intranet-backend:
     external: true
