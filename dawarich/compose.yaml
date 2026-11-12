@@ -71,6 +71,9 @@ services:
       - "homepage.icon=/images/dawarich.png"
       - "homepage.href=https://dawarich.${DOMAIN}/"
       - env=production
+    dns:
+      - ${DNS_SERVER1}
+      - ${DNS_SERVER2}
     deploy:
       resources:
         limits:
