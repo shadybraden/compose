@@ -2,7 +2,7 @@
 name: mealie
 services:
   mealie:
-    image: ghcr.io/mealie-recipes/mealie:v3.30.0
+    image: ghcr.io/mealie-recipes/mealie:v3.31.0
     container_name: mealie
     volumes:
       - ${HOME}/config_storage/mealie-podman:/app/data/:z
@@ -16,8 +16,6 @@ services:
     networks:
       - intranet-backend
     restart: unless-stopped
-    userns_mode: keep-id
-    user: 1001:1001
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.mealie-secure.entrypoints=https"
@@ -31,8 +29,10 @@ services:
       - "homepage.icon=/images/mealie.png"
       - "homepage.href=https://mealie.${DOMAIN}/"
       - env=production
+    user: 1001:1001
     security_opt:
       - no-new-privileges:true  # helps to increase security
+    userns_mode: keep-id
 
 networks:
   intranet-backend:
