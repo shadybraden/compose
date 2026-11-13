@@ -4,12 +4,12 @@ services:
   postgres:
     image: postgres:16.16
     container_name: artifactory-postgres
+    volumes:
+      - /data/config_storage/artifactory-postgres:/var/lib/postgresql/data
     environment:
       - POSTGRES_DB=artifactory
       - POSTGRES_USER=artifactory
       - POSTGRES_PASSWORD=${ARTIFACTORY_DB_PASSWORD}
-    volumes:
-      - /data/config_storage/artifactory-postgres:/var/lib/postgresql/data
     networks:
       - intranet-backend
     restart: unless-stopped
