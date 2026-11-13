@@ -28,6 +28,8 @@ providers:
     exposedByDefault: false
   file:
     filename: /etc/traefik/config.yaml # example provided gives A+ rating https://www.ssllabs.com/ssltest/
+    directory: /etc/traefik/dynamic # blue-green routers, written by playbooks/tasks/maul_bluegreen.yaml
+    watch: true
 certificatesResolvers:
   cloudflare:
     acme:

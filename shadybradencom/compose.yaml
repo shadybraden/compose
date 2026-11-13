@@ -1,56 +1,59 @@
 ---
+# Blue-green service. Both colors share the anchor below. Only the color that
+# playbooks/tasks/maul_bluegreen.yaml has routed to receives traffic.
+# Traefik routing lives in ~/config_storage/traefik-podman/dynamic/shadybradencom.yaml,
+# not in labels, so the containers carry no traefik.* labels.
 name: shadybradencom
+x-app: &app
+  image: git.holmlab.org/shady/shadybradencom:1.0.2
+  environment:
+    - TZ=America/New_York
+    - NO_PROXY=localhost
+    - no_proxy=localhost
+  networks:
+    - intranet-backend
+  restart: "unless-stopped"
+  healthcheck:
+    test: ["CMD", "curl", "-f", "http://localhost:8088/"]
+    interval: 30s
+    timeout: 5s
+    retries: 3
+    start_period: 10s
+  labels:
+    - "homepage.group=Other"
+    - "homepage.name=shadybraden.com"
+    - "homepage.icon=/images/llama_clippy_130D07.png"
+    - "homepage.href=https://${DOMAIN}/"
+  user: "101:101"
+  cap_drop:
+    - ALL
+  deploy:
+    resources:
+      limits:
+        cpus: '0.5'
+        memory: 64M
+      reservations:
+        memory: 16M
+  init: true
+  read_only: true
+  security_opt:
+    - no-new-privileges:true
+  tmpfs:
+    - '/tmp:size=64m,mode=1777'
+    - '/var/cache/nginx:size=64m,mode=1777'
+    - '/var/run:size=8m,mode=1777'
+  ulimits:
+    nofile:
+      soft: 1024
+      hard: 2048
+
 services:
-  shadybradencom:
-    image: git.holmlab.org/shady/shadybradencom:1.0.2
-    container_name: shadybradencom
-    environment:
-      - TZ=America/New_York
-      - NO_PROXY=localhost
-      - no_proxy=localhost
-    networks:
-      - intranet-backend
-    restart: unless-stopped
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8088/"]
-      interval: 30s
-      timeout: 5s
-      retries: 3
-      start_period: 10s
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.shadybradencom-secure.entrypoints=https"
-      - "traefik.http.routers.shadybradencom-secure.rule=Host(`${DOMAIN}`)"
-      - "traefik.http.routers.shadybradencom-secure.tls=true"
-      - "traefik.http.routers.shadybradencom-secure.service=shadybradencom"
-      - "traefik.http.services.shadybradencom.loadbalancer.server.port=8088"  # port of the service.
-      - "traefik.docker.network=intranet-backend"
-      - "homepage.group=Other"
-      - "homepage.name=shadybraden.com"
-      - "homepage.icon=/images/llama_clippy_130D07.png"
-      - "homepage.href=https://${DOMAIN}/"
-    user: "101:101"
-    cap_drop:
-      - ALL
-    deploy:
-      resources:
-        limits:
-          cpus: '0.5'
-          memory: 64M
-        reservations:
-          memory: 16M
-    init: true
-    read_only: true
-    security_opt:
-      - no-new-privileges:true
-    tmpfs:
-      - '/tmp:size=64m,mode=1777'
-      - '/var/cache/nginx:size=64m,mode=1777'
-      - '/var/run:size=8m,mode=1777'
-    ulimits:
-      nofile:
-        soft: 1024
-        hard: 2048
+  app-blue:
+    <<: *app
+    container_name: shadybradencom-blue
+  app-green:
+    <<: *app
+    container_name: shadybradencom-green
 
 networks:
   intranet-backend:

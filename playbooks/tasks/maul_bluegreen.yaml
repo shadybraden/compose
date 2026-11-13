@@ -1,0 +1,58 @@
+---
+# Blue-green cutover for services listed in blue_green_services (playbooks/maul_service.yaml).
+# The routed color is read from the Traefik dynamic file. The other color is started,
+# must pass its healthcheck, and is then routed. The previous color is stopped but kept
+# so it can be started again for rollback.
+- name: Read current blue-green route
+  ansible.builtin.slurp:
+    src: "{{ bluegreen_router_file }}"
+  register: bluegreen_router
+  failed_when: false
+
+- name: Set blue-green active and target colors
+  ansible.builtin.set_fact:
+    bluegreen_active: "{{ 'blue' if bluegreen_routed is search(service ~ '-blue:') else ('green' if bluegreen_routed is search(service ~ '-green:') else 'none') }}"
+    bluegreen_target: "{{ 'green' if bluegreen_routed is search(service ~ '-blue:') else 'blue' }}"
+  vars:
+    bluegreen_routed: "{{ bluegreen_router.content | default('', true) | b64decode }}"
+
+- name: Show blue-green cutover
+  ansible.builtin.debug:
+    msg: "{{ service }}: {{ bluegreen_active }} -> {{ bluegreen_target }}"
+
+- name: Start target color
+  ansible.builtin.shell: XDG_RUNTIME_DIR=/run/user/$(id -u) podman compose -f {{ remote_dir }}/compose.yaml up -d app-{{ bluegreen_target }}
+
+- name: Wait for target color to pass its healthcheck
+  ansible.builtin.shell: XDG_RUNTIME_DIR=/run/user/$(id -u) podman healthcheck run {{ service }}-{{ bluegreen_target }}
+  register: bluegreen_health
+  until: bluegreen_health.rc == 0
+  retries: 30
+  delay: 5
+  changed_when: false
+
+- name: Remove container from before blue-green (one-time, safe to run every deploy)
+  ansible.builtin.shell: XDG_RUNTIME_DIR=/run/user/$(id -u) podman rm -f {{ service }}
+  failed_when: false
+  changed_when: false
+
+- name: Ensure Traefik dynamic directory exists
+  ansible.builtin.file:
+    path: "{{ bluegreen_router_file | dirname }}"
+    state: directory
+    mode: "0755"
+
+- name: Route traffic to target color
+  ansible.builtin.template:
+    src: bluegreen_router.yaml.j2
+    dest: "{{ bluegreen_router_file }}"
+    mode: "0644"
+
+- name: Wait for in-flight requests on the previous color
+  ansible.builtin.pause:
+    seconds: 30
+  when: bluegreen_active != 'none'
+
+- name: Stop previous color (kept for rollback)
+  ansible.builtin.shell: XDG_RUNTIME_DIR=/run/user/$(id -u) podman stop {{ service }}-{{ bluegreen_active }}
+  when: bluegreen_active != 'none'

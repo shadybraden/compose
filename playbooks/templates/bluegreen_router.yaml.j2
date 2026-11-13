@@ -1,0 +1,15 @@
+# Managed by playbooks/tasks/maul_bluegreen.yaml. Do not edit by hand.
+# The rule's DOMAIN is rendered by Traefik from its environment (traefik-podman/compose.yaml).
+http:
+  routers:
+    {{ service }}-secure:
+      rule: "Host(`{% raw %}{{ env "DOMAIN" }}{% endraw %}`)"
+      entryPoints:
+        - https
+      tls: {}
+      service: {{ service }}
+  services:
+    {{ service }}:
+      loadBalancer:
+        servers:
+          - url: "http://{{ service }}-{{ bluegreen_target }}:{{ blue_green_services[service] }}"

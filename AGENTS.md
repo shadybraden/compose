@@ -67,12 +67,32 @@ For each service name, the runner:
 3. Logs in to Infisical with `INFISICAL_MAUL_*` secrets and exports two paths: the shared root `/` (for example `DOMAIN`) and `/<service>`. Service values override shared ones. If the service folder doesn't exist in Infisical, the service export is skipped and only `/` is used. Writes the result to `<service>/.env` with mode `0600`.
 4. Copies the whole `<service>/` folder to `~/config_storage/<service>/` on maul.
 5. Creates per-service state directories where needed (`traefik-podman`: `acme.json` `0600` and `logs`; `homepage-podman`: `logs` `0777`; `dozzle-podman`: `data` `0777`).
-6. Runs `XDG_RUNTIME_DIR=/run/user/$(id -u) podman compose -f ~/config_storage/<service>/compose.yaml up -d`.
+6. Runs `XDG_RUNTIME_DIR=/run/user/$(id -u) podman compose -f ~/config_storage/<service>/compose.yaml up -d`. Services in `blue_green_services` (`playbooks/maul_service.yaml`) skip this and run the blue-green cutover instead (see below).
 
 Notes:
 
 - Compose files need their `.env` values in Infisical (at the service path or `/`), or interpolation will be empty.
 - Config files copied with `copy` keep their repo permissions. Secrets are only in `.env`.
+
+## Blue-green services
+
+A service listed in `blue_green_services` (in `playbooks/maul_service.yaml`, as `<service>: <container port>`) deploys with `playbooks/tasks/maul_bluegreen.yaml` instead of a plain `compose up`:
+
+1. Read the routed color from `~/config_storage/traefik-podman/dynamic/<service>.yaml` (it contains `<service>-blue:` or `<service>-green:`). No file means no active color yet.
+2. Start the other color with `podman compose up -d app-<color>`.
+3. Wait for its healthcheck (`podman healthcheck run <service>-<color>`, up to 30 tries, 5s apart). On failure the playbook stops, and the active color keeps serving. The new color is left running but unrouted.
+4. Remove the pre-blue-green container named `<service>` (`podman rm -f`, failure ignored).
+5. Render `playbooks/templates/bluegreen_router.yaml.j2` into the dynamic file. Traefik hot-reloads it.
+6. Wait 30s for in-flight requests, then `podman stop <service>-<old color>`. The stopped container is kept for rollback.
+
+Conventions for blue-green services:
+
+- `compose.yaml` defines `app-blue` and `app-green` with fixed `container_name`s `<service>-blue` and `<service>-green`. Shared settings go in a YAML anchor (`x-app: &app`, with `<<: *app` in each service), so the image tag is written once. It must be a literal, because the runner pulls the `image:` values without interpolating them.
+- App containers carry no `traefik.*` labels. Routing lives only in the dynamic file.
+- Each color is reachable at `<service>-<color>` on `intranet-backend`. Traefik's `NO_PROXY` lists both container names.
+- Both colors must set the healthcheck and `NO_PROXY=localhost`, as above.
+
+Rollback: `podman start <service>-<old color>`, then point the `url:` in `~/config_storage/traefik-podman/dynamic/<service>.yaml` at the old color. Traefik reloads it. Do not run a plain `podman compose up -d` for a blue-green service, since it starts both colors.
 
 ## Shared repos
 
@@ -81,13 +101,14 @@ Notes:
 ## Sites
 
 - No sites are built by Ansible anymore. Site content ships in versioned images, and `shadybradencom` and `jetlag` deploy like any other service through `MAUL_SERVICES`.
-- `shadybradencom/compose.yaml` runs the `git.holmlab.org/shady/shadybradencom` image on `intranet-backend` (listening on 8088).
+- `shadybradencom/compose.yaml` runs the `git.holmlab.org/shady/shadybradencom` image on `intranet-backend` (listening on 8088) as a blue-green service: `shadybradencom-blue` and `shadybradencom-green`. See "Blue-green services" above.
 - `hugo-builder/` is a leftover from the Komodo setup. Not used on maul.
 
 ## Traefik on maul (`traefik-podman/`)
 
 - Only HTTPS on `:443`. No `http` entrypoint, no port 80, no HTTP-to-HTTPS redirect. Don't add HTTP routers to maul services.
 - Routers come from container labels via the docker provider (the podman socket). `config.yaml` (file provider) holds only the `default-security-headers` middleware and the dashboard is `api@internal` behind basic auth.
+- The file provider also watches `~/config_storage/traefik-podman/dynamic/` (mounted at `/etc/traefik/dynamic`). The blue-green deploy writes one `<service>.yaml` there per service. That directory is state written by the deploy, not part of the repo, so `copy` of `traefik-podman/` never touches it. Traefik's `DOMAIN` env var is used in those files' Go templates.
 - TLS: Let's Encrypt via Cloudflare DNS challenge. `CF_DNS_API_TOKEN`, `CF_API_EMAIL` come from `.env`. The ACME email is set with `TRAEFIK_CERTIFICATESRESOLVERS_CLOUDFLARE_ACME_EMAIL` (no email in `traefik.yaml`).
 - `exposedByDefault: false`: every routed container needs `traefik.enable=true`.
 - Backend TLS verification is on. `crafty` is the only transport with `insecureSkipVerify`.
@@ -129,6 +150,10 @@ Tinyauth itself is not behind ForwardAuth. If tinyauth is down, every protected 
 - Times in `ls -l` and logs differ between host (UTC) and containers (`America/New_York`). Compare timestamps in the same timezone.
 - The squid proxy denies everything outside its allowlist with a plain `403` and `x-squid-error: ERR_ACCESS_DENIED`. If a service gets that response, a process is going through the proxy instead of connecting directly.
 - Healthchecks that call `localhost` fail on maul unless the container sets `NO_PROXY=localhost` and `no_proxy=localhost`. The host's proxy variables send the check through squid, the check fails, and Traefik skips the container, so its router never appears. Any container with a `curl` healthcheck needs these vars.
+- Blue-green bootstrap order: `traefik-podman` must be redeployed (it now mounts `dynamic/` and has `DOMAIN`) before `shadybradencom` cuts over. The Maul-Services loop runs services in `git diff` order, which is alphabetical, so `shadybradencom` can run before `traefik-podman`. Deploy `traefik-podman` alone first with `workflow_dispatch`.
+- `podman compose up -d` with no service names starts both `app-blue` and `app-green`. Use the blue-green cutover instead.
+- Both colors carry the `homepage.*` labels, so Homepage may list the site twice.
+- The blue-green cutover assumes Traefik's file provider renders Go templates (`{{ env "DOMAIN" }}`) and accepts both `filename` and `directory`. Verify on the first deploy by checking `/api/http/routers` for `shadybradencom-secure@file`.
 
 ## Editing this file
 

@@ -23,6 +23,11 @@
     INFISICAL_ENVIRONMENT: "{{ lookup('ansible.builtin.env', 'INFISICAL_ENVIRONMENT', default='prod') }}"
     infisical_shared_path: "/"
     infisical_path: "/{{ service }}"
+    # service name -> port the app listens on inside its container. These services run
+    # as <service>-blue and <service>-green (see tasks/maul_bluegreen.yaml).
+    blue_green_services:
+      shadybradencom: 8088
+    bluegreen_router_file: "~/config_storage/traefik-podman/dynamic/{{ service }}.yaml"
 
   tasks:
     - name: Export service secrets from Infisical on the runner
@@ -167,3 +172,8 @@
 
     - name: Deploy with podman compose
       ansible.builtin.shell: XDG_RUNTIME_DIR=/run/user/$(id -u) podman compose -f {{ remote_dir }}/compose.yaml up -d
+      when: service not in blue_green_services
+
+    - name: Blue-green cutover
+      ansible.builtin.include_tasks: tasks/maul_bluegreen.yaml
+      when: service in blue_green_services
