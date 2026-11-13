@@ -9,8 +9,8 @@ services:
       - ${HOME}/config_storage/weather/Discussion.html:/data/Discussion.html:ro,z
       - ${HOME}/config_storage/weather/openmeteo_gfs.json:/data/openmeteo_gfs.json:ro,z
       - ${HOME}/config_storage/weather/openmeteo_ecmwf.json:/data/openmeteo_ecmwf.json:ro,z
-      - ${HOME}/config_storage/openmeteo_rrfs.json:/data/openmeteo_rrfs.json:ro,z
-      - ${HOME}/config_storage/openmeteo_weathernext.json:/data/openmeteo_weathernext.json:ro,z
+      - ${HOME}/config_storage/weather/openmeteo_rrfs.json:/data/openmeteo_rrfs.json:ro,z
+      - ${HOME}/config_storage/weather/openmeteo_weathernext.json:/data/openmeteo_weathernext.json:ro,z
     environment:
       - TZ=America/New_York
       - PORT=9986
