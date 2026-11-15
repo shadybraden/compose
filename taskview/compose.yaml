@@ -135,6 +135,10 @@ services:
       - "traefik.http.routers.taskview-secure.service=taskview"
       - "traefik.http.services.taskview.loadbalancer.server.port=80"
       - "traefik.docker.network=intranet-backend"
+      - "homepage.group=Other"
+      - "homepage.name=Tasks"
+      - "homepage.icon=/images/taskview.png"
+      - "homepage.href=https://tasks.${DOMAIN}/"
 
 networks:
   backend:
