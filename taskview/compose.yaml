@@ -1,0 +1,166 @@
+---
+name: taskview
+services:
+  taskview-api-server:
+    # Assumption: docs use :latest, pinned to the current stable release 1.58.2
+    image: gimanhead/taskview-ce-api-server:1.58.2
+    container_name: taskview-api-server
+    depends_on:
+      taskview-db:
+        condition: service_healthy
+      taskview-migration:
+        condition: service_completed_successfully
+    volumes:
+      - /data/config_storage/taskview/logs:/usr/src/app/logs
+      # Task attachments. Keep this volume, otherwise files are lost when the container is recreated
+      - /data/config_storage/taskview/files:/usr/src/app/data/files
+    environment:
+      - DB_HOST=taskview-db
+      - DB_USER=taskview_db_user
+      - DB_PASSWORD=${TASKVIEW_DB_PASSWORD}
+      - DB_NAME=taskviewdb
+      - DB_PORT=5432
+      # Postgres connections per API worker
+      - DB_POOL_MAX=20
+      - APP_PORT=1401
+      # API worker processes. Keep PM2_INSTANCES x DB_POOL_MAX below Postgres max_connections (100)
+      - PM2_INSTANCES=2
+      - JWT_ALG=HS256
+      - JWT_SIGN=${TASKVIEW_JWT_SECRET}
+      - ACCESS_LIFE_TIME=3d
+      - REFRESH_LIFE_TIME=9d
+      # Task attachments stored on the local volume below
+      - FILE_STORAGE_PROVIDER=local
+      - FILE_STORAGE_LOCAL_DIR=/usr/src/app/data/files
+      - ENCRYPTION_KEY=${TASKVIEW_ENCRYPTION_KEY}
+      - APP_URL=https://tasks.${DOMAIN}
+      - CORS_ALLOWED_ORIGINS=https://tasks.${DOMAIN}
+      # Password changes are confirmed by email when SMTP is set up. Use "password" to confirm with the current password instead
+      - PASSWORD_CHANGE_CONFIRMATION=${TASKVIEW_PASSWORD_CHANGE_CONFIRMATION:-password}
+      # Closes sign-up to strangers. The default user (user / user1!#Q) is publicly known, claim it on first login
+      - ALLOW_PUBLIC_REGISTRATION=false
+      # SMTP for password recovery and invitations. Leave TASKVIEW_SMTP_HOST empty to disable email
+      - SMTP_HOST=${TASKVIEW_SMTP_HOST:-}
+      - SMTP_PORT=${TASKVIEW_SMTP_PORT:-587}
+      - SMTP_USERNAME=${TASKVIEW_SMTP_USERNAME:-}
+      - SMTP_PASSWORD=${TASKVIEW_SMTP_PASSWORD:-}
+      - SMTP_ENCRYPTION=${TASKVIEW_SMTP_ENCRYPTION:-tls}
+      - SMTP_FROM_NAME=${TASKVIEW_SMTP_FROM_NAME:-TaskView}
+      - SMTP_FROM_EMAIL=${TASKVIEW_SMTP_FROM_EMAIL:-}
+    ports:
+      # Host 1725 -> API 1401, listening on all interfaces
+      - '0.0.0.0:1725:1401'
+    networks:
+      - backend
+      - intranet-backend
+    restart: unless-stopped
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.taskview-api.entrypoints=http"
+      - "traefik.http.routers.taskview-api.rule=Host(`tasks-api.${DOMAIN}`)"
+      - "traefik.http.middlewares.taskview-api-https-redirect.redirectscheme.scheme=https"
+      - "traefik.http.routers.taskview-api.middlewares=taskview-api-https-redirect"
+      - "traefik.http.routers.taskview-api-secure.entrypoints=https"
+      - "traefik.http.routers.taskview-api-secure.rule=Host(`tasks-api.${DOMAIN}`)"
+      - "traefik.http.routers.taskview-api-secure.tls=true"
+      - "traefik.http.routers.taskview-api-secure.service=taskview-api"
+      - "traefik.http.services.taskview-api.loadbalancer.server.port=1401"
+      - "traefik.docker.network=intranet-backend"
+
+  taskview-db:
+    # Assumption: docs use postgres:17, pinned to the current 17.x patch release
+    image: postgres:17.12
+    container_name: taskview-db
+    volumes:
+      # Postgres data. Contains all TaskView data, back it up
+      - /data/config_storage/taskview/postgres:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_USER=taskview_db_user
+      - POSTGRES_PASSWORD=${TASKVIEW_DB_PASSWORD}
+      - POSTGRES_DB=taskviewdb
+    networks:
+      - backend
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U taskview_db_user -d taskviewdb"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  taskview-migration:
+    # Assumption: docs use :latest, pinned to the current stable release 1.58.2
+    image: gimanhead/taskview-ce-db-migration:1.58.2
+    container_name: taskview-migration
+    depends_on:
+      taskview-db:
+        condition: service_healthy
+    environment:
+      - DB_HOST=taskview-db
+      - DB_USER=taskview_db_user
+      - DB_PASSWORD=${TASKVIEW_DB_PASSWORD}
+      - DB_NAME=taskviewdb
+      - DB_PORT=5432
+      # Postgres connections per API worker
+      - DB_POOL_MAX=20
+      - APP_PORT=1401
+      # API worker processes. Keep PM2_INSTANCES x DB_POOL_MAX below Postgres max_connections (100)
+      - PM2_INSTANCES=2
+      - JWT_ALG=HS256
+      - JWT_SIGN=${TASKVIEW_JWT_SECRET}
+      - ACCESS_LIFE_TIME=3d
+      - REFRESH_LIFE_TIME=9d
+      # Task attachments stored on the local volume below
+      - FILE_STORAGE_PROVIDER=local
+      - FILE_STORAGE_LOCAL_DIR=/usr/src/app/data/files
+      - ENCRYPTION_KEY=${TASKVIEW_ENCRYPTION_KEY}
+      - APP_URL=https://tasks.${DOMAIN}
+      - CORS_ALLOWED_ORIGINS=https://tasks.${DOMAIN}
+      # Password changes are confirmed by email when SMTP is set up. Use "password" to confirm with the current password instead
+      - PASSWORD_CHANGE_CONFIRMATION=${TASKVIEW_PASSWORD_CHANGE_CONFIRMATION:-password}
+      # Closes sign-up to strangers. The default user (user / user1!#Q) is publicly known, claim it on first login
+      - ALLOW_PUBLIC_REGISTRATION=false
+      # SMTP for password recovery and invitations. Leave TASKVIEW_SMTP_HOST empty to disable email
+      - SMTP_HOST=${TASKVIEW_SMTP_HOST:-}
+      - SMTP_PORT=${TASKVIEW_SMTP_PORT:-587}
+      - SMTP_USERNAME=${TASKVIEW_SMTP_USERNAME:-}
+      - SMTP_PASSWORD=${TASKVIEW_SMTP_PASSWORD:-}
+      - SMTP_ENCRYPTION=${TASKVIEW_SMTP_ENCRYPTION:-tls}
+      - SMTP_FROM_NAME=${TASKVIEW_SMTP_FROM_NAME:-TaskView}
+      - SMTP_FROM_EMAIL=${TASKVIEW_SMTP_FROM_EMAIL:-}
+    networks:
+      - backend
+    # Runs once on startup to apply database changes
+    restart: "no"
+
+  taskview-webapp:
+    # Assumption: docs use :latest, pinned to the current stable release 1.58.2
+    image: gimanhead/taskview-ce-webapp:1.58.2
+    container_name: taskview-webapp
+    environment:
+      # Browser-facing API URL, served by taskview-api-server through Traefik
+      - TASKVIEW_API_URL=https://tasks-api.${DOMAIN}
+    ports:
+      # Host 8888 -> web 80, listening on all interfaces
+      - '0.0.0.0:8888:80'
+    networks:
+      - intranet-backend
+    restart: unless-stopped
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.taskview.entrypoints=http"
+      - "traefik.http.routers.taskview.rule=Host(`tasks.${DOMAIN}`)"
+      - "traefik.http.middlewares.taskview-https-redirect.redirectscheme.scheme=https"
+      - "traefik.http.routers.taskview.middlewares=taskview-https-redirect"
+      - "traefik.http.routers.taskview-secure.entrypoints=https"
+      - "traefik.http.routers.taskview-secure.rule=Host(`tasks.${DOMAIN}`)"
+      - "traefik.http.routers.taskview-secure.tls=true"
+      - "traefik.http.routers.taskview-secure.service=taskview"
+      - "traefik.http.services.taskview.loadbalancer.server.port=80"
+      - "traefik.docker.network=intranet-backend"
+
+networks:
+  backend:
+    # No internet egress for the database
+    internal: true
+  intranet-backend:
+    external: true
