@@ -18,7 +18,7 @@ services:
       - no-new-privileges:true  # helps to increase security
 
   invidious:
-    image: quay.io/invidious/invidious:2026.11.13-9274eb2
+    image: quay.io/invidious/invidious:2026.11.14-23b3baf
     container_name: invidious
     depends_on:
       - companion
