@@ -47,8 +47,8 @@ services:
       - FILE_STORAGE_PROVIDER=local
       - FILE_STORAGE_LOCAL_DIR=/usr/src/app/data/files
       - ENCRYPTION_KEY=${TASKVIEW_ENCRYPTION_KEY}
-      - APP_URL=${TASKVIEW_APP_URL:-http://localhost:8888}
-      - CORS_ALLOWED_ORIGINS=${TASKVIEW_APP_URL:-http://localhost:8888}
+      - APP_URL=https://tasks.${DOMAIN}
+      - CORS_ALLOWED_ORIGINS=https://tasks.${DOMAIN}
       # No SMTP configured: password changes are confirmed with the current password
       - PASSWORD_CHANGE_CONFIRMATION=password
       # Closes sign-up to strangers. The default user (user / user1!#Q) is publicly known, claim it on first login
@@ -90,8 +90,8 @@ services:
       - FILE_STORAGE_PROVIDER=local
       - FILE_STORAGE_LOCAL_DIR=/usr/src/app/data/files
       - ENCRYPTION_KEY=${TASKVIEW_ENCRYPTION_KEY}
-      - APP_URL=${TASKVIEW_APP_URL:-http://localhost:8888}
-      - CORS_ALLOWED_ORIGINS=${TASKVIEW_APP_URL:-http://localhost:8888}
+      - APP_URL=https://tasks.${DOMAIN}
+      - CORS_ALLOWED_ORIGINS=https://tasks.${DOMAIN}
       # No SMTP configured: password changes are confirmed with the current password
       - PASSWORD_CHANGE_CONFIRMATION=password
       # Closes sign-up to strangers. The default user (user / user1!#Q) is publicly known, claim it on first login
@@ -103,19 +103,43 @@ services:
       - backend
       - intranet
     restart: unless-stopped
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.taskview-api.entrypoints=http"
+      - "traefik.http.routers.taskview-api.rule=Host(`tasks-api.${DOMAIN}`)"
+      - "traefik.http.middlewares.taskview-api-https-redirect.redirectscheme.scheme=https"
+      - "traefik.http.routers.taskview-api.middlewares=taskview-api-https-redirect"
+      - "traefik.http.routers.taskview-api-secure.entrypoints=https"
+      - "traefik.http.routers.taskview-api-secure.rule=Host(`tasks-api.${DOMAIN}`)"
+      - "traefik.http.routers.taskview-api-secure.tls=true"
+      - "traefik.http.routers.taskview-api-secure.service=taskview-api"
+      - "traefik.http.services.taskview-api.loadbalancer.server.port=1401"
+      - "traefik.docker.network=intranet"
 
   taskview-webapp:
     # Assumption: docs use :latest, pinned to the current stable release 1.58.2
     image: gimanhead/taskview-ce-webapp:1.58.2
     container_name: taskview-webapp
     environment:
-      # Browser-facing API URL. Set TASKVIEW_API_URL to your public API address
-      - TASKVIEW_API_URL=${TASKVIEW_API_URL:-http://localhost:1725}
+      # Browser-facing API URL, served by taskview-api-server through Traefik
+      - TASKVIEW_API_URL=https://tasks-api.${DOMAIN}
     ports:
       - "8888:80"
     networks:
       - intranet
     restart: unless-stopped
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.taskview.entrypoints=http"
+      - "traefik.http.routers.taskview.rule=Host(`tasks.${DOMAIN}`)"
+      - "traefik.http.middlewares.taskview-https-redirect.redirectscheme.scheme=https"
+      - "traefik.http.routers.taskview.middlewares=taskview-https-redirect"
+      - "traefik.http.routers.taskview-secure.entrypoints=https"
+      - "traefik.http.routers.taskview-secure.rule=Host(`tasks.${DOMAIN}`)"
+      - "traefik.http.routers.taskview-secure.tls=true"
+      - "traefik.http.routers.taskview-secure.service=taskview"
+      - "traefik.http.services.taskview.loadbalancer.server.port=80"
+      - "traefik.docker.network=intranet"
 
 networks:
   backend:
