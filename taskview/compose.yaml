@@ -49,7 +49,7 @@ services:
       - SMTP_FROM_EMAIL=${TASKVIEW_SMTP_FROM_EMAIL:-}
     ports:
       # Host 1725 -> API 1401, listening on all interfaces
-      - "0.0.0.0:1725:1401"
+      - '0.0.0.0:1725:1401'
     networks:
       - backend
       - intranet-backend
@@ -141,7 +141,7 @@ services:
       - TASKVIEW_API_URL=https://tasks-api.${DOMAIN}
     ports:
       # Host 8888 -> web 80, listening on all interfaces
-      - "0.0.0.0:8888:80"
+      - '0.0.0.0:8888:80'
     networks:
       - intranet-backend
     restart: unless-stopped
