@@ -1,0 +1,103 @@
+---
+name: taskview
+x-taskview-env: &taskview-env
+  - DB_HOST=taskview-db
+  - DB_USER=taskview_db_user
+  - DB_PASSWORD=${TASKVIEW_DB_PASSWORD}
+  - DB_NAME=taskviewdb
+  - DB_PORT=5432
+  # Postgres connections per API worker
+  - DB_POOL_MAX=20
+  - APP_PORT=1401
+  # API worker processes. Keep PM2_INSTANCES x DB_POOL_MAX below Postgres max_connections (100)
+  - PM2_INSTANCES=2
+  - JWT_ALG=HS256
+  - JWT_SIGN=${TASKVIEW_JWT_SECRET}
+  - ACCESS_LIFE_TIME=3d
+  - REFRESH_LIFE_TIME=9d
+  # Task attachments stored on the local volume below
+  - FILE_STORAGE_PROVIDER=local
+  - FILE_STORAGE_LOCAL_DIR=/usr/src/app/data/files
+  - ENCRYPTION_KEY=${TASKVIEW_ENCRYPTION_KEY}
+  - APP_URL=${TASKVIEW_APP_URL:-http://localhost:8888}
+  - CORS_ALLOWED_ORIGINS=${TASKVIEW_APP_URL:-http://localhost:8888}
+  # No SMTP configured: password changes are confirmed with the current password
+  - PASSWORD_CHANGE_CONFIRMATION=password
+  # Closes sign-up to strangers. The default user (user / user1!#Q) is publicly known, claim it on first login
+  - ALLOW_PUBLIC_REGISTRATION=false
+
+services:
+  taskview-db:
+    # Assumption: docs use postgres:17, pinned to the current 17.x patch release
+    image: postgres:17.12
+    container_name: taskview-db
+    volumes:
+      # Postgres data. Contains all TaskView data, back it up
+      - /data/config_storage/taskview/postgres:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_USER=taskview_db_user
+      - POSTGRES_PASSWORD=${TASKVIEW_DB_PASSWORD}
+      - POSTGRES_DB=taskviewdb
+    networks:
+      - backend
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U taskview_db_user -d taskviewdb"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  taskview-migration:
+    # Assumption: docs use :latest, pinned to the current stable release 1.58.2
+    image: gimanhead/taskview-ce-db-migration:1.58.2
+    container_name: taskview-migration
+    depends_on:
+      taskview-db:
+        condition: service_healthy
+    environment: *taskview-env
+    networks:
+      - backend
+    # Runs once on startup to apply database changes
+    restart: "no"
+
+  taskview-api-server:
+    # Assumption: docs use :latest, pinned to the current stable release 1.58.2
+    image: gimanhead/taskview-ce-api-server:1.58.2
+    container_name: taskview-api-server
+    depends_on:
+      taskview-db:
+        condition: service_healthy
+      taskview-migration:
+        condition: service_completed_successfully
+    volumes:
+      - /data/config_storage/taskview/logs:/usr/src/app/logs
+      # Task attachments. Keep this volume, otherwise files are lost when the container is recreated
+      - /data/config_storage/taskview/files:/usr/src/app/data/files
+    environment: *taskview-env
+    ports:
+      # Host 1725 -> API 1401
+      - "1725:1401"
+    networks:
+      - backend
+      - intranet
+    restart: unless-stopped
+
+  taskview-webapp:
+    # Assumption: docs use :latest, pinned to the current stable release 1.58.2
+    image: gimanhead/taskview-ce-webapp:1.58.2
+    container_name: taskview-webapp
+    environment:
+      # Browser-facing API URL. Set TASKVIEW_API_URL to your public API address
+      - TASKVIEW_API_URL=${TASKVIEW_API_URL:-http://localhost:1725}
+    ports:
+      - "8888:80"
+    networks:
+      - intranet
+    restart: unless-stopped
+
+networks:
+  backend:
+    # No internet egress for the database
+    internal: true
+  intranet:
+    external: true
