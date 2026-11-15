@@ -4,7 +4,7 @@ services:
 
   # Chrome-over-Playwright sidecar for fetching JavaScript-heavy pages (upstream recommended)
   browser-sockpuppet-chrome:
-    image: dgtlmoon/sockpuppetbrowser:0.0.4  # pinned to latest upstream release (upstream docs use :latest)
+    image: dgtlmoon/sockpuppetbrowser:0.0.5  # pinned to latest upstream release (upstream docs use :latest)
     container_name: browser-sockpuppet-chrome
     environment:
       - SCREEN_WIDTH=1920
