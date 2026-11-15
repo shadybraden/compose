@@ -71,14 +71,14 @@ services:
       - "homepage.icon=/images/dawarich.png"
       - "homepage.href=https://dawarich.${DOMAIN}/"
       - env=production
-    dns:
-      - ${DNS_SERVER1}
-      - ${DNS_SERVER2}
     deploy:
       resources:
         limits:
           cpus: 0.50
           memory: 4G
+    dns:
+      - ${DNS_SERVER1}
+      - ${DNS_SERVER2}
     security_opt:
       - no-new-privileges:true  # helps to increase security
     stdin_open: true
