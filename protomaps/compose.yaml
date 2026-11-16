@@ -1,0 +1,35 @@
+---
+name: protomaps
+services:
+  protomaps:
+    image: protomaps/go-pmtiles:v1.31.2  # latest stable release (v1.31.2) at time of writing
+    container_name: protomaps
+    volumes:
+      - /data/config_storage/protomaps/tiles:/data:ro  # .pmtiles archives, written by extract_tiles.sh
+    environment:
+      - TZ=EST
+    networks:
+      - intranet
+    command: serve /data --port 8080 --public-url=https://tiles.${DOMAIN}  # --public-url needed for TileJSON
+    restart: unless-stopped
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.protomaps.entrypoints=http"
+      - "traefik.http.routers.protomaps.rule=Host(`tiles.${DOMAIN}`)"
+      - "traefik.http.middlewares.protomaps-https-redirect.redirectscheme.scheme=https"
+      - "traefik.http.routers.protomaps.middlewares=protomaps-https-redirect"
+      - "traefik.http.routers.protomaps-secure.entrypoints=https"
+      - "traefik.http.routers.protomaps-secure.rule=Host(`tiles.${DOMAIN}`)"
+      - "traefik.http.routers.protomaps-secure.tls=true"
+      - "traefik.http.routers.protomaps-secure.service=protomaps"
+      - "traefik.http.services.protomaps.loadbalancer.server.port=8080"  # port of the service
+      - "traefik.docker.network=intranet"
+    dns:
+      - ${DNS_SERVER1}
+      - ${DNS_SERVER2}
+    security_opt:
+      - no-new-privileges:true  # helps to increase security
+
+networks:
+  intranet:
+    external: true
