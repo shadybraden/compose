@@ -2,7 +2,7 @@
 name: weather
 services:
   weather:
-    image: git.holmlab.org/shady/weather:0.3.4
+    image: git.holmlab.org/shady/weather:0.3.5
     container_name: weather
     environment:
       - NO_PROXY=127.0.0.1
