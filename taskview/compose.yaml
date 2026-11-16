@@ -121,7 +121,7 @@ services:
     environment:
       - TASKVIEW_API_URL=https://tasks-api.${DOMAIN}
     ports:
-      - '0.0.0.0:8888:80'
+      - '0.0.0.0:28888:80'
     networks:
       - intranet
     restart: unless-stopped
