@@ -45,7 +45,7 @@ services:
       - '0.0.0.0:1725:1401'
     networks:
       - backend
-      - intranet-backend
+      - intranet
     restart: unless-stopped
     labels:
       - "traefik.enable=true"
@@ -58,7 +58,7 @@ services:
       - "traefik.http.routers.taskview-api-secure.tls=true"
       - "traefik.http.routers.taskview-api-secure.service=taskview-api"
       - "traefik.http.services.taskview-api.loadbalancer.server.port=1401"
-      - "traefik.docker.network=intranet-backend"
+      - "traefik.docker.network=intranet"
 
   taskview-db:
     image: postgres:17.12
@@ -123,7 +123,7 @@ services:
     ports:
       - '0.0.0.0:8888:80'
     networks:
-      - intranet-backend
+      - intranet
     restart: unless-stopped
     labels:
       - "traefik.enable=true"
@@ -136,7 +136,7 @@ services:
       - "traefik.http.routers.taskview-secure.tls=true"
       - "traefik.http.routers.taskview-secure.service=taskview"
       - "traefik.http.services.taskview.loadbalancer.server.port=80"
-      - "traefik.docker.network=intranet-backend"
+      - "traefik.docker.network=intranet"
       - "homepage.group=Other"
       - "homepage.name=Tasks"
       - "homepage.icon=/images/taskview.png"
@@ -145,5 +145,5 @@ services:
 networks:
   backend:
     internal: true
-  intranet-backend:
+  intranet:
     external: true
