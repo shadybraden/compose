@@ -4,6 +4,9 @@ services:
   weather:
     image: git.holmlab.org/shady/weather:0.3.2
     container_name: weather
+    environment:
+      - NO_PROXY=127.0.0.1
+      - no_proxy=127.0.0.1
     networks:
       - intranet-backend
     restart: unless-stopped
