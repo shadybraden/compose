@@ -32,7 +32,7 @@ services:
       - CORS_ALLOWED_ORIGINS=https://tasks.${DOMAIN}
       - PASSWORD_CHANGE_CONFIRMATION=password
       - ALLOW_PUBLIC_REGISTRATION=false
-      - AUTH_LOGIN_METHODS="magic-link, password"
+      - AUTH_LOGIN_METHODS="magic-link"
       - LOGIN_CODE_HOURLY_LIMIT=5
       - SMTP_HOST=${TASKVIEW_SMTP_HOST:-}
       - SMTP_PORT=${TASKVIEW_SMTP_PORT:-587}
