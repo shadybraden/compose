@@ -2,7 +2,7 @@
 name: weather
 services:
   weather:
-    image: git.holmlab.org/shady/weather:0.3.2
+    image: git.holmlab.org/shady/weather:0.3.3
     container_name: weather
     ports:
       - '0.0.0.0:9986:8080'
