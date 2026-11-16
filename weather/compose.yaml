@@ -2,7 +2,7 @@
 name: weather
 services:
   weather:
-    image: git.holmlab.org/shady/weather:0.2.5
+    image: git.holmlab.org/shady/weather:0.2.6
     container_name: weather
     volumes:
       - /data/config_storage/weather.xml:/data/weather.xml:ro
@@ -11,6 +11,7 @@ services:
       - /data/config_storage/openmeteo_ecmwf.json:/data/openmeteo_ecmwf.json:ro
       - /data/config_storage/openmeteo_rrfs.json:/data/openmeteo_rrfs.json:ro
       - /data/config_storage/openmeteo_weathernext.json:/data/openmeteo_weathernext.json:ro
+      - /data/config_storage/openmeteo_air_quality.json:/data/openmeteo_air_quality.json:ro
     environment:
       - TZ=America/New_York
       - PORT=9986
