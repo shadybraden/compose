@@ -2,29 +2,13 @@
 name: weather
 services:
   weather:
-    image: git.holmlab.org/shady/weather:0.2.7
+    image: git.holmlab.org/shady/weather:0.3.0
     container_name: weather
-    volumes:
-      - ${HOME}/config_storage/weather/weather.xml:/data/weather.xml:ro,z
-      - ${HOME}/config_storage/weather/Discussion.html:/data/Discussion.html:ro,z
-      - ${HOME}/config_storage/weather/openmeteo_gfs.json:/data/openmeteo_gfs.json:ro,z
-      - ${HOME}/config_storage/weather/openmeteo_ecmwf.json:/data/openmeteo_ecmwf.json:ro,z
-      - ${HOME}/config_storage/weather/openmeteo_rrfs.json:/data/openmeteo_rrfs.json:ro,z
-      - ${HOME}/config_storage/weather/openmeteo_weathernext.json:/data/openmeteo_weathernext.json:ro,z
-      - ${HOME}/config_storage/weather/openmeteo_air_quality.json:/data/openmeteo_air_quality.json:ro,z
-    environment:
-      - TZ=America/New_York
-      - PORT=9986
-      - WEATHER_FILE=/data/weather.xml
-      - DISCUSSION_FILE=/data/Discussion.html
-      - OPEN_METEO_DIR=/data
-      - NO_PROXY=127.0.0.1
-      - no_proxy=127.0.0.1
     networks:
       - intranet-backend
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "python", "-c", "__import__('urllib.request').request.urlopen('http://127.0.0.1:9986/api/weather',timeout=2)"]
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
       interval: 30s
       timeout: 3s
       retries: 3
@@ -41,7 +25,7 @@ services:
       - "traefik.http.routers.weather-secure.rule=Host(`weather.${DOMAIN}`)"
       - "traefik.http.routers.weather-secure.tls=true"
       - "traefik.http.routers.weather-secure.service=weather"
-      - "traefik.http.services.weather.loadbalancer.server.port=9986"  # port of the service.
+      - "traefik.http.services.weather.loadbalancer.server.port=8080"  # port of the service.
       - "traefik.docker.network=intranet-backend"
       - "homepage.group=Other"
       - "homepage.name=Weather"
@@ -50,14 +34,14 @@ services:
     cap_drop:
       - ALL
     expose:
-      - '9986'
-    mem_limit: 256m
+      - '8080'
+    mem_limit: 64m
     pids_limit: 64
     read_only: true
     security_opt:
       - no-new-privileges:true  # helps to increase security
     tmpfs:
-      - '/tmp:size=64m'
+      - '/tmp:size=16m'
 
 networks:
   intranet-backend:
