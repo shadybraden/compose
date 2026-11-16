@@ -31,7 +31,7 @@ services:
       - APP_URL=https://tasks.${DOMAIN}
       - CORS_ALLOWED_ORIGINS=https://tasks.${DOMAIN}
       - PASSWORD_CHANGE_CONFIRMATION=password
-      - ALLOW_PUBLIC_REGISTRATION=false
+      - ALLOW_PUBLIC_REGISTRATION=true
       - AUTH_LOGIN_METHODS=magic-link
       - LOGIN_CODE_HOURLY_LIMIT=5
       - SMTP_HOST=${TASKVIEW_SMTP_HOST:-}
