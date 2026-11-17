@@ -6,7 +6,6 @@ services:
     userns_mode: keep-id:uid=1000,gid=1000
     volumes:
       - ./data:/home/filebrowser/data:z
-      - ./files:/files:z
       - ${HOME}/mcc_media:/mcc_media:z
     environment:
       - FILEBROWSER_CONFIG=/home/filebrowser/data/config.yaml
