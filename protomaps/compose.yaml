@@ -10,7 +10,7 @@ services:
       - TZ=EST
     networks:
       - intranet
-    command: serve /data --port 8080 --public-url=https://tiles.${DOMAIN}
+    command: serve /data --port 8080 --public-url=https://tiles.${DOMAIN} --cors=https://immich.${DOMAIN}  # --public-url needed for TileJSON; --cors lets the Immich browser fetch tiles
     restart: unless-stopped
     labels:
       - "traefik.enable=true"
