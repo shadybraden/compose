@@ -1,3 +1,4 @@
 # <name> <minlon,minlat,maxlon,maxlat> [maxzoom]
 utrecht 42.537591,-71.51201,42.788492,-71.20092
+massachusetts -73.508,41.237,-69.928,42.887
 planet_z6 -180,-85,180,85 6
