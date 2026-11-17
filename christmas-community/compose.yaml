@@ -11,6 +11,8 @@ services:
       TABLE: 'true'
       SINGLE_LIST: 'false'
       SECRET: ${CHRISTMAS_COMMUNITY_SECRET}
+    ports:
+      - '0.0.0.0:38078:80'
     networks:
       - intranet
     restart: unless-stopped
