@@ -6,12 +6,12 @@ services:
     container_name: 'docker_dind'
     command: ['dockerd', '-H', 'tcp://0.0.0.0:2375', '--tls=false']
     restart: 'unless-stopped'
-    privileged: 'true'
     deploy:
       resources:
         limits:
           cpus: '2.0'
           memory: 8G
+    privileged: 'true'
 
   runner:
     image: 'data.forgejo.org/forgejo/runner:13.2.1'
@@ -28,10 +28,10 @@ services:
     command: 'forgejo-runner daemon --config /runner-config.yml'  # for normal use; post registration
     restart: 'unless-stopped'
     user: 1001:1001
-    links:
-      - docker-in-docker
     deploy:
       resources:
         limits:
           cpus: '2.0'
           memory: 8G
+    links:
+      - docker-in-docker
