@@ -1,0 +1,38 @@
+name: filebrowser
+services:
+  filebrowser:
+    image: ghcr.io/gtsteffaniak/filebrowser:2.0.2-stable
+    volumes:
+      - ./data:/home/filebrowser/data
+      - ./files:/files
+      - ${HOME}/mcc_media:/mcc_media
+    environment:
+      - NO_PROXY=localhost
+      - no_proxy=localhost
+    networks:
+      - intranet-backend
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 3s
+      start_period: 10s
+      retries: 3
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.mcc.entrypoints=http"
+      - "traefik.http.routers.mcc.rule=Host(`mcc.${DOMAIN}`)"
+      - "traefik.http.middlewares.mcc-https-redirect.redirectscheme.scheme=https"
+      - "traefik.http.routers.mcc.middlewares=mcc-https-redirect"
+      - "traefik.http.routers.mcc-secure.entrypoints=https"
+      - "traefik.http.routers.mcc-secure.rule=Host(`mcc.${DOMAIN}`)"
+      - "traefik.http.routers.mcc-secure.tls=true"
+      - "traefik.http.routers.mcc-secure.service=mcc"
+      - "traefik.http.services.mcc.loadbalancer.server.port=8080"  # port of the service.
+      - "traefik.docker.network=intranet-backend"
+    security_opt:
+      - no-new-privileges:true  # helps to increase security
+
+networks:
+  intranet-backend:
+    external: true
