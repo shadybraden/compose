@@ -1,9 +1,5 @@
 server:
   cacheDir: /home/filebrowser/data/tmp
-  sources:
-    - path: /data
-      config:
-        defaultEnabled: true
 http:
   port: 8080
   sources:
