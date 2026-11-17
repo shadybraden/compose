@@ -2,7 +2,7 @@ server:
   cacheDir: /home/filebrowser/data/tmp
   sources:
     - path: "/files"
-      name: MCC Media
+      name: Home
     - path: "/home/filebrowser"
       name: Backend
 http:
