@@ -8,6 +8,7 @@ services:
       - ./files:/files
       - ${HOME}/mcc_media:/mcc_media
     environment:
+      - FILEBROWSER_CONFIG=/home/filebrowser/data/config.yaml
       - NO_PROXY=localhost
       - no_proxy=localhost
     networks:
