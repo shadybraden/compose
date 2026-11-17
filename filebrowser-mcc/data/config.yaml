@@ -8,7 +8,6 @@ http:
   port: 8080
   database:
     path: "data/filebrowser.sqlite"
-  cacheDir: "data/tmp"
   sources:
     - path: "/files"
       name: Home
