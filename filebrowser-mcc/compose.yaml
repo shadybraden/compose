@@ -11,6 +11,8 @@ services:
       - FILEBROWSER_CONFIG=/home/filebrowser/data/config.yaml
       - NO_PROXY=localhost
       - no_proxy=localhost
+    ports:
+      - '0.0.0.0:38080:8080'
     networks:
       - intranet-backend
     restart: "no"
