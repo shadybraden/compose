@@ -2,7 +2,7 @@
 name: mullvad-browser
 services:
   mullvad-browser:
-    image: linuxserver/mullvad-browser:16.0.1-ls211
+    image: linuxserver/mullvad-browser:16.0.2-ls212
     container_name: mullvad-browser
     environment:
       - PUID=1000
