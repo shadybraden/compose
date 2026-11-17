@@ -6,21 +6,14 @@ server:
         defaultEnabled: true
 http:
   port: 8080
-  database:
-    path: "data/filebrowser.sqlite"
   sources:
     - path: "/files"
       name: Home
-      config:
-        defaultUserScope: "/users/" # new users will get created in /users/<username>
-        defaultEnabled: true # all users get this source on create; v2.0.1+ also merges for existing users on startup
-        createUserDir: true # a user "bill" will see files from /files/users/bill
     - path: "/home/filebrowser" # mount the docker home folder for convenience
       name: Backend
 auth:
-  tokenExpirationHours: 2
+  tokenExpirationHours: 1000
   methods:
     password:
       enabled: true
-      minLength: 5
-      signup: true
+      minLength: 12
