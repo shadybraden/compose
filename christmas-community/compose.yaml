@@ -2,20 +2,14 @@
 name: christmas-community
 services:
   christmas-community:
-    # Upstream "latest" tag is not pinned; 1.42.1 is the current stable release (Wingysam/Christmas-Community package.json)
     image: wingysam/christmas-community:1.42.1
     container_name: christmas-community
     volumes:
-      # Databases (DB_PREFIX=/data/dbs/) and generated session secret live under /data
       - /data/config_storage/christmas-community:/data
     environment:
-      # Upstream listens on 80 by default (PORT=80)
       PORT: 80
-      # Table mode, set to 'false' to revert to box mode
       TABLE: 'true'
-      # Single list mode (for weddings, birthdays, etc.)
       SINGLE_LIST: 'false'
-      # Stable session secret so logins survive restarts
       SECRET: ${CHRISTMAS_COMMUNITY_SECRET}
     networks:
       - intranet
@@ -32,6 +26,10 @@ services:
       - "traefik.http.routers.christmas-community-secure.service=christmas-community"
       - "traefik.http.services.christmas-community.loadbalancer.server.port=80"  # port of the service
       - "traefik.docker.network=intranet"
+      - "homepage.group=Other"
+      - "homepage.name=Christmas"
+      - "homepage.icon=/images/christmas-community.png"
+      - "homepage.href=https://christmas.${DOMAIN}/"
     security_opt:
       - no-new-privileges:true  # helps to increase security
 
