@@ -1,12 +1,12 @@
 server:
   cacheDir: /home/filebrowser/data/tmp
-http:
-  port: 8080
   sources:
     - path: "/files"
       name: Home
     - path: "/home/filebrowser"
       name: Backend
+http:
+  port: 8080
 auth:
   tokenExpirationHours: 1000
   methods:
