@@ -9,7 +9,7 @@ http:
   sources:
     - path: "/files"
       name: Home
-    - path: "/home/filebrowser" # mount the docker home folder for convenience
+    - path: "/home/filebrowser"
       name: Backend
 auth:
   tokenExpirationHours: 1000
