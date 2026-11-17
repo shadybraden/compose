@@ -4,7 +4,7 @@
 # Each non-empty, non-comment line of areas.txt: <name> <minlon,minlat,maxlon,maxlat> [maxzoom]
 set -euo pipefail
 
-SOURCE_URL="${SOURCE_URL:-https://build.protomaps.com/20261011.pmtiles}"  # pick a recent build from maps.protomaps.com/builds
+SOURCE_URL="${SOURCE_URL:-https://build.protomaps.com/20261117.pmtiles}"  # pick a recent build from maps.protomaps.com/builds
 PMTILES_IMAGE="${PMTILES_IMAGE:-protomaps/go-pmtiles:v1.31.2}"
 OUT_DIR="${OUT_DIR:-/data/config_storage/protomaps/tiles}"
 LIST="${1:-$(dirname "$0")/areas.txt}"
