@@ -47,7 +47,7 @@ services:
       - env=production
 
   immich-server-podman:
-    image: ghcr.io/immich-app/immich-server:v3.4.1
+    image: ghcr.io/immich-app/immich-server:v3.4.2
     container_name: immich_server-podman
     depends_on:
       - database-podman
