@@ -2,7 +2,7 @@
 name: chhoto-url
 services:
   chhoto-url:
-    image: docker.io/sintan1729/chhoto-url:7.11.4
+    image: docker.io/sintan1729/chhoto-url:7.11.6
     container_name: chhoto-url
     volumes:
       - ${HOME}/config_storage/chhoto-url:/data:z
