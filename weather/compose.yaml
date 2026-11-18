@@ -7,7 +7,7 @@ services:
     ports:
       - '0.0.0.0:9986:8080'
     networks:
-      - intranet
+      - intranet-backend
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
@@ -32,5 +32,5 @@ services:
       - '/tmp:size=16m'
 
 networks:
-  intranet:
+  intranet-backend:
     external: true
