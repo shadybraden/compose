@@ -22,7 +22,7 @@ services:
 
   changedetection:
     # Pinned to the latest upstream release (0.70.3) - docs compose file uses untagged image
-    image: ghcr.io/dgtlmoon/changedetection.io:0.70.3
+    image: ghcr.io/dgtlmoon/changedetection.io:0.70.4
     container_name: changedetection
     depends_on:
       - browser-sockpuppet-chrome
