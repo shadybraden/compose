@@ -2,7 +2,7 @@
 name: hudik
 services:
   hoodik:
-    image: hudik/hoodik:v2.6.1
+    image: hudik/hoodik:v2.6.2
     container_name: hoodik
     volumes:
       - /data/config_storage/hoodik/data:/data
