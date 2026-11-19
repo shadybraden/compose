@@ -42,7 +42,7 @@ services:
       - env=production
 
   immich-server-public:
-    image: ghcr.io/immich-app/immich-server:v3.4.1
+    image: ghcr.io/immich-app/immich-server:v3.4.2
     container_name: immich_server-public
     depends_on:
       - database-public
