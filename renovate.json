@@ -218,6 +218,12 @@
       "groupName": "clickhouse"
     },
     {
+      "matchPackageNames": ["gimanhead/taskview-ce-webapp", "gimanhead/taskview-ce-db-migration", "gimanhead/taskview-ce-api-server"],
+      "matchDatasources": ["docker"],
+      "groupName": "TaskView",
+      "sourceUrl": "https://github.com/Gimanh/taskview-community/releases"
+    },
+    {
       "matchPackageNames": ["ghcr.io/fbuchner/meerkat-crm-backend", "ghcr.io/fbuchner/meerkat-crm-frontend"],
       "matchDatasources": ["docker"],
       "groupName": "meerkat"

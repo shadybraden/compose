@@ -24,7 +24,7 @@ services:
     userns_mode: keep-id:uid=999,gid=999
 
   immich-machine-learning-podman:
-    image: ghcr.io/immich-app/immich-machine-learning:v3.4.1
+    image: ghcr.io/immich-app/immich-machine-learning:v3.4.2
     container_name: immich_machine_learning-podman
     depends_on:
       - database-podman
@@ -47,7 +47,7 @@ services:
       - env=production
 
   immich-server-podman:
-    image: ghcr.io/immich-app/immich-server:v3.4.1
+    image: ghcr.io/immich-app/immich-server:v3.4.2
     container_name: immich_server-podman
     depends_on:
       - database-podman
@@ -90,7 +90,7 @@ services:
       - no-new-privileges:true  # helps to increase security
 
   redis-podman:
-    image: docker.io/valkey/valkey:9.1.3  # check: https://github.com/immich-app/immich/releases/latest/download/docker-compose.yml
+    image: docker.io/valkey/valkey:9.2.0  # check: https://github.com/immich-app/immich/releases/latest/download/docker-compose.yml
     container_name: immich_redis-podman
     environment:
       - TZ=America/New_York

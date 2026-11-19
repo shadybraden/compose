@@ -1,0 +1,57 @@
+---
+name: protomaps
+services:
+  protomaps:
+    image: protomaps/go-pmtiles:v1.31.2
+    container_name: protomaps
+    volumes:
+      - /data/config_storage/protomaps/tiles:/data:ro,z
+    environment:
+      - TZ=EST
+    networks:
+      - intranet
+    command: serve /data --port 8080 --public-url=https://tiles.${DOMAIN} --cors=https://immich.${DOMAIN}  # --public-url needed for TileJSON; --cors lets the Immich browser fetch tiles
+    restart: unless-stopped
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.protomaps.entrypoints=http"
+      - "traefik.http.routers.protomaps.rule=Host(`tiles.${DOMAIN}`)"
+      - "traefik.http.middlewares.protomaps-https-redirect.redirectscheme.scheme=https"
+      - "traefik.http.routers.protomaps.middlewares=protomaps-https-redirect"
+      - "traefik.http.routers.protomaps-secure.entrypoints=https"
+      - "traefik.http.routers.protomaps-secure.rule=Host(`tiles.${DOMAIN}`)"
+      - "traefik.http.routers.protomaps-secure.tls=true"
+      - "traefik.http.routers.protomaps-secure.service=protomaps"
+      - "traefik.http.services.protomaps.loadbalancer.server.port=8080"  # port of the service
+      - "traefik.docker.network=intranet"
+    security_opt:
+      - no-new-privileges:true  # helps to increase security
+
+  protomaps-style:
+    image: nginx:1.31.9
+    container_name: protomaps-style
+    volumes:
+      - /data/config_storage/komodo/etc_komodo/repos/compose_main/protomaps/style:/usr/share/nginx/html/style:ro  # style.json for MapLibre clients (Immich)
+      - /data/config_storage/komodo/etc_komodo/repos/compose_main/protomaps/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      - intranet
+    restart: unless-stopped
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.protomaps-style.entrypoints=http"
+      - "traefik.http.routers.protomaps-style.rule=Host(`tiles.${DOMAIN}`) && PathPrefix(`/style/`)"
+      - "traefik.http.middlewares.protomaps-style-https-redirect.redirectscheme.scheme=https"
+      - "traefik.http.routers.protomaps-style.middlewares=protomaps-style-https-redirect"
+      - "traefik.http.routers.protomaps-style-secure.entrypoints=https"
+      - "traefik.http.routers.protomaps-style-secure.rule=Host(`tiles.${DOMAIN}`) && PathPrefix(`/style/`)"
+      - "traefik.http.routers.protomaps-style-secure.priority=100"
+      - "traefik.http.routers.protomaps-style-secure.tls=true"
+      - "traefik.http.routers.protomaps-style-secure.service=protomaps-style"
+      - "traefik.http.services.protomaps-style.loadbalancer.server.port=80"  # port of the service
+      - "traefik.docker.network=intranet"
+    security_opt:
+      - no-new-privileges:true  # helps to increase security
+
+networks:
+  intranet:
+    external: true

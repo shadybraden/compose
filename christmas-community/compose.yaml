@@ -1,0 +1,40 @@
+---
+name: christmas-community
+services:
+  christmas-community:
+    image: wingysam/christmas-community:1.42.1
+    container_name: christmas-community
+    volumes:
+      - /data/config_storage/christmas-community:/data
+    environment:
+      PORT: 80
+      TABLE: 'true'
+      SINGLE_LIST: 'false'
+      SECRET: ${CHRISTMAS_COMMUNITY_SECRET}
+    ports:
+      - '0.0.0.0:38078:80'
+    networks:
+      - intranet
+    restart: unless-stopped
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.christmas-community.entrypoints=http"
+      - "traefik.http.routers.christmas-community.rule=Host(`christmas.${DOMAIN}`)"
+      - "traefik.http.middlewares.christmas-community-https-redirect.redirectscheme.scheme=https"
+      - "traefik.http.routers.christmas-community.middlewares=christmas-community-https-redirect"
+      - "traefik.http.routers.christmas-community-secure.entrypoints=https"
+      - "traefik.http.routers.christmas-community-secure.rule=Host(`christmas.${DOMAIN}`)"
+      - "traefik.http.routers.christmas-community-secure.tls=true"
+      - "traefik.http.routers.christmas-community-secure.service=christmas-community"
+      - "traefik.http.services.christmas-community.loadbalancer.server.port=80"  # port of the service
+      - "traefik.docker.network=intranet"
+      - "homepage.group=Other"
+      - "homepage.name=Christmas"
+      - "homepage.icon=/images/christmas-community.png"
+      - "homepage.href=https://christmas.${DOMAIN}/"
+    security_opt:
+      - no-new-privileges:true  # helps to increase security
+
+networks:
+  intranet:
+    external: true
