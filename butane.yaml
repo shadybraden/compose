@@ -130,6 +130,25 @@ storage:
           [ipv6]
           method=disabled
 
+    - path: /etc/NetworkManager/system-connections/wired-static.nmconnection
+      mode: 0600
+      contents:
+        inline: |
+          [connection]
+          id=wired-static
+          type=ethernet
+          autoconnect=false
+          autoconnect-priority=50
+
+          [ethernet]
+
+          [ipv4]
+          method=manual
+          address1=10.1.2.69/24,10.1.2.1
+
+          [ipv6]
+          method=disabled
+
     - path: /etc/firewalld/zones/public.xml
       mode: 0644
       overwrite: true
