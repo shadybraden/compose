@@ -137,8 +137,8 @@ storage:
           [connection]
           id=wired-static
           type=ethernet
-          autoconnect=false
-          autoconnect-priority=50
+          autoconnect=true
+          autoconnect-priority=101
 
           [ethernet]
 
