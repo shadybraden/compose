@@ -2,7 +2,7 @@
 name: weather
 services:
   weather:
-    image: git.holmlab.org/shady/weather:0.5.8
+    image: git.holmlab.org/shady/weather:0.5.7
     container_name: weather
     environment:
       - NO_PROXY=127.0.0.1
@@ -38,8 +38,6 @@ services:
       - "homepage.href=https://weather.${DOMAIN}/"
     cap_drop:
       - ALL
-    dns:
-      - 10.1.1.1
     expose:
       - '8080'
     mem_limit: 64m
