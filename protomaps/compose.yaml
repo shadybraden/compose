@@ -28,7 +28,7 @@ services:
       - no-new-privileges:true  # helps to increase security
 
   protomaps-style:
-    image: nginx:1.31.9
+    image: nginx:1.31.10
     container_name: protomaps-style
     volumes:
       - /data/config_storage/komodo/etc_komodo/repos/compose_main/protomaps/style:/usr/share/nginx/html/style:ro  # style.json for MapLibre clients (Immich)
