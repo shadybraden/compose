@@ -38,8 +38,6 @@ services:
       - "homepage.href=https://weather.${DOMAIN}/"
     cap_drop:
       - ALL
-    dns:
-      - 10.1.1.1
     expose:
       - '8080'
     mem_limit: 64m
