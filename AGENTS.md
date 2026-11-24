@@ -47,7 +47,7 @@ See IaC repo (typically at .,/IaC) for `tools_container` Dockerfile and build. T
 
 Jobs, in order:
 
-1. **Core**: runs `playbooks/core.yaml` with `CORE_SSH_PRIVATE_KEY`. Bootstraps python3 and podman-compose with `rpm-ostree`, reboots if needed, and installs sysbench and btop. Reboots the host when packages change.
+1. **Core**: runs `playbooks/core.yaml` with `CORE_SSH_PRIVATE_KEY`. Bootstraps python3 and podman-compose with `rpm-ostree`, reboots if needed, installs sysbench, btop, and fapolicyd. Sets fapolicyd to `permissive = 1` (audit only, nothing is blocked) and enables it. Reboots the host when packages change.
 2. **Maul**: needs Core. Runs `playbooks/maul.yaml` with `MAUL_SSH_PRIVATE_KEY`. Creates the networks, enables the podman socket and `podman-restart`, refreshes the shared repo `icons` (→ `~/icons`), and prints the OS version.
 3. **Detect**: needs Maul. Works out which services to deploy.
    - Manual dispatch: the `service` input.
