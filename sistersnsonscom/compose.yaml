@@ -4,10 +4,6 @@ services:
   sistersnsonscom:
     image: git.holmlab.org/shady/sistersnsonscom:0.0.1
     container_name: sistersnsonscom
-    environment:
-      - TZ=America/New_York
-      - NO_PROXY=localhost
-      - no_proxy=localhost
     ports:
       - '0.0.0.0:38088:8088'
     networks:
