@@ -37,6 +37,8 @@ services:
       - "traefik.http.routers.traefik-secure.service=api@internal"
     cap_drop:
       - ALL
+    cap_add:  # binds 443 as root
+      - NET_BIND_SERVICE
     read_only: true
     security_opt:
       - no-new-privileges:true  # helps to increase security
