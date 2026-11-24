@@ -6,10 +6,10 @@ services:
     container_name: traefik
     volumes:
       - ${XDG_RUNTIME_DIR}/podman/podman.sock:/var/run/docker.sock:ro  # rootless podman socket
-      - ./logs:/var/log/traefik:z  # there are no podman logs, so they will be in this folder
-      - ./acme.json:/acme.json:z
-      - ./traefik.yaml:/etc/traefik/traefik.yaml:ro,z  # "static" config
-      - ./config.yaml:/etc/traefik/config.yaml:ro,z  # "dynamic" config
+      - ./logs:/var/log/traefik:Z  # there are no podman logs, so they will be in this folder
+      - ./acme.json:/acme.json:Z
+      - ./traefik.yaml:/etc/traefik/traefik.yaml:ro,Z  # "static" config
+      - ./config.yaml:/etc/traefik/config.yaml:ro,Z  # "dynamic" config
     environment:
       TZ: America/New_York
       NO_PROXY: "localhost,127.0.0.1,tinyauth,10.89.0.0/24,10.90.0.0/24,.maul.shadybraden.com,maul.shadybraden.com"
@@ -35,9 +35,14 @@ services:
       - "traefik.http.routers.traefik-secure.tls.domains[0].main=${DOMAIN}"
       - "traefik.http.routers.traefik-secure.tls.domains[0].sans=*.${DOMAIN}"
       - "traefik.http.routers.traefik-secure.service=api@internal"
+    cap_drop:
+      - ALL
+    read_only: true
     security_opt:
       - no-new-privileges:true  # helps to increase security
       - label=disable  # SELinux otherwise blocks access to the podman socket
+    tmpfs:
+      - /tmp:size=16m,mode=1777
 
 networks:
   intranet:  # docker network create intranet
