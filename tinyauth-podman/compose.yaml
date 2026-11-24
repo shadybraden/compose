@@ -24,6 +24,8 @@ services:
       - "traefik.docker.network=intranet-backend"
       - "traefik.http.middlewares.tinyauth.forwardauth.address=http://tinyauth:3000/api/auth/traefik"
       - env=production
+    cap_drop:
+      - ALL
     security_opt:
       - no-new-privileges:true  # helps to increase security
 
