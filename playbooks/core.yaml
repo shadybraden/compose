@@ -85,3 +85,23 @@
     - name: Apply sysctl settings
       ansible.builtin.command: sysctl --system
       when: unprivileged_ports is changed
+
+    - name: Set core login banner
+      ansible.builtin.blockinfile:
+        path: ~/.bash_profile
+        create: true
+        mode: "0644"
+        marker: "# {mark} CORE LOGIN BANNER"
+        block: |
+          if [ -t 1 ]; then cat <<'BANNER'
+          _______  _______  _______  _______
+          (  ____ \(  ___  )(  ____ )(  ____ \
+          | (    \/| (   ) || (    )|| (    \/
+          | |      | |   | || (____)|| (__
+          | |      | |   | ||     __)|  __)
+          | |      | |   | || (\ (   | (
+          | (____/\| (___) || ) \ \__| (____/\
+          (_______/(_______)|/   \__/(_______/
+          BANNER
+          fi
+      become: false

@@ -39,6 +39,25 @@
       loop_control:
         loop_var: repo
 
+    - name: Set maul login banner
+      ansible.builtin.blockinfile:
+        path: ~/.bash_profile
+        create: true
+        mode: "0644"
+        marker: "# {mark} MAUL LOGIN BANNER"
+        block: |
+          if [ -t 1 ]; then cat <<'BANNER'
+          _______  _______           _
+          (       )(  ___  )|\     /|( \
+          | () () || (   ) || )   ( || (
+          | || || || (___) || |   | || |
+          | |(_)| ||  ___  || |   | || |
+          | |   | || (   ) || |   | || |
+          | )   ( || )   ( || (___) || (____/\
+          |/     \||/     \|(_______)(_______/
+          BANNER
+          fi
+
 - name: Show maul OS version
   hosts: maul
   gather_facts: false
