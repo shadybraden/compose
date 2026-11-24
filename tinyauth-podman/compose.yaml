@@ -26,6 +26,8 @@ services:
       - env=production
     cap_drop:
       - ALL
+    cap_add:  # image runs as root, but /data is owned by the tinyauth user
+      - DAC_OVERRIDE
     security_opt:
       - no-new-privileges:true  # helps to increase security
 
