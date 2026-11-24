@@ -6,12 +6,12 @@ Guidance for AI agents working in this repo. Read this before changing anything 
 
 A compose-based homelab. Two deployment targets share the repo:
 
-- **Maul (podman, this doc's focus).** Fedora CoreOS host at `10.1.1.69`, deployed by Ansible from Forgejo Actions. Service folders named `*-podman` (plus `chhoto-url` and others) are the maul containers. Their compose files are rootless podman compose.
+- **Maul (podman, this doc's focus).** Fedora CoreOS host at `10.1.2.69`, deployed by Ansible from Forgejo Actions. Service folders named `*-podman` (plus `chhoto-url` and others) are the maul containers. Their compose files are rootless podman compose.
 - **Docker hosts (Komodo).** The other service folders (`dozzle/`, `homepage/`, `tinyauth/`, `traefik/`, etc.) are Docker compose for the Komodo-managed hosts. Their compose files often reference Komodo paths such as `/data/config_storage/komodo/...`. The separate IaC repo is what Komodo deploys from; this repo is the podman side of the same homelab. Do not switch a Komodo compose file to podman unless asked. Create a `-podman` copy instead.
 
 ## Maul
 
-- **Host:** Fedora CoreOS, `10.1.1.69`. The same IP is used for two Ansible users, `core` and `maul`.
+- **Host:** Fedora CoreOS, `10.1.2.69`. The same IP is used for two Ansible users, `core` and `maul`.
 - **Users:** `maul` runs rootless podman and owns the service data. `core` runs the host-level Ansible tasks (`rpm-ostree`, sysctl, reboots).
 - **SSH:** key-only (`PasswordAuthentication no`, `PermitRootLogin no`), `AllowUsers core maul`, `MaxAuthTries 3`. SSH is only allowed from `10.1.1.0/24` by firewalld.
 - **Semi-airgapped:** the host cannot reach `docker.io`, `git.holmlab.org`, or `infisical.holmlab.org` directly. Egress is forced through the squid proxy at `10.1.1.65:3128`, which only allows CONNECT to a short allowlist (Fedora, Quay, Let's Encrypt, Cloudflare API). Anything else from maul must be pulled by the CI runner and transferred.
