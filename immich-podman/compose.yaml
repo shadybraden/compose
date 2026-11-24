@@ -5,7 +5,7 @@ services:
     image: ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0
     container_name: immich_postgres-podman
     volumes:
-      - ${HOME}/config_storage/immich-podman/postgres:/var/lib/postgresql/data:z
+      - ${HOME}/config_storage/immich-podman/postgres:/var/lib/postgresql/data:Z
     environment:
       - TZ=America/New_York
       - POSTGRES_PASSWORD=${IMMICH_DB_PASSWORD}
@@ -21,6 +21,16 @@ services:
     restart: unless-stopped
     labels:
       - env=production
+    cap_add:  # postgres entrypoint chowns the data dir and drops to its own user
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+      - SETGID
+      - SETUID
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true  # helps to increase security
     userns_mode: keep-id:uid=999,gid=999
 
   immich-machine-learning-podman:
@@ -45,6 +55,8 @@ services:
       disable: true
     labels:
       - env=production
+    security_opt:
+      - no-new-privileges:true  # helps to increase security
 
   immich-server-podman:
     image: ghcr.io/immich-app/immich-server:v3.4.2
@@ -53,7 +65,7 @@ services:
       - database-podman
       - redis-podman
     volumes:
-      - ${HOME}/config_storage/immich-podman/upload:/usr/src/app/upload:z
+      - ${HOME}/config_storage/immich-podman/upload:/usr/src/app/upload:Z
     environment:
       - TZ=America/New_York
       - IMMICH_TRUSTED_PROXIES=172.0.0.0/8
@@ -106,6 +118,16 @@ services:
       test: redis-cli ping || exit 1
     labels:
       - env=production
+    cap_add:  # valkey entrypoint chowns /data and drops to its own user
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+      - SETGID
+      - SETUID
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true  # helps to increase security
 
 networks:
   intranet-backend:
