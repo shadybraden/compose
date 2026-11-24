@@ -6,7 +6,7 @@ services:
     container_name: dozzle
     volumes:
       - ${XDG_RUNTIME_DIR}/podman/podman.sock:/var/run/docker.sock:ro  # rootless podman socket
-      - ./data:/data:z
+      - ./data:/data:Z
     environment:
       - DOZZLE_ENABLE_ACTIONS=true
       - DOZZLE_NO_ANALYTICS=true
@@ -30,6 +30,8 @@ services:
       - "homepage.icon=/images/dozzle.png"
       - "homepage.href=https://dozzle.${DOMAIN}/"
       - env=production
+    cap_drop:
+      - ALL
     security_opt:
       - no-new-privileges:true  # helps to increase security
       - label=disable  # SELinux otherwise blocks access to the podman socket
