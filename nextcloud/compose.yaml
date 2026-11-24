@@ -2,7 +2,7 @@
 name: nextcloud
 services:
   nextcloud:
-    image: nextcloud:35.0.3@sha256:2567f3c36f59f21ba8e7f6f788cbfc96324a8306b0f19f71be8878ddbf31c38f
+    image: nextcloud:35.0.3@sha256:f44180601f18e7664557232b4c5edb0eb4a82d649c05b93313f4e15909553d42
     container_name: nextcloud
     volumes:
       - /data/config_storage/nextcloud/html:/var/www/html
