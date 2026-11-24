@@ -36,7 +36,8 @@ certificatesResolvers:
       storage: acme.json
       dnsChallenge:
         provider: cloudflare # change as required
-        # disablePropagationCheck: true # Some people using Cloudflare note this can solve DNS propagation issues.
+        disablePropagationCheck: true  # lego would query Cloudflare's authoritative NS directly, which maul can't reach
+        delayBeforeCheck: 60s  # wait for the TXT record to propagate instead
         resolvers:
           - "10.1.2.1:53"
 
