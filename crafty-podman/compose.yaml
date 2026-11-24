@@ -5,11 +5,11 @@ services:
     image: registry.gitlab.com/crafty-controller/crafty-4:4.11.1
     container_name: crafty
     volumes:
-      - ${HOME}/config_storage/crafty-podman/backups:/crafty/backups:z
-      - ${HOME}/config_storage/crafty-podman/logs:/crafty/logs:z
-      - ${HOME}/config_storage/crafty-podman/servers:/crafty/servers:z
-      - ${HOME}/config_storage/crafty-podman/config:/crafty/app/config:z
-      - ${HOME}/config_storage/crafty-podman/import:/crafty/import:z
+      - ${HOME}/config_storage/crafty-podman/backups:/crafty/backups:Z
+      - ${HOME}/config_storage/crafty-podman/logs:/crafty/logs:Z
+      - ${HOME}/config_storage/crafty-podman/servers:/crafty/servers:Z
+      - ${HOME}/config_storage/crafty-podman/config:/crafty/app/config:Z
+      - ${HOME}/config_storage/crafty-podman/import:/crafty/import:Z
     environment:
       - TZ=${TZ}
     ports:
