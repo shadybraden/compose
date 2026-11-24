@@ -5,10 +5,10 @@ services:
     image: docker.io/jellyfin/jellyfin:12.4
     container_name: jellyfin
     volumes:
-      - ${HOME}/config_storage/jellyfin/config:/config:z
-      - ${HOME}/config_storage/jellyfin/cache:/cache:z
-      - ${HOME}/shows:/shows:ro,z
-      - ${HOME}/movies:/movies:ro,z
+      - ${HOME}/config_storage/jellyfin/config:/config:Z
+      - ${HOME}/config_storage/jellyfin/cache:/cache:Z
+      - ${HOME}/shows:/shows:ro,Z
+      - ${HOME}/movies:/movies:ro,Z
     environment:
       - TZ=${TZ}
     networks:
