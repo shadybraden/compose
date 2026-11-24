@@ -11,7 +11,7 @@ services:
     ports:
       - '0.0.0.0:38088:8088'
     networks:
-      - intranet-backend
+      - intranet
     restart: unless-stopped
     labels:
       - "traefik.enable=true"
@@ -20,12 +20,12 @@ services:
       - "traefik.http.routers.sistersnsonscom-secure.tls=true"
       - "traefik.http.routers.sistersnsonscom-secure.service=sistersnsonscom"
       - "traefik.http.services.sistersnsonscom.loadbalancer.server.port=8088"  # port of the service.
-      - "traefik.docker.network=intranet-backend"
+      - "traefik.docker.network=intranet"
       - "homepage.group=Other"
       - "homepage.name=shadybraden.com"
       - "homepage.icon=/images/llama_clippy_130D07.png"
       - "homepage.href=https://${DOMAIN}/"
 
 networks:
-  intranet-backend:
+  intranet:
     external: true
