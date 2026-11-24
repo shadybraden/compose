@@ -5,8 +5,8 @@ services:
     image: docker.io/mauriceboe/trek:5.2.0
     container_name: trek
     volumes:
-      - ${HOME}/config_storage/trek/data:/app/data:z
-      - ${HOME}/config_storage/trek/uploads:/app/uploads:z
+      - ${HOME}/config_storage/trek/data:/app/data:Z
+      - ${HOME}/config_storage/trek/uploads:/app/uploads:Z
     environment:
       - NODE_ENV=production
       - PORT=3000
