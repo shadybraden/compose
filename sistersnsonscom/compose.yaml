@@ -11,16 +11,16 @@ services:
     restart: unless-stopped
     labels:
       - "traefik.enable=true"
+      - "traefik.http.routers.sistersnsonscom.entrypoints=http"
+      - "traefik.http.routers.sistersnsonscom.rule=Host(`sistersnsonscom.${DOMAIN}`)"
+      - "traefik.http.middlewares.sistersnsonscom-https-redirect.redirectscheme.scheme=https"
+      - "traefik.http.routers.sistersnsonscom.middlewares=sistersnsonscom-https-redirect"
       - "traefik.http.routers.sistersnsonscom-secure.entrypoints=https"
-      - "traefik.http.routers.sistersnsonscom-secure.rule=Host(`${DOMAIN}`)"
+      - "traefik.http.routers.sistersnsonscom-secure.rule=Host(`sistersnsonscom.${DOMAIN}`)"
       - "traefik.http.routers.sistersnsonscom-secure.tls=true"
       - "traefik.http.routers.sistersnsonscom-secure.service=sistersnsonscom"
-      - "traefik.http.services.sistersnsonscom.loadbalancer.server.port=8088"  # port of the service.
+      - "traefik.http.services.sistersnsonscom.loadbalancer.server.port=80"  # port of the service.
       - "traefik.docker.network=intranet"
-      - "homepage.group=Other"
-      - "homepage.name=shadybraden.com"
-      - "homepage.icon=/images/llama_clippy_130D07.png"
-      - "homepage.href=https://${DOMAIN}/"
 
 networks:
   intranet:
