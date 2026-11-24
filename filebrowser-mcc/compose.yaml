@@ -3,7 +3,6 @@ services:
   filebrowser:
     image: ghcr.io/gtsteffaniak/filebrowser:2.1.0-stable
     container_name: filebrowser
-    userns_mode: keep-id:uid=1000,gid=1000
     volumes:
       - ./data:/home/filebrowser/data:z
       - ${HOME}/mcc_media:/files:z
@@ -36,6 +35,7 @@ services:
       - "traefik.docker.network=intranet-backend"
     security_opt:
       - no-new-privileges:true  # helps to increase security
+    userns_mode: keep-id:uid=1000,gid=1000
 
 networks:
   intranet-backend:
