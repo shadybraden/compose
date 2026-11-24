@@ -6,6 +6,7 @@ on:
     paths:
       - 'squid/Dockerfile'
       - 'squid/squid-log-layer.yaml'
+      - 'squid/squid-log-level.awk'
       - '.forgejo/workflows/build_squid.yaml'
   workflow_dispatch:
 
