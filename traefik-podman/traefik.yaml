@@ -38,8 +38,7 @@ certificatesResolvers:
         provider: cloudflare # change as required
         # disablePropagationCheck: true # Some people using Cloudflare note this can solve DNS propagation issues.
         resolvers:
-          - "1.1.1.1:53"
-          - "1.0.0.1:53"
+          - "10.1.2.1:53"
 
 global:
   checkNewVersion: false
