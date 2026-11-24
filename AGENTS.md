@@ -109,7 +109,7 @@ Tinyauth itself is not behind ForwardAuth. If tinyauth is down, every protected 
 
 - File is `<service>/compose.yaml`. Folder name = service name = `MAUL_SERVICES` entry.
 - Secrets live in Infisical, not in the repo. `.env` and `*.env` are gitignored.
-- Bind mounts are relative to the compose file (`./config.yaml`). Use `:z` on mounts for SELinux. Use `label=disable` (in `security_opt`) for the podman socket.
+- Bind mounts are relative to the compose file (`./config.yaml`). Use `:Z` (private SELinux label) on bind mounts that only one container uses. Use `:z` only when several containers must share the same host path. Use `label=disable` (in `security_opt`) only for the podman socket, until it's replaced by a policy module (see Hardening).
 - Quote `"no"` for `restart`. An unquoted `no` is parsed as YAML `false`.
 - No `dns:` blocks. No `http` entrypoint routers. No `anubis`.
 - `tmpfs` takes only `size` and `mode` (`uid=`/`gid=` are rejected by podman).
@@ -117,6 +117,24 @@ Tinyauth itself is not behind ForwardAuth. If tinyauth is down, every protected 
 - Non-root containers can't bind ports below 1024 (`cap_drop: ALL`). Listen on a high port inside the container and set the Traefik `loadbalancer.server.port` to match.
 - Timezone: `TZ: America/New_York` in the environment. Don't mount `/etc/localtime` (it's missing on FCOS).
 - Use `intranet` for services that Traefik should reach by default, `intranet-backend` for backends that shouldn't have egress.
+
+## Hardening
+
+Every maul container should give an attacker as little as possible if it's compromised. Baseline:
+
+- `security_opt: [no-new-privileges:true]` on every service.
+- `cap_drop: [ALL]`. Add back only the capabilities the image needs, with a comment saying why. Postgres and valkey entrypoints need `CHOWN`, `DAC_OVERRIDE`, `FOWNER`, `SETGID`, `SETUID` (see `umami`, `immich-podman`).
+- `read_only: true` with `tmpfs` for any writable path (`/tmp`, caches, `/var/run`). Bind-mounted data dirs stay writable.
+- `:Z` on single-container bind mounts (see Conventions).
+- No `privileged`, no `cap_add` beyond the above, no extra host mounts. Mount the narrowest path (a file or subfolder, not a parent dir with `.env` in it).
+
+Current exceptions, to revisit:
+
+- `label=disable` on `traefik-podman`, `homepage-podman`, and `dozzle-podman`, for the podman socket. Replace with a narrow SELinux policy module that lets `container_t` connect to the socket.
+- `read_only` not yet set on `tinyauth-podman`, `homepage-podman`, `dozzle-podman`, `mealie-podman`, `umami`, `immich-podman`, `crafty-podman`, `jellyfin-podman`, `filebrowser-mcc`. Needs testing to find writable paths.
+- `cap_drop` not yet set on `crafty-podman`, `jellyfin-podman`, `filebrowser-mcc`, `immich-machine-learning-podman`. These run as root or need extra setup, so drop caps only after testing.
+
+When you add or review a maul service, check for these and report anything that gives a container more access than it needs: `label=disable` outside the socket, `privileged`, extra `cap_add`, host mounts that include secrets (`.env`), the podman socket mounted into a container that doesn't need it, a missing `no-new-privileges`, or a `:z` that should be `:Z`. Fix what's safe to fix in the same change, and flag the rest.
 
 ## Known pitfalls
 
