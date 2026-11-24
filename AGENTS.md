@@ -123,7 +123,7 @@ Tinyauth itself is not behind ForwardAuth. If tinyauth is down, every protected 
 Every maul container should give an attacker as little as possible if it's compromised. Baseline:
 
 - `security_opt: [no-new-privileges:true]` on every service.
-- `cap_drop: [ALL]`. Add back only the capabilities the image needs, with a comment saying why. Postgres and valkey entrypoints need `CHOWN`, `DAC_OVERRIDE`, `FOWNER`, `SETGID`, `SETUID` (see `umami`, `immich-podman`).
+- `cap_drop: [ALL]`. Add back only the capabilities the image needs, with a comment saying why. Postgres and valkey entrypoints need `CHOWN`, `DAC_OVERRIDE`, `FOWNER`, `SETGID`, `SETUID` (see `umami`, `immich-podman`). Before dropping caps, check the image's `USER`. An image with no `USER` runs as root, and root loses `DAC_OVERRIDE` when it writes to files owned by another user. `tinyauth-podman` needs `DAC_OVERRIDE` for this reason. Check the image's Dockerfile, not just the compose file.
 - `read_only: true` with `tmpfs` for any writable path (`/tmp`, caches, `/var/run`). Bind-mounted data dirs stay writable.
 - `:Z` on single-container bind mounts (see Conventions).
 - No `privileged`, no `cap_add` beyond the above, no extra host mounts. Mount the narrowest path (a file or subfolder, not a parent dir with `.env` in it).
