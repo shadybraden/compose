@@ -33,6 +33,33 @@
         internal: true
         state: present
 
+    - name: Create crafty-egress network (internal, no route out; crafty and traefik)
+      containers.podman.podman_network:
+        name: crafty-egress
+        subnet: 10.91.0.0/24
+        internal: true
+        state: present
+
+    - name: Create crafty-uplink network (crafty-relay's only way out, to squid)
+      containers.podman.podman_network:
+        name: crafty-uplink
+        subnet: 10.92.0.0/24
+        state: present
+
+    - name: Create crafty-relay TLS directory
+      ansible.builtin.file:
+        path: ~/config_storage/crafty-relay/tls
+        state: directory
+        mode: "0700"
+
+    - name: Generate crafty-relay self-signed cert (squid ssl-bump needs one; sessions are spliced, never terminated)
+      ansible.builtin.shell: |
+        umask 077
+        openssl req -x509 -newkey rsa:2048 -nodes -days 36500 -subj "/CN=crafty-relay" -keyout relay.key -out relay.pem
+      args:
+        chdir: ~/config_storage/crafty-relay/tls
+        creates: ~/config_storage/crafty-relay/tls/relay.pem
+
     - name: Refresh shared repos
       ansible.builtin.include_tasks: tasks/maul_repo.yaml
       loop: "{{ shared_repos }}"
