@@ -15,6 +15,7 @@ A compose-based homelab. Two deployment targets share the repo:
 - **Users:** `maul` runs rootless podman and owns the service data. `core` runs the host-level Ansible tasks (`rpm-ostree`, sysctl, reboots).
 - **SSH:** key-only (`PasswordAuthentication no`, `PermitRootLogin no`), `AllowUsers core maul`, `MaxAuthTries 3`. SSH is only allowed from `10.1.1.0/24` by firewalld.
 - **Semi-airgapped:** the host cannot reach `docker.io`, `git.holmlab.org`, or `infisical.holmlab.org` directly. Egress is forced through the squid proxy at `10.1.1.65:3128`, which only allows CONNECT to a short allowlist (Fedora, Quay, Let's Encrypt, Cloudflare API). Anything else from maul must be pulled by the CI runner and transferred.
+- **Host DNS:** `wired-static` uses Pi-hole at `10.1.2.1` (`dns=` in `butane.yaml`, and `core.yaml` sets it on the live profile). Without it, systemd-resolved has no upstream and neither the host nor containers can resolve names.
 - **Proxy handling:** `/etc/profile.d/proxy.sh` sets `http(s)_proxy` with `NO_PROXY` for `localhost`, `maul.shadybraden.com`, and `.maul.shadybraden.com`. Podman passes host proxy variables into containers, so containers that call each other need `NO_PROXY` too. `traefik-podman` sets `NO_PROXY` for `tinyauth`, `10.89.0.0/24` (intranet), `10.90.0.0/24` (intranet-backend), and the maul domains. Traefik calls backends by container IP, so the CIDRs matter, not just names.
 - **Networks:**
   - `intranet`: `10.89.0.0/24`, external, created by `playbooks/maul.yaml`.

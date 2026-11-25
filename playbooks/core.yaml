@@ -86,6 +86,25 @@
       ansible.builtin.reboot:
       when: podman_compose_install is changed or sysbench_install is changed or btop_install is changed or firewalld_install is changed
 
+    - name: Check wired-static DNS server
+      ansible.builtin.command: nmcli -g ipv4.dns connection show wired-static
+      register: wired_dns
+      changed_when: false
+
+    - name: Point wired-static DNS at Pi-hole on the router
+      ansible.builtin.command: nmcli connection modify wired-static ipv4.dns 10.1.2.1 ipv4.ignore-auto-dns yes
+      when: wired_dns.stdout != "10.1.2.1"
+      register: wired_dns_set
+
+    - name: Reactivate wired-static to push DNS to systemd-resolved
+      ansible.builtin.command: nmcli connection up wired-static
+      when: wired_dns_set is changed
+
+    - name: Wait for the connection to come back
+      ansible.builtin.wait_for_connection:
+        timeout: 120
+      when: wired_dns_set is changed
+
     - name: Allow rootless containers to bind ports 443 and up
       ansible.builtin.copy:
         dest: /etc/sysctl.d/90-unprivileged-ports.conf

@@ -145,6 +145,8 @@ storage:
           [ipv4]
           method=manual
           address1=10.1.2.69/24,10.1.2.1
+          dns=10.1.2.1;
+          ignore-auto-dns=true
 
           [ipv6]
           method=disabled

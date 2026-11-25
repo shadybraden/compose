@@ -116,7 +116,7 @@
         "path": "/etc/NetworkManager/system-connections/wired-static.nmconnection",
         "contents": {
           "compression": "gzip",
-          "source": "data:;base64,H4sIAAAAAAAC/0zLwaqDQAyF4X2e5eo1IkIXeRJxkZqAAZ2RTKbFt++itnR5Dv83LTklXcJymsGEnuYqTQkOWyDOQ0ljVU8awDXyVVN41d+jOdyyW5yEHQJMHzQDTHY8hhl2jTUL7Zwqb8AirqUgYddi27fj7b8f/q6BbzR+kVjh+6YCrwAAAP//KoNJ3q4AAAA="
+          "source": "data:;base64,H4sIAAAAAAAC/0yNUWqEQAxA/3OWjjUiQilzEvFjakINaEYycRdvvyi67Gfykvf6Mavy6JJ1AKH4FGMKxZPLCL6vHNknNmWHtHm+rqPbxp+LsJpkE98j1gjQ308DQC/rox1gYZ8yxSXplmZIRMalYMS6wqqpup/vpv26BgTSchP8BfnXbByOXDjIGT+93dtLUtLfzASvAAAA//+U9r5E0QAAAA=="
         },
         "mode": 384
       },
