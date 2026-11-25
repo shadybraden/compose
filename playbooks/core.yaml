@@ -17,13 +17,13 @@
     - name: Reboot to apply layered packages
       ansible.builtin.raw: systemctl reboot
       become: true
-      when: layer_install is changed
+      when: python_check.rc != 0
       failed_when: false
 
     - name: Give the host time to go down
       ansible.builtin.pause:
         seconds: 60
-      when: layer_install is changed
+      when: python_check.rc != 0
 
     - name: Wait for host to come back
       ansible.builtin.raw: echo up
@@ -32,7 +32,7 @@
       retries: 30
       delay: 20
       changed_when: false
-      when: layer_install is changed
+      when: python_check.rc != 0
 
 - name: Prepare Core
   hosts: core
