@@ -44,7 +44,7 @@ jobs:
         run: |
           CID=$(podman --storage-driver vfs create squid:${{ steps.version.outputs.version }})
           OWNER=$(podman --storage-driver vfs export "$CID" | tar -tvf - --numeric-owner \
-            | awk '$6 == "run/" || $6 == "./run/" {print $2; exit}' | tr '/' ':')
+            | awk '$6 == "run/" || $6 == "./run/" {print $2}' | tr '/' ':')
           podman --storage-driver vfs rm "$CID" >/dev/null
           echo "/run owner: $OWNER"
           if [ "$OWNER" != "0:0" ]; then
