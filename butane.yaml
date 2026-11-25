@@ -187,3 +187,6 @@ storage:
             <rule ipv="ipv4" table="filter" chain="FORWARD" priority="1">-s 10.89.0.0/24 -d 10.1.1.65/32 -p tcp --dport 3128 -j ACCEPT</rule>
             <rule ipv="ipv4" table="filter" chain="FORWARD" priority="99">-s 10.89.0.0/24 -j DROP</rule>
           </direct>
+  links:
+    - path: /etc/localtime
+      target: ../usr/share/zoneinfo/America/New_York

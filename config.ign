@@ -134,9 +134,15 @@
         "path": "/etc/firewalld/direct.xml",
         "contents": {
           "compression": "gzip",
-          "source": "data:;base64,H4sIAAAAAAAC/7yT0WrCMBiF732Kn/96f9tUJwpNpLMdGwhKrey6S+MWV5MQo2xvPxyDMfFmzO0FzvdxDiebvG47OCi/09ZwZFGCoIy0rTZPHPdhTSOciF7Waq9kED2AzO87BdodOGp3GCCE5rFTHNe6C8ojyOdGG47zVb1Y1QjOa+t1eOOYoCALnQXaQD6dlos6i49ZvwplKGgL0hoTfCNfgEiGXWiCgnJZ5zez++VdWVxV5Syvy+Ki5BQFtcCSiEUsGl7H/RTIQZAOiFpnfYA+S0cXRQ5RkIN9+4Vgaf+ihPEYBW2gqOaLH6fdzquHvCpOJ98dOxqNoyRK4nQA/7LWGRV2RuVP5zvj8NHuqcT3trP482nvAQAA//86zJ5umQMAAA=="
+          "source": "data:;base64,H4sIAAAAAAAC/7yT0WrCMBiF732Kn/96f9tUJwpNpLMdGwhKrey6S+MWV5MQo2xvPxyMMfFmzO0FzvdxDiebvG47OCi/09ZwZFGCoIy0rTZPHPdhTSOciF7Waq9kED2AzO87BdodOGp3GCCE5rFTHNe6C8ojyOdGG47zVb1Y1QjOa+t1eOOYoCALnQXaQD6dlos6i49ZvwplKGgL0hoTfCNfgEiGXWiCgnJZ5zez++VdWVxV5Syvy+Ki5BQFtcCSiEUsGl7H/RTIQZAOiFpnfYA+S0cXRQ5RkIN9+4Vgaf+ihPEYBW2gqOaLH6fdzquHvCpOJ98dOxqNoyRK4nQA/7LWGRV2RuVP5zvj8NHuqcT3trP482nvAQAA///tQbX0mgMAAA=="
         },
         "mode": 420
+      }
+    ],
+    "links": [
+      {
+        "path": "/etc/localtime",
+        "target": "../usr/share/zoneinfo/America/New_York"
       }
     ]
   }
