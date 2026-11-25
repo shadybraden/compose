@@ -24,6 +24,66 @@ A compose-based homelab. Two deployment targets share the repo:
 - FYI: firewalld isnt on FCOS
 - **Podman socket:** `${XDG_RUNTIME_DIR}/podman/podman.sock` (`/run/user/<uid>/podman/podman.sock`) is the Docker-compatible socket. Traefik, Dozzle, and Homepage mount it as `/var/run/docker.sock`. Those containers need `label=disable` for SELinux.
 
+## Networking
+
+Maul's network is split across two repos:
+
+- **This repo** owns the host side: NetworkManager profiles, the host firewall, and the proxy (`butane.yaml`), plus the container networks (`playbooks/maul.yaml`) and the squid proxy (`squid/`).
+- **`../OpenWrt`** (`/code/git/OpenWrt`, a sibling checkout) owns the switch and router side: VLAN 20, the router firewall, DHCP, and DNS. It is the live source of truth for those, so read it directly and don't copy its values here. If `../OpenWrt` is missing, ask the user to restore it.
+
+Key files in `../OpenWrt`:
+
+- `AGENTS.md`: topology (switch ports, VLAN membership), router command notes, troubleshooting log.
+- `router-vlan.yaml`: the Ansible playbook that stages VLAN 20, the firewall rules for maul, and the DHCP lease.
+- `test-maul-access.sh`: run on maul (`bash test-maul-access.sh`) to check that maul only reaches what it should.
+- `pihole/compose.yaml`: the `maul.shadybraden.com` DNS record.
+
+### Layers
+
+| Layer | Setting | Where |
+|---|---|---|
+| Switch (TL-SG108E) | Port 1 (router uplink) tagged VLAN 20. Port 6 (maul, MAC `30:56:0F:2D:D9:5C`) untagged VLAN 20, PVID 20. | `../OpenWrt/AGENTS.md` (Topology) |
+| Router | `br-lan.20` is `10.1.2.1/24`, zone `vlan20`, DHCP pool `.100`–`.249`, static lease `maul` to `10.1.2.69` | `../OpenWrt/router-vlan.yaml` |
+| Maul NIC | Static `10.1.2.69/24`, gateway `10.1.2.1`. DHCP profile `wired-dhcp` is the fallback. | `butane.yaml` (`wired-static`, `wired-dhcp`) |
+| Maul host firewall | firewalld public zone and direct rules (see below) | `butane.yaml` |
+| Proxy | squid at `10.1.1.65:3128`, allowlist for CONNECT on 443 | `squid/compose.yaml`, `squid/squid.conf`, proxy env in `butane.yaml` |
+| Containers | `intranet` `10.89.0.0/24` (external), `intranet-backend` `10.90.0.0/24` (internal, no egress) | `playbooks/maul.yaml` |
+
+### Allowed traffic
+
+Router (`../OpenWrt/router-vlan.yaml`). Everything else from VLAN 20 is rejected (zone `forward=REJECT`).
+
+| Flow | Ports | Notes |
+|---|---|---|
+| LAN `10.1.1.0/24` → maul `10.1.2.69` | TCP 22 | SSH |
+| LAN → maul | TCP 443 | HTTPS |
+| LAN → maul | TCP 25565 | Minecraft |
+| WAN → maul (DNAT) | TCP 443, TCP 25565 | Internet access |
+| maul → squid `10.1.1.65` | TCP 3128 only | The only route into `10.1.1.0/24` |
+| maul → router `10.1.2.1` | TCP/UDP 53 | DNS, handed out by DHCP option 6 |
+| VLAN 20 DHCP | UDP 67–68 | |
+
+Maul host (`butane.yaml`):
+
+- **OUTPUT**: loopback, established, TCP 3128 to `10.1.1.65`, UDP 123 (NTP). Everything else is dropped.
+- **FORWARD** from `10.89.0.0/24` (intranet): established, TCP 3128 to `10.1.1.65`. Everything else is dropped.
+- **Public zone (INPUT)**: SSH from `10.1.1.0/24` and `10.1.2.0/24`, HTTPS from anywhere.
+
+Published container ports (for example crafty's `25500-25600`) go through DNAT, not the INPUT zone, so the public zone doesn't govern them.
+
+### Squid allowlist
+
+`squid/squid.conf` allows CONNECT on port 443 only, and only to `fcos_updates` domains (Fedora, Quay, Let's Encrypt, Cloudflare API, and the Mojang/Minecraft hosts). Everything else gets `http_access deny all`. Changing the allowlist is a squid change, so verify it with the `curl` in the comment at the bottom of `squid.conf`.
+
+### Open items
+
+These came from comparing the two repos. Check them on the live host or router before relying on them. Don't change `butane.yaml` to fit, because it only applies on first boot.
+
+1. **`wired-static` priority.** `butane.yaml` sets `wired-static` to `autoconnect=true`, priority 101 (above `wired-dhcp` at 100). `../OpenWrt/AGENTS.md` says priority 50, `autoconnect=false`, activated by hand. One of them is stale.
+2. **firewalld.** `butane.yaml` writes firewalld zone and direct rules, but the Maul section above says firewalld isn't on FCOS. Confirm which is true on the host.
+3. **Host DNS.** The host OUTPUT chain drops UDP and TCP 53, so maul can't reach DNS at `10.1.2.1` even though the router allows it. `test-maul-access.sh` expects the DNS check to pass, so run it to confirm.
+4. **Pi-hole path.** DHCP hands out `10.1.2.1` as DNS, and `../OpenWrt/AGENTS.md` says the router's dnsmasq is on port 53530 "because pihole is running on 53". The router has no DNAT to pihole, so it's unclear where pihole listens relative to `10.1.2.1`.
+
 ## butane.yaml
 
 `butane.yaml` is the source for the FCOS first-boot config (`config.ign` is its generated output). It defines:
