@@ -49,6 +49,8 @@ jobs:
           podman --storage-driver vfs export "$CID" | tar -tvf - --numeric-owner \
             | awk '$6 == "run/" || $6 == "./run/" {print "base /run owner: " $2}'
           podman --storage-driver vfs rm "$CID" >/dev/null
+          echo "--- tools in base image (a RUN chown fix needs /bin/sh and chown)"
+          podman --storage-driver vfs run --rm --entrypoint /bin/sh "$BASE" -c 'command -v sh chown; ls -ldn /run' || echo "no /bin/sh in base image"
 
       - name: Build image
         run: |
