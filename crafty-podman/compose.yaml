@@ -12,8 +12,6 @@ services:
       - ${HOME}/config_storage/crafty-podman/import:/crafty/import:Z
     environment:
       - TZ=${TZ}
-      - NO_PROXY=piston-data.mojang.com
-      - no_proxy=piston-data.mojang.com
     ports:
       - '0.0.0.0:19132:19132/udp'  # BEDROCK
       - '0.0.0.0:25500-25600:25500-25600'  # MC SERV PORT RANGE
