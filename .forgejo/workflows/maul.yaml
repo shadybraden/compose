@@ -79,6 +79,7 @@ jobs:
 
       - name: Run Ansible "core"
         run: |
+          python3 --version
           ansible-playbook playbooks/core.yaml -vvvv
         env:
           ANSIBLE_HOST_KEY_CHECKING: "False"
