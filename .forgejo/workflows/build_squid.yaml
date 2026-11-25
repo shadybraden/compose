@@ -40,9 +40,12 @@ jobs:
       - name: Verify image ownership
         # maul's rootless podman can only map its subuid range. A /run owned by a
         # build-time uid (seen as 584792) fails `podman load` on maul, so stop here.
+        # The image has no stat/ls binaries, so read the owner from the exported tar.
         run: |
-          OWNER=$(podman --storage-driver vfs run --rm --entrypoint stat \
-            squid:${{ steps.version.outputs.version }} -c '%u:%g' /run)
+          CID=$(podman --storage-driver vfs create squid:${{ steps.version.outputs.version }})
+          OWNER=$(podman --storage-driver vfs export "$CID" | tar -tvf - --numeric-owner \
+            | awk '$6 == "run/" || $6 == "./run/" {print $2; exit}' | tr '/' ':')
+          podman --storage-driver vfs rm "$CID" >/dev/null
           echo "/run owner: $OWNER"
           if [ "$OWNER" != "0:0" ]; then
             echo "/run must be owned by root (0:0), got $OWNER"
