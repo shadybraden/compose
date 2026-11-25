@@ -157,7 +157,24 @@
     - name: Load images
       ansible.builtin.shell: podman load -i {{ remote_images_dir }}/{{ item | regex_replace('[/:]', '_') }}.tar
       loop: "{{ missing_images }}"
+      register: load_result
       changed_when: true
+
+    - name: Show what podman load stored
+      ansible.builtin.debug:
+        msg: "{{ load_result.results | map(attribute='stdout') | list }}"
+      when: missing_images | length > 0
+
+    - name: List images on maul after load
+      ansible.builtin.command: podman images --digests
+      register: images_after_load
+      changed_when: false
+      when: missing_images | length > 0
+
+    - name: Print images on maul after load
+      ansible.builtin.debug:
+        var: images_after_load.stdout_lines
+      when: missing_images | length > 0
 
     - name: Remove image archives
       ansible.builtin.file:
