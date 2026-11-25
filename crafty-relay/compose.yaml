@@ -2,7 +2,7 @@
 name: crafty-relay
 services:
   crafty-relay:
-    image: git.holmlab.org/shady/squid:7.2-26.04_edge@sha256:0327d27a300e4af5642c20254034a12d819e456d5a5475f690274e41418003ae
+    image: git.holmlab.org/shady/squid:7.2-26.04_edge@sha256:15ec228015dc4612abb4c9a09c1038f91134b76169f77033910cfcd5573fc947
     container_name: crafty-relay
     volumes:
       - ./squid.conf:/etc/squid/squid.conf:ro,Z
