@@ -166,7 +166,7 @@
       when: missing_images | length > 0
 
     - name: List images on maul after load
-      ansible.builtin.command: podman images --digests
+      ansible.builtin.command: podman images -a --digests
       register: images_after_load
       changed_when: false
       when: missing_images | length > 0
