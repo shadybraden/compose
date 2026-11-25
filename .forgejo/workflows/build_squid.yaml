@@ -31,6 +31,25 @@ jobs:
           echo "Version: $VERSION"
           echo "version=$VERSION" >> $GITHUB_OUTPUT
 
+      - name: Diagnose runner uid mapping
+        run: |
+          id
+          echo "--- uid_map"; cat /proc/self/uid_map
+          echo "--- gid_map"; cat /proc/self/gid_map
+          echo "--- subuid/subgid for $(id -un)"; grep "^$(id -un):" /etc/subuid /etc/subgid || true
+          podman --storage-driver vfs info --format 'rootless={{.Host.Security.Rootless}} idmappings={{.Store.GraphOptions}}' || true
+
+      - name: Diagnose base image /run owner
+        # Reports only: the owner of /run in the upstream base image, before our build touches it.
+        run: |
+          BASE=$(grep -m1 '^FROM ' squid/Dockerfile | awk '{print $2}')
+          echo "base image: $BASE"
+          podman --storage-driver vfs pull "$BASE"
+          CID=$(podman --storage-driver vfs create "$BASE")
+          podman --storage-driver vfs export "$CID" | tar -tvf - --numeric-owner \
+            | awk '$6 == "run/" || $6 == "./run/" {print "base /run owner: " $2}'
+          podman --storage-driver vfs rm "$CID" >/dev/null
+
       - name: Build image
         run: |
           podman --storage-driver vfs build \
