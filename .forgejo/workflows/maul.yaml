@@ -80,7 +80,7 @@ jobs:
       - name: Run Ansible "core"
         run: |
           python3 --version
-          ansible-playbook playbooks/core.yaml -vvvv
+          ansible-playbook playbooks/core.yaml
         env:
           ANSIBLE_HOST_KEY_CHECKING: "False"
           ANSIBLE_FORCE_COLOR: "1"
