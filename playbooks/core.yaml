@@ -3,14 +3,14 @@
   become: true
   gather_facts: false
   tasks:
-    - name: Check for python3
-      ansible.builtin.raw: test -x /usr/bin/python3
+    - name: Check for python3 and dbus bindings
+      ansible.builtin.raw: test -x /usr/bin/python3 && /usr/bin/python3 -c 'import dbus'
       register: python_check
       changed_when: false
       failed_when: false
 
-    - name: Layer python3 and podman-compose
-      ansible.builtin.raw: rpm-ostree install --idempotent python3 podman-compose
+    - name: Layer python3, dbus bindings and podman-compose
+      ansible.builtin.raw: rpm-ostree install --idempotent python3 python3-dbus podman-compose
       when: python_check.rc != 0
       register: layer_install
 
