@@ -66,7 +66,9 @@ Router (`../OpenWrt/router-vlan.yaml`). Everything else from VLAN 20 is rejected
 Maul host (`butane.yaml`):
 
 - **OUTPUT**: loopback, established, TCP 3128 to `10.1.1.65`, UDP 123 (NTP). Everything else is dropped.
-- **FORWARD** from `10.89.0.0/24` (intranet): established, TCP 3128 to `10.1.1.65`. Everything else is dropped.
+- **OUTPUT** also allows UDP and TCP 53 to `10.1.2.1` (Pi-hole DNS on the router).
+- **FORWARD** from `10.89.0.0/24` (intranet): established, TCP 3128 to `10.1.1.65`, UDP and TCP 53 to `10.1.2.1`. Everything else is dropped.
+- **FORWARD** from `10.89.0.50` (crafty, fixed IP in `crafty-podman/compose.yaml`): TCP 443 to any destination. This is for Minecraft auth to `discovery.minecraftservices.com`, which bypasses squid. The router's `mc_discovery` set limits the destinations. Keep the static IP, or update this rule.
 - **Public zone (INPUT)**: SSH from `10.1.1.0/24` and `10.1.2.0/24`, HTTPS from anywhere.
 
 Published container ports (for example crafty's `25500-25600`) go through DNAT, not the INPUT zone, so the public zone doesn't govern them.
@@ -96,6 +98,8 @@ These came from comparing the two repos. Check them on the live host or router b
 - `/etc/selinux/config` (enforcing), `/etc/hostname` (`maul`), linger for `maul`
 
 Ignition only runs on first boot. Changing `butane.yaml` does not change a running host. Edit the live file on the host, or re-provision. Keep `config.ign` in sync with `butane.yaml` when regenerating it.
+
+The firewalld `direct.xml` is also written live by `playbooks/core.yaml` (`Write firewalld direct rules`, then `firewall-cmd --reload`). Keep that copy identical to the one in `butane.yaml` when you change either.
 
 ## CI/CD: `.forgejo/workflows/maul.yaml`
 

@@ -18,7 +18,9 @@ services:
       - '0.0.0.0:19132:19132/udp'  # BEDROCK
       - '0.0.0.0:25500-25600:25500-25600'  # MC SERV PORT RANGE
     networks:
-      - intranet
+      intranet:
+        # Fixed address so the host firewall can allow Minecraft discovery (TCP 443) for this container only.
+        ipv4_address: 10.89.0.50
     restart: unless-stopped
     labels:
       - "traefik.enable=true"

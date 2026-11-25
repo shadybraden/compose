@@ -86,6 +86,33 @@
       ansible.builtin.command: sysctl --system
       when: unprivileged_ports is changed
 
+    - name: Write firewalld direct rules (matches butane.yaml)
+      ansible.builtin.copy:
+        dest: /etc/firewalld/direct.xml
+        mode: "0644"
+        content: |
+          <?xml version="1.0" encoding="utf-8"?>
+          <direct>
+            <rule ipv="ipv4" table="filter" chain="OUTPUT" priority="0">-o lo -j ACCEPT</rule>
+            <rule ipv="ipv4" table="filter" chain="OUTPUT" priority="1">-m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT</rule>
+            <rule ipv="ipv4" table="filter" chain="OUTPUT" priority="2">-d 10.1.1.65/32 -p tcp --dport 3128 -j ACCEPT</rule>
+            <rule ipv="ipv4" table="filter" chain="OUTPUT" priority="3">-d 10.1.2.1/32 -p udp --dport 53 -j ACCEPT</rule>
+            <rule ipv="ipv4" table="filter" chain="OUTPUT" priority="4">-d 10.1.2.1/32 -p tcp --dport 53 -j ACCEPT</rule>
+            <rule ipv="ipv4" table="filter" chain="OUTPUT" priority="6">-p udp --dport 123 -j ACCEPT</rule>
+            <rule ipv="ipv4" table="filter" chain="OUTPUT" priority="99">-j DROP</rule>
+            <rule ipv="ipv4" table="filter" chain="FORWARD" priority="0">-s 10.89.0.0/24 -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT</rule>
+            <rule ipv="ipv4" table="filter" chain="FORWARD" priority="1">-s 10.89.0.0/24 -d 10.1.1.65/32 -p tcp --dport 3128 -j ACCEPT</rule>
+            <rule ipv="ipv4" table="filter" chain="FORWARD" priority="2">-s 10.89.0.0/24 -d 10.1.2.1/32 -p udp --dport 53 -j ACCEPT</rule>
+            <rule ipv="ipv4" table="filter" chain="FORWARD" priority="3">-s 10.89.0.0/24 -d 10.1.2.1/32 -p tcp --dport 53 -j ACCEPT</rule>
+            <rule ipv="ipv4" table="filter" chain="FORWARD" priority="4">-s 10.89.0.50/32 -p tcp --dport 443 -j ACCEPT</rule>
+            <rule ipv="ipv4" table="filter" chain="FORWARD" priority="99">-s 10.89.0.0/24 -j DROP</rule>
+          </direct>
+      register: firewall_direct
+
+    - name: Reload firewalld to apply direct rules
+      ansible.builtin.command: firewall-cmd --reload
+      when: firewall_direct is changed
+
     - name: Set core login banner
       ansible.builtin.blockinfile:
         path: ~/.bash_profile
