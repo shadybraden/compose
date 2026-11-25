@@ -19,7 +19,9 @@ A compose-based homelab. Two deployment targets share the repo:
 - **Networks:**
   - `intranet`: `10.89.0.0/24`, external, created by `playbooks/maul.yaml`.
   - `intranet-backend`: `10.90.0.0/24`, internal (no egress), created by `playbooks/maul.yaml`.
-  - Traefik is on both. Backend containers that Traefik should route to are on `intranet-backend` and set `traefik.docker.network=intranet-backend`.
+  - `crafty-egress`: `10.91.0.0/24`, internal (no route out), created by `playbooks/maul.yaml`. Crafty and Traefik are on it. Crafty's only way out is `crafty-relay`.
+  - `crafty-uplink`: `10.92.0.0/24`, external, created by `playbooks/maul.yaml`. Only `crafty-relay` is on it.
+  - Traefik is on `intranet`, `intranet-backend`, and `crafty-egress`. Backend containers that Traefik should route to are on one of these and set `traefik.docker.network` to match.
 - **Boot:** linger is enabled for `maul` (butane writes `/var/lib/systemd/linger/maul`). `podman-restart.service` and `podman.socket` are enabled by `playbooks/maul.yaml`. Containers with `restart: unless-stopped` come back after reboot only because of `podman-restart`.
 - FYI: firewalld isnt on FCOS
 - **Podman socket:** `${XDG_RUNTIME_DIR}/podman/podman.sock` (`/run/user/<uid>/podman/podman.sock`) is the Docker-compatible socket. Traefik, Dozzle, and Homepage mount it as `/var/run/docker.sock`. Those containers need `label=disable` for SELinux.
@@ -114,7 +116,7 @@ Jobs, in order:
    - Push: every changed `*/compose.yaml` whose directory name is in `MAUL_SERVICES`.
 4. **Maul-Services**: needs Detect, runs only when Detect found something. Runs `playbooks/maul_service.yaml -e service=<name>` for each.
 
-**`MAUL_SERVICES` is the list of main podman containers.** Currently: `chhoto-url traefik-podman tinyauth-podman homepage-podman dozzle-podman shadybradencom mealie-podman jetlag immich-podman umami crafty-podman jellyfin-podman trek-podman`. Adding a service means adding its directory name to `MAUL_SERVICES` and to the `options` list of the `service` input. Both places must match.
+**`MAUL_SERVICES` is the list of main podman containers.** Currently: `chhoto-url traefik-podman tinyauth-podman homepage-podman dozzle-podman shadybradencom mealie-podman jetlag immich-podman umami crafty-podman crafty-relay jellyfin-podman trek-podman`. Adding a service means adding its directory name to `MAUL_SERVICES` and to the `options` list of the `service` input. Both places must match.
 
 Failure notifications go to ntfy via `NTFY_TOPIC`. `playbooks/maul.yaml` also compares maul's `VERSION` from `/etc/os-release` with the `metal` release in the Fedora CoreOS stable stream (`builds.coreos.fedoraproject.org/streams/stable.json`, x86_64) and posts to ntfy when they differ. The check runs on the runner, not maul.
 
