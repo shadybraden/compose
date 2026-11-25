@@ -78,8 +78,14 @@
       delegate_to: localhost
       changed_when: true
 
+    - name: Tag missing images on the runner so the archives keep a name
+      ansible.builtin.command: podman --storage-driver vfs tag {{ item }} {{ item | regex_replace('@sha256:.*$', '') }}
+      loop: "{{ missing_images }}"
+      delegate_to: localhost
+      changed_when: true
+
     - name: Save missing images to archives on the runner
-      ansible.builtin.command: podman --storage-driver vfs save -o "{{ local_archive_dir }}/{{ item | regex_replace('[/:]', '_') }}.tar" {{ item }}
+      ansible.builtin.command: podman --storage-driver vfs save -o "{{ local_archive_dir }}/{{ item | regex_replace('[/:]', '_') }}.tar" {{ item | regex_replace('@sha256:.*$', '') }}
       loop: "{{ missing_images }}"
       delegate_to: localhost
       changed_when: true
