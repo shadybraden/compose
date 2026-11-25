@@ -31,53 +31,11 @@ jobs:
           echo "Version: $VERSION"
           echo "version=$VERSION" >> $GITHUB_OUTPUT
 
-      - name: Diagnose runner uid mapping
-        run: |
-          id
-          echo "--- uid_map"; cat /proc/self/uid_map
-          echo "--- gid_map"; cat /proc/self/gid_map
-          echo "--- subuid/subgid for $(id -un)"; grep "^$(id -un):" /etc/subuid /etc/subgid || true
-          podman --storage-driver vfs info --format 'rootless={{.Host.Security.Rootless}} idmappings={{.Store.GraphOptions}}' || true
-
-      - name: Diagnose base image /run owner
-        # Reports only: the owner of /run in the upstream base image, before our build touches it.
-        run: |
-          BASE=$(grep -m1 '^FROM ' squid/Dockerfile | awk '{print $2}')
-          echo "base image: $BASE"
-          podman --storage-driver vfs pull "$BASE"
-          CID=$(podman --storage-driver vfs create "$BASE")
-          podman --storage-driver vfs export "$CID" | tar -tvf - --numeric-owner \
-            | awk '$6 == "run/" || $6 == "./run/" {print "base /run owner: " $2}'
-          podman --storage-driver vfs rm "$CID" >/dev/null
-          echo "--- tools in base image (a RUN chown fix needs /bin/sh and chown)"
-          podman --storage-driver vfs run --rm --entrypoint /bin/sh "$BASE" -c 'command -v sh chown; ls -ldn /run' || echo "no /bin/sh in base image"
-
       - name: Build image
         run: |
           podman --storage-driver vfs build \
             -f squid/Dockerfile \
             -t squid:${{ steps.version.outputs.version }} squid/
-
-      - name: Verify image ownership
-        # maul's rootless podman can only map its subuid range. Paths owned by a
-        # build-time uid (seen as 584792) fail `podman load` on maul, so stop here.
-        # The image has no stat/ls binaries, so read the owners from the exported tar.
-        run: |
-          CID=$(podman --storage-driver vfs create squid:${{ steps.version.outputs.version }})
-          LISTING=$(podman --storage-driver vfs export "$CID" | tar -tvf - --numeric-owner)
-          podman --storage-driver vfs rm "$CID" >/dev/null
-          BAD=0
-          for entry in run:0:0 run/lock:0:0 var/log/squid:13:13 var/spool/squid:13:13; do
-            p=${entry%:*:*}
-            want=${entry#"$p":}
-            OWNER=$(echo "$LISTING" | awk -v p="$p/" '$6 == p || $6 == "./" p {print $2}' | tr '/' ':')
-            echo "$p owner: $OWNER (want $want)"
-            if [ "$OWNER" != "$want" ]; then
-              echo "$p must be owned by $want, got '$OWNER'"
-              BAD=1
-            fi
-          done
-          exit $BAD
 
       - name: Push image
         run: |

@@ -78,14 +78,8 @@
       delegate_to: localhost
       changed_when: true
 
-    - name: Tag missing images on the runner so the archives keep a name
-      ansible.builtin.command: podman --storage-driver vfs tag {{ item }} {{ item | regex_replace('@sha256:.*$', '') }}
-      loop: "{{ missing_images }}"
-      delegate_to: localhost
-      changed_when: true
-
     - name: Save missing images to archives on the runner
-      ansible.builtin.command: podman --storage-driver vfs save -o "{{ local_archive_dir }}/{{ item | regex_replace('[/:]', '_') }}.tar" {{ item | regex_replace('@sha256:.*$', '') }}
+      ansible.builtin.command: podman --storage-driver vfs save -o "{{ local_archive_dir }}/{{ item | regex_replace('[/:]', '_') }}.tar" {{ item }}
       loop: "{{ missing_images }}"
       delegate_to: localhost
       changed_when: true
@@ -163,24 +157,7 @@
     - name: Load images
       ansible.builtin.shell: podman load -i {{ remote_images_dir }}/{{ item | regex_replace('[/:]', '_') }}.tar
       loop: "{{ missing_images }}"
-      register: load_result
       changed_when: true
-
-    - name: Show what podman load stored
-      ansible.builtin.debug:
-        msg: "{{ load_result.results | map(attribute='stdout') | list }}"
-      when: missing_images | length > 0
-
-    - name: List images on maul after load
-      ansible.builtin.command: podman images -a --digests
-      register: images_after_load
-      changed_when: false
-      when: missing_images | length > 0
-
-    - name: Print images on maul after load
-      ansible.builtin.debug:
-        var: images_after_load.stdout_lines
-      when: missing_images | length > 0
 
     - name: Remove image archives
       ansible.builtin.file:
