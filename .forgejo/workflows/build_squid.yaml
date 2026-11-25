@@ -67,11 +67,13 @@ jobs:
           LISTING=$(podman --storage-driver vfs export "$CID" | tar -tvf - --numeric-owner)
           podman --storage-driver vfs rm "$CID" >/dev/null
           BAD=0
-          for p in run run/lock var/log/squid var/spool/squid; do
+          for entry in run:0:0 run/lock:0:0 var/log/squid:13:13 var/spool/squid:13:13; do
+            p=${entry%:*:*}
+            want=${entry#"$p":}
             OWNER=$(echo "$LISTING" | awk -v p="$p/" '$6 == p || $6 == "./" p {print $2}' | tr '/' ':')
-            echo "$p owner: $OWNER"
-            if [ "$OWNER" != "0:0" ]; then
-              echo "$p must be owned by root (0:0), got '$OWNER'"
+            echo "$p owner: $OWNER (want $want)"
+            if [ "$OWNER" != "$want" ]; then
+              echo "$p must be owned by $want, got '$OWNER'"
               BAD=1
             fi
           done

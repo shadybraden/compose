@@ -5,8 +5,10 @@ FROM docker.io/library/ubuntu:26.04 AS rootfs
 COPY --from=squid-base / /rootfs/
 COPY squid-log-level.awk /rootfs/usr/local/bin/squid-log-level.awk
 COPY squid-log-layer.yaml /rootfs/var/lib/pebble/default/layers/002-squid-log.yaml
-# The base sets these to uid 584792, which maul's rootless subuid range can't map. Make them root-owned.
-RUN chown 0:0 /rootfs/run /rootfs/run/lock /rootfs/var/log/squid /rootfs/var/spool/squid
+# The base sets these to uid 584792, which maul's rootless subuid range can't map.
+# Run as root (pebble), so /run is root-owned. Squid drops to its proxy user (13), so its cache and log dirs go to 13.
+RUN chown 0:0 /rootfs/run /rootfs/run/lock \
+ && chown -R 13:13 /rootfs/var/log/squid /rootfs/var/spool/squid
 
 FROM scratch
 COPY --from=rootfs /rootfs/ /
