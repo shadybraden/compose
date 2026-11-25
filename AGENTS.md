@@ -21,7 +21,7 @@ A compose-based homelab. Two deployment targets share the repo:
   - `intranet-backend`: `10.90.0.0/24`, internal (no egress), created by `playbooks/maul.yaml`.
   - Traefik is on both. Backend containers that Traefik should route to are on `intranet-backend` and set `traefik.docker.network=intranet-backend`.
 - **Boot:** linger is enabled for `maul` (butane writes `/var/lib/systemd/linger/maul`). `podman-restart.service` and `podman.socket` are enabled by `playbooks/maul.yaml`. Containers with `restart: unless-stopped` come back after reboot only because of `podman-restart`.
-- FYI: firewalld isnt on FCOS
+- firewalld is layered by `playbooks/core.yaml` (`rpm-ostree install firewalld`, then reboot). It is not in `butane.yaml`.
 - **Podman socket:** `${XDG_RUNTIME_DIR}/podman/podman.sock` (`/run/user/<uid>/podman/podman.sock`) is the Docker-compatible socket. Traefik, Dozzle, and Homepage mount it as `/var/run/docker.sock`. Those containers need `label=disable` for SELinux.
 
 ## Networking
@@ -69,9 +69,9 @@ Maul host (`butane.yaml`):
 - **OUTPUT** also allows UDP and TCP 53 to `10.1.2.1` (Pi-hole DNS on the router).
 - **FORWARD** from `10.89.0.0/24` (intranet): established, TCP 3128 to `10.1.1.65`, UDP and TCP 53 to `10.1.2.1`. Everything else is dropped.
 - **FORWARD** from `10.89.0.50` (crafty, fixed IP in `crafty-podman/compose.yaml`): TCP 443 to any destination. This is for Minecraft auth to `discovery.minecraftservices.com`, which bypasses squid. The router's `mc_discovery` set limits the destinations. Keep the static IP, or update this rule.
-- **Public zone (INPUT)**: SSH from `10.1.1.0/24` and `10.1.2.0/24`, HTTPS from anywhere.
+- **Public zone (INPUT)**: SSH from `10.1.1.0/24` and `10.1.2.0/24`, HTTPS from anywhere, Crafty TCP `25500-25600` and UDP `19132`. Everything else is rejected by the zone's default target.
 
-Published container ports (for example crafty's `25500-25600`) go through DNAT, not the INPUT zone, so the public zone doesn't govern them.
+Published ports that are not in the public zone (`chhoto-url` 34789, `immich-podman` 48408) are closed on the host. The router doesn't forward them from LAN or WAN either. Open them in the zone in `butane.yaml` and `core.yaml` if they need to be reached directly.
 
 ### Squid allowlist
 
@@ -82,7 +82,7 @@ Published container ports (for example crafty's `25500-25600`) go through DNAT, 
 These came from comparing the two repos. Check them on the live host or router before relying on them. Don't change `butane.yaml` to fit, because it only applies on first boot.
 
 1. **`wired-static` priority.** `butane.yaml` sets `wired-static` to `autoconnect=true`, priority 101 (above `wired-dhcp` at 100). `../OpenWrt/AGENTS.md` says priority 50, `autoconnect=false`, activated by hand. One of them is stale.
-2. **firewalld.** `butane.yaml` writes firewalld zone and direct rules, but the Maul section above says firewalld isn't on FCOS. Confirm which is true on the host.
+2. **firewalld.** Resolved: `core.yaml` installs firewalld and writes the zone and direct rules. The first run after the install reboots maul.
 3. **Host DNS.** The host OUTPUT chain drops UDP and TCP 53, so maul can't reach DNS at `10.1.2.1` even though the router allows it. `test-maul-access.sh` expects the DNS check to pass, so run it to confirm.
 4. **Pi-hole path.** DHCP hands out `10.1.2.1` as DNS, and `../OpenWrt/AGENTS.md` says the router's dnsmasq is on port 53530 "because pihole is running on 53". The router has no DNAT to pihole, so it's unclear where pihole listens relative to `10.1.2.1`.
 
