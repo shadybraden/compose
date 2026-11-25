@@ -68,14 +68,14 @@ Maul host (`butane.yaml`):
 - **OUTPUT**: loopback, established, TCP 3128 to `10.1.1.65`, UDP 123 (NTP). Everything else is dropped.
 - **OUTPUT** also allows UDP and TCP 53 to `10.1.2.1` (Pi-hole DNS on the router).
 - **FORWARD** from `10.89.0.0/24` (intranet): established, TCP 3128 to `10.1.1.65`, UDP and TCP 53 to `10.1.2.1`. Everything else is dropped.
-- **FORWARD** from `10.89.0.50` (crafty, fixed IP in `crafty-podman/compose.yaml`): TCP 443 to any destination. This is for Minecraft auth to `discovery.minecraftservices.com`, which bypasses squid. The router's `mc_discovery` set limits the destinations. Keep the static IP, or update this rule.
+- **FORWARD** from `10.89.0.50` (crafty, fixed IP in `crafty-podman/compose.yaml`): TCP 443 to any destination. This is for Minecraft auth (`discovery.minecraftservices.com`, `sessionserver.mojang.com`, `api.mojang.com`), which bypasses squid because Minecraft ignores the proxy. Crafty's `JAVA_TOOL_OPTIONS` `nonProxyHosts` sends those hosts direct. The router's `mc_discovery` set limits the destinations. Keep the static IP, or update this rule.
 - **Public zone (INPUT)**: SSH from `10.1.1.0/24` and `10.1.2.0/24`, HTTPS from anywhere, Crafty TCP `25500-25600` and UDP `19132`. Everything else is rejected by the zone's default target.
 
 Published ports that are not in the public zone (`chhoto-url` 34789, `immich-podman` 48408) are closed on the host. The router doesn't forward them from LAN or WAN either. Open them in the zone in `butane.yaml` and `core.yaml` if they need to be reached directly.
 
 ### Squid allowlist
 
-`squid/squid.conf` allows CONNECT on port 443 only, and only to `fcos_updates` domains (Fedora, Quay, Let's Encrypt, Cloudflare API, and the Mojang/Minecraft hosts). Everything else gets `http_access deny all`. Changing the allowlist is a squid change, so verify it with the `curl` in the comment at the bottom of `squid.conf`.
+`squid/squid.conf` allows CONNECT on port 443 only, and only to `fcos_updates` domains (Fedora, Quay, Let's Encrypt, Cloudflare API). Everything else gets `http_access deny all`. Minecraft hosts are not on squid because Minecraft ignores the proxy. Crafty reaches them direct through the router's `mc_discovery` set. Squid runs on holmie via Komodo, so a squid config change needs a redeploy there. Changing the allowlist is a squid change, so verify it with the `curl` in the comment at the bottom of `squid.conf`.
 
 ### Open items
 
