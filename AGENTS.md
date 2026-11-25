@@ -68,6 +68,7 @@ Maul host (`butane.yaml`):
 
 - **OUTPUT**: loopback, established, TCP 3128 to `10.1.1.65`, UDP 123 (NTP). Everything else is dropped.
 - **OUTPUT** also allows UDP and TCP 53 to `10.1.2.1` (Pi-hole DNS on the router).
+- **OUTPUT** allows TCP 443 from the `maul` user. Rootless podman's pasta makes the container's outbound connections from the host, so crafty's traffic shows up here, not in FORWARD. The router's `mc_discovery` set limits the destinations.
 - **FORWARD** from `10.89.0.0/24` (intranet): established, TCP 3128 to `10.1.1.65`, UDP and TCP 53 to `10.1.2.1`. Everything else is dropped.
 - **FORWARD** from `10.89.0.50` (crafty, fixed IP in `crafty-podman/compose.yaml`): TCP 443 to any destination. This is for Minecraft auth (`discovery.minecraftservices.com`, `sessionserver.mojang.com`, `api.mojang.com`), which bypasses squid because Minecraft ignores the proxy. Crafty's `JAVA_TOOL_OPTIONS` `nonProxyHosts` sends those hosts direct. The router's `mc_discovery` set limits the destinations. Keep the static IP, or update this rule.
 - **Public zone (INPUT)**: SSH from `10.1.1.0/24` and `10.1.2.0/24`, HTTPS from anywhere, Crafty TCP `25500-25600` and UDP `19132`. Everything else is rejected by the zone's default target.

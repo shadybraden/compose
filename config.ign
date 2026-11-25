@@ -134,7 +134,7 @@
         "path": "/etc/firewalld/direct.xml",
         "contents": {
           "compression": "gzip",
-          "source": "data:;base64,H4sIAAAAAAAC/7yU0WrCMBSG732Kw7le2qatotBWOtuxgaDUyq67NG5xtSkxyvb2w7HhlAw2FvcC5/v+8JFo/LJpYM/VVsg2Rup4CLxlshbtY4w7vSJDHCe9qBaKM530ACK1aziIbh+j6PYhgq4eGh7jSjSaKwT2VIk2xtmynC9LhE4JqYR+jdHDhEhoJJA1pJNJPi8j93DrT0cpJmQDTLatVhV7BkKY3upKc8gXZXo9vVvc5tlVkU/TMs+skn1MSA3Uc6hDnUHfDXwgHWjWASF1J5WGgPpDq8jgiPQd+kHc1UdiP7DKC028rwst8waYnA2ivl3CaIQJWUNWzOa/vnYzK+7TIjtPent4oOHI8RzP9UP4lxoNKtSgctE8DQ7+9w4X6NUgEPxEwFrABoHwRKDvGZBhaJn53vT56tPGI/fz/34LAAD//8KX0w3wBQAA"
+          "source": "data:;base64,H4sIAAAAAAAC/7yVTW+qQBSG9/6Kk7O+AwwfRhPAcIWb28REg5iuKYztWGTIONj23zfaNlYyTdqI3bF6n+dwzpvxJ8/bCvZM7rioA6SGhcDqQpS8vg+wVWsywkk48EsuWaHCAYAv24oBb/YB8mbvIqj8rmIBrnmlmEQoHnJeBzhfZYtVhtBILiRXLwFaGBIBlQCygWg6TRaZbx6yLgqlGJItFKKulcyLRyCkUDuVKwbJMov+zm6W/5P4T5rMoiyJeyXbGJISqGVQgxpDz3RsIA2oogFCykZIBQ61R70inRPSNug7sS1PRM/plefqeJ8n7JnnHZcpnmomgZCWl+Tte5u3VRftuv2yhxh2fia1+yWMxxiSDcTpfPHjtH/z9DZK426ddofljMaGZVim7cKvNEGjQjUqV62GxsH+2uEKXdEION8R6K08GgH3TMCzNMjLSqNhHm+6O/X5jfvmx9vxGgAA///loAIRbAYAAA=="
         },
         "mode": 420
       }
