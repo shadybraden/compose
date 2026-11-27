@@ -13,7 +13,7 @@ services:
     environment:
       - TZ=${TZ}
       # The JVM ignores http(s)_proxy env vars, so pass the proxy explicitly.
-      - "JAVA_TOOL_OPTIONS=-Dhttp.proxyHost=10.1.1.65 -Dhttp.proxyPort=3128 -Dhttps.proxyHost=10.1.1.65 -Dhttps.proxyPort=3128 -Dhttp.nonProxyHosts=localhost|127.0.0.1|*.maul.shadybraden.com|crafty|discovery.minecraftservices.com|sessionserver.mojang.com|api.mojang.com -Dhttps.nonProxyHosts=localhost|127.0.0.1|*.maul.shadybraden.com|crafty|discovery.minecraftservices.com|sessionserver.mojang.com|api.mojang.com"
+      - "JAVA_TOOL_OPTIONS=-Dhttp.proxyHost=10.1.1.65 -Dhttp.proxyPort=3128 -Dhttps.proxyHost=10.1.1.65 -Dhttps.proxyPort=3128 -Dhttp.nonProxyHosts=localhost|127.0.0.1|*.maul.shadybraden.com|crafty -Dhttps.nonProxyHosts=localhost|127.0.0.1|*.maul.shadybraden.com|crafty"
     ports:
       - '0.0.0.0:19132:19132/udp'  # BEDROCK
       - '0.0.0.0:25500-25600:25500-25600'  # MC SERV PORT RANGE
