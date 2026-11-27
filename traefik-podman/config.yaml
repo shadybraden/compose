@@ -20,6 +20,5 @@ http:
         stsIncludeSubdomains: true                        # Add includeSubdomains to the Strict-Transport-Sec>
         stsPreload: true                                  # Add preload flag appended to the Strict-Transport>
         stsSeconds: 31536000                              # Set the max-age of the Strict-Transport-Security h>
-        contentSecurityPolicy: "default-src 'self'"
         customRequestHeaders:
           X-Forwarded-Proto: https
