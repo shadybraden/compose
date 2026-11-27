@@ -12,10 +12,6 @@ services:
     restart: unless-stopped
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.tinyauth.entrypoints=http"
-      - "traefik.http.routers.tinyauth.rule=Host(`tinyauth.${DOMAIN}`)"
-      - "traefik.http.middlewares.tinyauth-https-redirect.redirectscheme.scheme=https"
-      - "traefik.http.routers.tinyauth.middlewares=tinyauth-https-redirect"
       - "traefik.http.routers.tinyauth-secure.entrypoints=https"
       - "traefik.http.routers.tinyauth-secure.rule=Host(`tinyauth.${DOMAIN}`)"
       - "traefik.http.routers.tinyauth-secure.tls=true"
@@ -28,6 +24,10 @@ services:
       - ALL
     cap_add:  # image runs as root, but /data is owned by the tinyauth user
       - DAC_OVERRIDE
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+      - /data:size=16m,mode=0755
     security_opt:
       - no-new-privileges:true  # helps to increase security
 
