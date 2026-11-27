@@ -3,7 +3,7 @@ name: invidious
 services:
   companion:
     # Invidious companion, resolves dynamic signatures/streams for the frontend
-    image: quay.io/invidious/invidious-companion:2026.11.07-f4cdf76
+    image: quay.io/invidious/invidious-companion:2026.11.26-e3f933b
     container_name: invidious-companion
     volumes:
       - companioncache:/var/tmp/youtubei.js:rw
@@ -18,7 +18,7 @@ services:
       - no-new-privileges:true  # helps to increase security
 
   invidious:
-    image: quay.io/invidious/invidious:2026.11.24-0ae8170
+    image: quay.io/invidious/invidious:2026.11.27-0f5e494
     container_name: invidious
     depends_on:
       - companion
