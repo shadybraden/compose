@@ -207,6 +207,10 @@ Current exceptions, to revisit:
 - `read_only` was added to `tinyauth-podman`, `homepage-podman`, `dozzle-podman`, `mealie-podman`, `umami`, `immich-podman` (all four containers), and `jellyfin-podman`. These are not yet verified on maul, and tmpfs paths may need changes. Remove each from this note once confirmed. `crafty-podman` cannot be read-only: its startup writes `/crafty/tempfile.txt`, and the app lives under `/crafty`. `filebrowser-mcc` still has no `read_only`.
 - `cap_drop` not yet set on `jellyfin-podman`, `filebrowser-mcc`, `immich-machine-learning-podman`. These run as root or need extra setup, so drop caps only after testing.
 
+### Auditing
+
+`playbooks/core.yaml` installs `audit` if it's missing, deploys `/etc/audit/rules.d/90-maul.rules`, and enables `auditd`. The rules cover identity files, sshd, firewalld, nftables, sysctl, SELinux, systemd units, logins, kernel modules, clock changes, and root `execve` by interactive users (`auid>=1000`). Keys are set with `-k` (`identity`, `sshd`, `firewall`, `root-exec`, and so on). Search with `ausearch -k <key>` on the host. The rules are `-e 1`. Switch to `-e 2` only after the rules are known good, because it locks them until reboot. Logs are in `/var/log/audit/audit.log`.
+
 When you add or review a maul service, check for these and report anything that gives a container more access than it needs: `label=disable` outside the socket, `privileged`, extra `cap_add`, host mounts that include secrets (`.env`), the podman socket mounted into a container that doesn't need it, a missing `no-new-privileges`, or a `:z` that should be `:Z`. Fix what's safe to fix in the same change, and flag the rest.
 
 ## Known pitfalls

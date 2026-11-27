@@ -47,6 +47,9 @@
       ansible.builtin.systemd:
         name: maul-ratelimit
         state: restarted
+
+    - name: Load audit rules
+      ansible.builtin.command: augenrules --load
   tasks:
     - name: Check if podman-compose is installed
       ansible.builtin.command: rpm -q podman-compose
@@ -92,9 +95,20 @@
       when: firewalld_check.rc != 0
       register: firewalld_install
 
+    - name: Check if audit is installed
+      ansible.builtin.command: rpm -q audit
+      register: audit_check
+      changed_when: false
+      failed_when: false
+
+    - name: Install audit
+      ansible.builtin.command: rpm-ostree install audit
+      when: audit_check.rc != 0
+      register: audit_install
+
     - name: Reboot if needed
       ansible.builtin.reboot:
-      when: podman_compose_install is changed or sysbench_install is changed or btop_install is changed or firewalld_install is changed
+      when: podman_compose_install is changed or sysbench_install is changed or btop_install is changed or firewalld_install is changed or audit_install is changed
 
     - name: Enable and start firewalld
       ansible.builtin.systemd:
@@ -178,6 +192,59 @@
     - name: Enable and start maul-ratelimit
       ansible.builtin.systemd:
         name: maul-ratelimit
+        enabled: true
+        state: started
+
+    - name: Install audit rules
+      ansible.builtin.copy:
+        dest: /etc/audit/rules.d/90-maul.rules
+        mode: "0640"
+        content: |
+          # Managed by playbooks/core.yaml. Loaded with augenrules.
+          -D
+          -b 8192
+          -f 1
+
+          # Identity and authentication
+          -w /etc/passwd -p wa -k identity
+          -w /etc/shadow -p wa -k identity
+          -w /etc/group -p wa -k identity
+          -w /etc/gshadow -p wa -k identity
+          -w /etc/sudoers -p wa -k privilege
+          -w /etc/sudoers.d/ -p wa -k privilege
+          -w /var/log/lastlog -p wa -k logins
+          -w /var/log/wtmp -p wa -k logins
+          -w /var/run/utmp -p wa -k logins
+          -w /var/run/faillock/ -p wa -k logins
+
+          # SSH, firewall, network, and kernel config
+          -w /etc/ssh/sshd_config -p wa -k sshd
+          -w /etc/ssh/sshd_config.d/ -p wa -k sshd
+          -w /etc/firewalld/ -p wa -k firewall
+          -w /etc/nftables/ -p wa -k firewall
+          -w /etc/NetworkManager/system-connections/ -p wa -k network
+          -w /etc/sysctl.conf -p wa -k sysctl
+          -w /etc/sysctl.d/ -p wa -k sysctl
+          -w /etc/selinux/ -p wa -k selinux
+          -w /etc/systemd/system/ -p wa -k systemd
+          -w /etc/audit/ -p wa -k auditconfig
+
+          # Kernel modules and clock changes
+          -a always,exit -F arch=b64 -S init_module -S finit_module -S delete_module -k modules
+          -a always,exit -F arch=b64 -S adjtimex -S settimeofday -S clock_settime -k time-change
+
+          # Commands run as root by an interactive user (sudo, su, or a root shell)
+          -a always,exit -F arch=b64 -S execve -F euid=0 -F auid>=1000 -F auid!=unset -k root-exec
+
+          # Lock the rules until reboot once they are known good (uncomment to enable)
+          # -e 2
+          -e 1
+      register: audit_rules
+      notify: Load audit rules
+
+    - name: Enable and start auditd
+      ansible.builtin.systemd:
+        name: auditd
         enabled: true
         state: started
 
