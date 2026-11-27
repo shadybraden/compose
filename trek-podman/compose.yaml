@@ -29,10 +29,6 @@ services:
       start_period: 15s
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.trek.entrypoints=http"
-      - "traefik.http.routers.trek.rule=Host(`travel.${DOMAIN}`)"
-      - "traefik.http.middlewares.trek-https-redirect.redirectscheme.scheme=https"
-      - "traefik.http.routers.trek.middlewares=trek-https-redirect"
       - "traefik.http.routers.trek-secure.entrypoints=https"
       - "traefik.http.routers.trek-secure.rule=Host(`travel.${DOMAIN}`)"
       - "traefik.http.routers.trek-secure.tls=true"
