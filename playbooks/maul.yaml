@@ -36,14 +36,12 @@
     - name: Create docker-socket-read network (socket proxy read-only API, no egress)
       containers.podman.podman_network:
         name: docker-socket-read
-        subnet: 10.91.0.0/24
         internal: true
         state: present
 
     - name: Create docker-socket-control network (socket proxy with start/stop/restart, no egress)
       containers.podman.podman_network:
         name: docker-socket-control
-        subnet: 10.92.0.0/24
         internal: true
         state: present
 

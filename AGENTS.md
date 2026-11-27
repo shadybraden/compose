@@ -19,8 +19,8 @@ A compose-based homelab. Two deployment targets share the repo:
 - **Networks:**
   - `intranet`: `10.89.0.0/24`, external, created by `playbooks/maul.yaml`.
   - `intranet-backend`: `10.90.0.0/24`, internal (no egress), created by `playbooks/maul.yaml`.
-  - `docker-socket-read`: `10.91.0.0/24`, internal. Only `socket-proxy` and its clients (`traefik-podman`, `homepage-podman`).
-  - `docker-socket-control`: `10.92.0.0/24`, internal. Only `dozzle-socket-proxy` and `dozzle-podman`.
+  - `docker-socket-read`: internal, subnet left to podman (`podman network inspect docker-socket-read` shows it). Only `socket-proxy` and its clients (`traefik-podman`, `homepage-podman`).
+  - `docker-socket-control`: internal, subnet left to podman. Only `dozzle-socket-proxy` and `dozzle-podman`.
   - Traefik is on both. Backend containers that Traefik should route to are on `intranet-backend` and set `traefik.docker.network=intranet-backend`.
 - **Boot:** linger is enabled for `maul` (butane writes `/var/lib/systemd/linger/maul`). `podman-restart.service` and `podman.socket` are enabled by `playbooks/maul.yaml`. Containers with `restart: unless-stopped` come back after reboot only because of `podman-restart`.
 - firewalld is installed by `playbooks/core.yaml` (`rpm-ostree install firewalld`, then reboot). The core playbook also enables it and opens TCP 25565 in the public zone (`ansible.posix.firewalld`, from `requirements.yml`). `butane.yaml` also writes the public zone, so the two should agree.
