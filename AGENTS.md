@@ -15,14 +15,13 @@ A compose-based homelab. Two deployment targets share the repo:
 - **Users:** `maul` runs rootless podman and owns the service data. `core` runs the host-level Ansible tasks (`rpm-ostree`, sysctl, reboots).
 - **SSH:** key-only (`PasswordAuthentication no`, `PermitRootLogin no`), `AllowUsers core maul`, `MaxAuthTries 3`. SSH is only allowed from `10.1.1.0/24` by firewalld.
 - **Semi-airgapped:** the host cannot reach `docker.io`, `git.holmlab.org`, or `infisical.holmlab.org` directly. Egress is forced through the squid proxy at `10.1.1.65:3128`, which only allows CONNECT to a short allowlist (Fedora, Quay, Let's Encrypt, Cloudflare API). Anything else from maul must be pulled by the CI runner and transferred.
-- **Host DNS:** `wired-static` uses Pi-hole at `10.1.2.1` (`dns=` in `butane.yaml`, and `core.yaml` sets it on the live profile). Without it, systemd-resolved has no upstream and neither the host nor containers can resolve names.
 - **Proxy handling:** `/etc/profile.d/proxy.sh` sets `http(s)_proxy` with `NO_PROXY` for `localhost`, `maul.shadybraden.com`, and `.maul.shadybraden.com`. Podman passes host proxy variables into containers, so containers that call each other need `NO_PROXY` too. `traefik-podman` sets `NO_PROXY` for `tinyauth`, `10.89.0.0/24` (intranet), `10.90.0.0/24` (intranet-backend), and the maul domains. Traefik calls backends by container IP, so the CIDRs matter, not just names.
 - **Networks:**
   - `intranet`: `10.89.0.0/24`, external, created by `playbooks/maul.yaml`.
   - `intranet-backend`: `10.90.0.0/24`, internal (no egress), created by `playbooks/maul.yaml`.
   - Traefik is on both. Backend containers that Traefik should route to are on `intranet-backend` and set `traefik.docker.network=intranet-backend`.
 - **Boot:** linger is enabled for `maul` (butane writes `/var/lib/systemd/linger/maul`). `podman-restart.service` and `podman.socket` are enabled by `playbooks/maul.yaml`. Containers with `restart: unless-stopped` come back after reboot only because of `podman-restart`.
-- firewalld is layered by `playbooks/core.yaml` (`rpm-ostree install firewalld`, then reboot). It is not in `butane.yaml`.
+- firewalld is installed by `playbooks/core.yaml` (`rpm-ostree install firewalld`, then reboot). It is not in `butane.yaml`, and the core playbook does not enable or configure it.
 - **Podman socket:** `${XDG_RUNTIME_DIR}/podman/podman.sock` (`/run/user/<uid>/podman/podman.sock`) is the Docker-compatible socket. Traefik, Dozzle, and Homepage mount it as `/var/run/docker.sock`. Those containers need `label=disable` for SELinux.
 
 ## Networking
@@ -67,24 +66,21 @@ Router (`../OpenWrt/router-vlan.yaml`). Everything else from VLAN 20 is rejected
 Maul host (`butane.yaml`):
 
 - **OUTPUT**: loopback, established, TCP 3128 to `10.1.1.65`, UDP 123 (NTP). Everything else is dropped.
-- **OUTPUT** also allows UDP and TCP 53 to `10.1.2.1` (Pi-hole DNS on the router).
-- **OUTPUT** allows TCP 443 from the `maul` user. Rootless podman's pasta makes the container's outbound connections from the host, so crafty's traffic shows up here, not in FORWARD. The router's `mc_discovery` set limits the destinations.
-- **FORWARD** from `10.89.0.0/24` (intranet): established, TCP 3128 to `10.1.1.65`, UDP and TCP 53 to `10.1.2.1`. Everything else is dropped.
-- **FORWARD** from `10.89.0.50` (crafty, fixed IP in `crafty-podman/compose.yaml`): TCP 443 to any destination. This is for Minecraft auth (`discovery.minecraftservices.com`, `sessionserver.mojang.com`, `api.mojang.com`), which bypasses squid because Minecraft ignores the proxy. Crafty's `JAVA_TOOL_OPTIONS` `nonProxyHosts` sends those hosts direct. The router's `mc_discovery` set limits the destinations. Keep the static IP, or update this rule.
-- **Public zone (INPUT)**: SSH from `10.1.1.0/24` and `10.1.2.0/24`, HTTPS from anywhere, Crafty TCP `25500-25600` and UDP `19132`. Everything else is rejected by the zone's default target.
+- **FORWARD** from `10.89.0.0/24` (intranet): established, TCP 3128 to `10.1.1.65`. Everything else is dropped.
+- **Public zone (INPUT)**: SSH from `10.1.1.0/24` and `10.1.2.0/24`, HTTPS from anywhere.
 
-Published ports that are not in the public zone (`chhoto-url` 34789, `immich-podman` 48408) are closed on the host. The router doesn't forward them from LAN or WAN either. Open them in the zone in `butane.yaml` and `core.yaml` if they need to be reached directly.
+Published container ports (for example crafty's `25500-25600`) go through DNAT, not the INPUT zone, so the public zone doesn't govern them.
 
 ### Squid allowlist
 
-`squid/squid.conf` allows CONNECT on port 443 only, and only to `fcos_updates` domains (Fedora, Quay, Let's Encrypt, Cloudflare API). Everything else gets `http_access deny all`. Minecraft hosts are not on squid because Minecraft ignores the proxy. Crafty reaches them direct through the router's `mc_discovery` set. Squid runs on holmie via Komodo, so a squid config change needs a redeploy there. Changing the allowlist is a squid change, so verify it with the `curl` in the comment at the bottom of `squid.conf`.
+`squid/squid.conf` allows CONNECT on port 443 only, and only to `fcos_updates` domains (Fedora, Quay, Let's Encrypt, Cloudflare API, and the Mojang/Minecraft hosts). Everything else gets `http_access deny all`. Changing the allowlist is a squid change, so verify it with the `curl` in the comment at the bottom of `squid.conf`.
 
 ### Open items
 
 These came from comparing the two repos. Check them on the live host or router before relying on them. Don't change `butane.yaml` to fit, because it only applies on first boot.
 
 1. **`wired-static` priority.** `butane.yaml` sets `wired-static` to `autoconnect=true`, priority 101 (above `wired-dhcp` at 100). `../OpenWrt/AGENTS.md` says priority 50, `autoconnect=false`, activated by hand. One of them is stale.
-2. **firewalld.** Resolved: `core.yaml` installs firewalld and writes the zone and direct rules. The first run after the install reboots maul.
+2. **firewalld.** `butane.yaml` writes firewalld zone and direct rules, but the Maul section above says firewalld isn't on FCOS. Confirm which is true on the host.
 3. **Host DNS.** The host OUTPUT chain drops UDP and TCP 53, so maul can't reach DNS at `10.1.2.1` even though the router allows it. `test-maul-access.sh` expects the DNS check to pass, so run it to confirm.
 4. **Pi-hole path.** DHCP hands out `10.1.2.1` as DNS, and `../OpenWrt/AGENTS.md` says the router's dnsmasq is on port 53530 "because pihole is running on 53". The router has no DNAT to pihole, so it's unclear where pihole listens relative to `10.1.2.1`.
 
@@ -100,8 +96,6 @@ These came from comparing the two repos. Check them on the live host or router b
 - `/etc/selinux/config` (enforcing), `/etc/hostname` (`maul`), linger for `maul`
 
 Ignition only runs on first boot. Changing `butane.yaml` does not change a running host. Edit the live file on the host, or re-provision. Keep `config.ign` in sync with `butane.yaml` when regenerating it.
-
-The firewalld `direct.xml` is also written live by `playbooks/core.yaml` (`Write firewalld direct rules`, then `firewall-cmd --reload`). Keep that copy identical to the one in `butane.yaml` when you change either.
 
 ## CI/CD: `.forgejo/workflows/maul.yaml`
 

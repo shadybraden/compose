@@ -116,7 +116,7 @@
         "path": "/etc/NetworkManager/system-connections/wired-static.nmconnection",
         "contents": {
           "compression": "gzip",
-          "source": "data:;base64,H4sIAAAAAAAC/0yNUWqEQAxA/3OWjjUiQilzEvFjakINaEYycRdvvyi67Gfykvf6Mavy6JJ1AKH4FGMKxZPLCL6vHNknNmWHtHm+rqPbxp+LsJpkE98j1gjQ308DQC/rox1gYZ8yxSXplmZIRMalYMS6wqqpup/vpv26BgTSchP8BfnXbByOXDjIGT+93dtLUtLfzASvAAAA//+U9r5E0QAAAA=="
+          "source": "data:;base64,H4sIAAAAAAAC/0zLwaqDQAyF4X2e5eo1IkIXeRJxkZqAAZ2RTKbFt++itnR5Dv83LTklXcJymsGEnuYqTQkOWyDOQ0ljVU8awDXyVVN41d+jOdyyW5yEHQJMHzQDTHY8hhl2jTUL7Zwqb8AirqUgYddi27fj7b8f/q6BbzR+kVjh+6YCrwAAAP//KoNJ3q4AAAA="
         },
         "mode": 384
       },
@@ -125,7 +125,7 @@
         "path": "/etc/firewalld/zones/public.xml",
         "contents": {
           "compression": "gzip",
-          "source": "data:;base64,H4sIAAAAAAAC/6SRQU7rMBBA9z3FaNa/iZ3fIpDsVOy6QKhSe4HgTIklx2PZTiGcHpmICiRWsJznN36LUbvX0cGFYrLsNcpKIJA33Fv/rHHK5/Ut7tqVemNP7QpApYFjbg/Tk7NG1ctUeE/JRBuyZd8ej3s4Rx7h4f4R2Lv5H+xPp8NxgZ2fXwaKVKn661L5JE6O4NyN1s0abbhssOBS5Skagq7vI6WkUYpKVrISdbPB+tOheLGGwHcjaUxpuL50xlDIH5OqS+MXseZvse/+kHNIy4YKHDOEyJkNO43ZBITCNDbbrRDrZnsjxM/u1F9deSf/N8VS9XKq9wAAAP//swfNf9kBAAA="
+          "source": "data:;base64,H4sIAAAAAAAC/6SQMU7EMBBF+z3FaGqwk9UWFHZWdFsgtFJyAeNMiCXHjsZOIJwemQgELVv+5//9pFHn98nDSpxcDBprUSFQsLF34VXjkof7Bzw3B/URAzUHAJXGyLm5Li/eWSX3VHhPybKbs4uhadsLDBwneHp8hhj8dgeXrru2OzRhexuJSSj5e1Q+4cUTDGZyftPo5vWEBRdrXNgSmL5nSkljXYla1KKSxxPK7w7x6ixBMBNpTGn8eTHW0py/kpLF8Q/Z8TbZ3/6Y85zKQsn9sJ8BAAD///DAMfWHAQAA"
         },
         "mode": 420
       },
@@ -134,7 +134,7 @@
         "path": "/etc/firewalld/direct.xml",
         "contents": {
           "compression": "gzip",
-          "source": "data:;base64,H4sIAAAAAAAC/7yVTW+qQBSG9/6Kk7O+AwwfRhPAcIWb28REg5iuKYztWGTIONj23zfaNlYyTdqI3bF6n+dwzpvxJ8/bCvZM7rioA6SGhcDqQpS8vg+wVWsywkk48EsuWaHCAYAv24oBb/YB8mbvIqj8rmIBrnmlmEQoHnJeBzhfZYtVhtBILiRXLwFaGBIBlQCygWg6TRaZbx6yLgqlGJItFKKulcyLRyCkUDuVKwbJMov+zm6W/5P4T5rMoiyJeyXbGJISqGVQgxpDz3RsIA2oogFCykZIBQ61R70inRPSNug7sS1PRM/plefqeJ8n7JnnHZcpnmomgZCWl+Tte5u3VRftuv2yhxh2fia1+yWMxxiSDcTpfPHjtH/z9DZK426ddofljMaGZVim7cKvNEGjQjUqV62GxsH+2uEKXdEION8R6K08GgH3TMCzNMjLSqNhHm+6O/X5jfvmx9vxGgAA///loAIRbAYAAA=="
+          "source": "data:;base64,H4sIAAAAAAAC/7yT0WrCMBiF732Kn/96f9tUJwpNpLMdGwhKrey6S+MWV5MQo2xvPxyMMfFmzO0FzvdxDiebvG47OCi/09ZwZFGCoIy0rTZPHPdhTSOciF7Waq9kED2AzO87BdodOGp3GCCE5rFTHNe6C8ojyOdGG47zVb1Y1QjOa+t1eOOYoCALnQXaQD6dlos6i49ZvwplKGgL0hoTfCNfgEiGXWiCgnJZ5zez++VdWVxV5Syvy+Ki5BQFtcCSiEUsGl7H/RTIQZAOiFpnfYA+S0cXRQ5RkIN9+4Vgaf+ihPEYBW2gqOaLH6fdzquHvCpOJ98dOxqNoyRK4nQA/7LWGRV2RuVP5zvj8NHuqcT3trP482nvAQAA///tQbX0mgMAAA=="
         },
         "mode": 420
       }

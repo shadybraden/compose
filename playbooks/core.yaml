@@ -86,25 +86,6 @@
       ansible.builtin.reboot:
       when: podman_compose_install is changed or sysbench_install is changed or btop_install is changed or firewalld_install is changed
 
-    - name: Check wired-static DNS server
-      ansible.builtin.command: nmcli -g ipv4.dns connection show wired-static
-      register: wired_dns
-      changed_when: false
-
-    - name: Point wired-static DNS at Pi-hole on the router
-      ansible.builtin.command: nmcli connection modify wired-static ipv4.dns 10.1.2.1 ipv4.ignore-auto-dns yes
-      when: wired_dns.stdout != "10.1.2.1"
-      register: wired_dns_set
-
-    - name: Reactivate wired-static to push DNS to systemd-resolved
-      ansible.builtin.command: nmcli connection up wired-static
-      when: wired_dns_set is changed
-
-    - name: Wait for the connection to come back
-      ansible.builtin.wait_for_connection:
-        timeout: 120
-      when: wired_dns_set is changed
-
     - name: Allow rootless containers to bind ports 443 and up
       ansible.builtin.copy:
         dest: /etc/sysctl.d/90-unprivileged-ports.conf
@@ -115,65 +96,6 @@
     - name: Apply sysctl settings
       ansible.builtin.command: sysctl --system
       when: unprivileged_ports is changed
-
-    - name: Write firewalld public zone (matches butane.yaml)
-      ansible.builtin.copy:
-        dest: /etc/firewalld/zones/public.xml
-        mode: "0644"
-        content: |
-          <?xml version="1.0" encoding="utf-8"?>
-          <zone>
-            <short>Public</short>
-            <description>SSH from LAN only, HTTPS from anywhere.</description>
-            <rule family="ipv4">
-              <source address="10.1.1.0/24"/>
-              <service name="ssh"/>
-              <accept/>
-            </rule>
-            <rule family="ipv4">
-              <source address="10.1.2.0/24"/>
-              <service name="ssh"/>
-              <accept/>
-            </rule>
-            <service name="https"/>
-            <port protocol="tcp" port="25500-25600"/>
-            <port protocol="udp" port="19132"/>
-          </zone>
-      register: firewall_zone
-
-    - name: Write firewalld direct rules (matches butane.yaml)
-      ansible.builtin.copy:
-        dest: /etc/firewalld/direct.xml
-        mode: "0644"
-        content: |
-          <?xml version="1.0" encoding="utf-8"?>
-          <direct>
-            <rule ipv="ipv4" table="filter" chain="OUTPUT" priority="0">-o lo -j ACCEPT</rule>
-            <rule ipv="ipv4" table="filter" chain="OUTPUT" priority="1">-m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT</rule>
-            <rule ipv="ipv4" table="filter" chain="OUTPUT" priority="2">-d 10.1.1.65/32 -p tcp --dport 3128 -j ACCEPT</rule>
-            <rule ipv="ipv4" table="filter" chain="OUTPUT" priority="3">-d 10.1.2.1/32 -p udp --dport 53 -j ACCEPT</rule>
-            <rule ipv="ipv4" table="filter" chain="OUTPUT" priority="4">-d 10.1.2.1/32 -p tcp --dport 53 -j ACCEPT</rule>
-            <rule ipv="ipv4" table="filter" chain="OUTPUT" priority="5">-m owner --uid-owner maul -p tcp --dport 443 -j ACCEPT</rule>
-            <rule ipv="ipv4" table="filter" chain="OUTPUT" priority="6">-p udp --dport 123 -j ACCEPT</rule>
-            <rule ipv="ipv4" table="filter" chain="OUTPUT" priority="99">-j DROP</rule>
-            <rule ipv="ipv4" table="filter" chain="FORWARD" priority="0">-s 10.89.0.0/24 -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT</rule>
-            <rule ipv="ipv4" table="filter" chain="FORWARD" priority="1">-s 10.89.0.0/24 -d 10.1.1.65/32 -p tcp --dport 3128 -j ACCEPT</rule>
-            <rule ipv="ipv4" table="filter" chain="FORWARD" priority="2">-s 10.89.0.0/24 -d 10.1.2.1/32 -p udp --dport 53 -j ACCEPT</rule>
-            <rule ipv="ipv4" table="filter" chain="FORWARD" priority="3">-s 10.89.0.0/24 -d 10.1.2.1/32 -p tcp --dport 53 -j ACCEPT</rule>
-            <rule ipv="ipv4" table="filter" chain="FORWARD" priority="4">-s 10.89.0.50/32 -p tcp --dport 443 -j ACCEPT</rule>
-            <rule ipv="ipv4" table="filter" chain="FORWARD" priority="99">-s 10.89.0.0/24 -j DROP</rule>
-          </direct>
-      register: firewall_direct
-
-    - name: Enable and start firewalld
-      ansible.builtin.systemd:
-        name: firewalld
-        enabled: true
-        state: started
-
-    - name: Reload firewalld to apply zone and direct rules
-      ansible.builtin.command: firewall-cmd --reload
-      when: firewall_zone is changed or firewall_direct is changed
 
     - name: Set core login banner
       ansible.builtin.blockinfile:

@@ -145,8 +145,6 @@ storage:
           [ipv4]
           method=manual
           address1=10.1.2.69/24,10.1.2.1
-          dns=10.1.2.1;
-          ignore-auto-dns=true
 
           [ipv6]
           method=disabled
@@ -171,8 +169,6 @@ storage:
               <accept/>
             </rule>
             <service name="https"/>
-            <port protocol="tcp" port="25500-25600"/>
-            <port protocol="udp" port="19132"/>
           </zone>
 
     - path: /etc/firewalld/direct.xml
@@ -185,16 +181,10 @@ storage:
             <rule ipv="ipv4" table="filter" chain="OUTPUT" priority="0">-o lo -j ACCEPT</rule>
             <rule ipv="ipv4" table="filter" chain="OUTPUT" priority="1">-m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT</rule>
             <rule ipv="ipv4" table="filter" chain="OUTPUT" priority="2">-d 10.1.1.65/32 -p tcp --dport 3128 -j ACCEPT</rule>
-            <rule ipv="ipv4" table="filter" chain="OUTPUT" priority="3">-d 10.1.2.1/32 -p udp --dport 53 -j ACCEPT</rule>
-            <rule ipv="ipv4" table="filter" chain="OUTPUT" priority="4">-d 10.1.2.1/32 -p tcp --dport 53 -j ACCEPT</rule>
-            <rule ipv="ipv4" table="filter" chain="OUTPUT" priority="5">-m owner --uid-owner maul -p tcp --dport 443 -j ACCEPT</rule>
             <rule ipv="ipv4" table="filter" chain="OUTPUT" priority="6">-p udp --dport 123 -j ACCEPT</rule>
             <rule ipv="ipv4" table="filter" chain="OUTPUT" priority="99">-j DROP</rule>
             <rule ipv="ipv4" table="filter" chain="FORWARD" priority="0">-s 10.89.0.0/24 -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT</rule>
             <rule ipv="ipv4" table="filter" chain="FORWARD" priority="1">-s 10.89.0.0/24 -d 10.1.1.65/32 -p tcp --dport 3128 -j ACCEPT</rule>
-            <rule ipv="ipv4" table="filter" chain="FORWARD" priority="2">-s 10.89.0.0/24 -d 10.1.2.1/32 -p udp --dport 53 -j ACCEPT</rule>
-            <rule ipv="ipv4" table="filter" chain="FORWARD" priority="3">-s 10.89.0.0/24 -d 10.1.2.1/32 -p tcp --dport 53 -j ACCEPT</rule>
-            <rule ipv="ipv4" table="filter" chain="FORWARD" priority="4">-s 10.89.0.50/32 -p tcp --dport 443 -j ACCEPT</rule>
             <rule ipv="ipv4" table="filter" chain="FORWARD" priority="99">-s 10.89.0.0/24 -j DROP</rule>
           </direct>
   links:
