@@ -21,7 +21,7 @@ A compose-based homelab. Two deployment targets share the repo:
   - `intranet-backend`: `10.90.0.0/24`, internal (no egress), created by `playbooks/maul.yaml`.
   - Traefik is on both. Backend containers that Traefik should route to are on `intranet-backend` and set `traefik.docker.network=intranet-backend`.
 - **Boot:** linger is enabled for `maul` (butane writes `/var/lib/systemd/linger/maul`). `podman-restart.service` and `podman.socket` are enabled by `playbooks/maul.yaml`. Containers with `restart: unless-stopped` come back after reboot only because of `podman-restart`.
-- firewalld is installed by `playbooks/core.yaml` (`rpm-ostree install firewalld`, then reboot). It is not in `butane.yaml`, and the core playbook does not enable or configure it.
+- firewalld is installed by `playbooks/core.yaml` (`rpm-ostree install firewalld`, then reboot). The core playbook also enables it and opens TCP 25565 in the public zone (`ansible.posix.firewalld`, from `requirements.yml`). `butane.yaml` also writes the public zone, so the two should agree.
 - **Podman socket:** `${XDG_RUNTIME_DIR}/podman/podman.sock` (`/run/user/<uid>/podman/podman.sock`) is the Docker-compatible socket. Traefik, Dozzle, and Homepage mount it as `/var/run/docker.sock`. Those containers need `label=disable` for SELinux.
 
 ## Networking
@@ -67,7 +67,7 @@ Maul host (`butane.yaml`):
 
 - **OUTPUT**: loopback, established, TCP 3128 to `10.1.1.65`, UDP 123 (NTP). Everything else is dropped.
 - **FORWARD** from `10.89.0.0/24` (intranet): established, TCP 3128 to `10.1.1.65`. Everything else is dropped.
-- **Public zone (INPUT)**: SSH from `10.1.1.0/24` and `10.1.2.0/24`, HTTPS from anywhere.
+- **Public zone (INPUT)**: SSH from `10.1.1.0/24` and `10.1.2.0/24`, HTTPS and TCP 25565 (Minecraft) from anywhere.
 
 Published container ports (for example crafty's `25500-25600`) go through DNAT, not the INPUT zone, so the public zone doesn't govern them.
 

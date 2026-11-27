@@ -157,7 +157,7 @@ storage:
           <?xml version="1.0" encoding="utf-8"?>
           <zone>
             <short>Public</short>
-            <description>SSH from LAN only, HTTPS from anywhere.</description>
+            <description>SSH from LAN only, HTTPS and Minecraft from anywhere.</description>
             <rule family="ipv4">
               <source address="10.1.1.0/24"/>
               <service name="ssh"/>
@@ -169,6 +169,7 @@ storage:
               <accept/>
             </rule>
             <service name="https"/>
+            <port protocol="tcp" port="25565"/>
           </zone>
 
     - path: /etc/firewalld/direct.xml
