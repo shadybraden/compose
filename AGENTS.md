@@ -23,6 +23,7 @@ A compose-based homelab. Two deployment targets share the repo:
 - **Boot:** linger is enabled for `maul` (butane writes `/var/lib/systemd/linger/maul`). `podman-restart.service` and `podman.socket` are enabled by `playbooks/maul.yaml`. Containers with `restart: unless-stopped` come back after reboot only because of `podman-restart`.
 - firewalld is installed by `playbooks/core.yaml` (`rpm-ostree install firewalld`, then reboot). The core playbook also enables it and opens TCP 25565 in the public zone (`ansible.posix.firewalld`, from `requirements.yml`). `butane.yaml` also writes the public zone, so the two should agree.
 - **Podman socket:** `${XDG_RUNTIME_DIR}/podman/podman.sock` (`/run/user/<uid>/podman/podman.sock`) is the Docker-compatible socket. Traefik, Dozzle, and Homepage mount it as `/var/run/docker.sock`. Those containers need `label=disable` for SELinux.
+  - **Planned, tracked separately:** put a socket proxy in front of the socket so these containers only get the read endpoints they need. The `:ro` mount does not limit the Docker API. Remove this note once the socket proxy is in place.
 
 ## Networking
 
@@ -148,7 +149,10 @@ Notes:
 ## Traefik on maul (`traefik-podman/`)
 
 - Only HTTPS on `:443`. No `http` entrypoint, no port 80, no HTTP-to-HTTPS redirect. Don't add HTTP routers to maul services.
-- Routers come from container labels via the docker provider (the podman socket). `config.yaml` (file provider) holds only the `default-security-headers` middleware and the dashboard is `api@internal` behind basic auth.
+- Routers come from container labels via the docker provider (the podman socket). `config.yaml` (file provider) holds the `default-security-headers` middleware and the TLS options. The dashboard is `api@internal`, behind tinyauth ForwardAuth (`traefik-tinyauth`) and basic auth (`traefik-auth`).
+- Security headers: `default-security-headers@file` is applied at the `https` entrypoint (`traefik.yaml`), so every router gets it. Don't add a global CSP. Add one per service after testing. `frameDeny` is off and `customFrameOptionsValue` is `SAMEORIGIN`.
+- TLS options (`config.yaml`, `tls.options.default`): `minVersion: VersionTLS13` and `sniStrict: true`. Clients that only support TLS 1.2 or older will fail to connect.
+- Healthcheck: `ping` is enabled in `traefik.yaml` on the internal `traefik` entrypoint (not published). The container runs `traefik healthcheck --ping`.
 - TLS: Let's Encrypt via Cloudflare DNS challenge. `CF_DNS_API_TOKEN`, `CF_API_EMAIL` come from `.env`. The ACME email is set with `TRAEFIK_CERTIFICATESRESOLVERS_CLOUDFLARE_ACME_EMAIL` (no email in `traefik.yaml`).
 - `exposedByDefault: false`: every routed container needs `traefik.enable=true`.
 - Backend TLS verification is on. `crafty` is the only transport with `insecureSkipVerify`.
@@ -172,7 +176,7 @@ Tinyauth itself is not behind ForwardAuth. If tinyauth is down, every protected 
 - Secrets live in Infisical, not in the repo. `.env` and `*.env` are gitignored.
 - Bind mounts are relative to the compose file (`./config.yaml`). Use `:Z` (private SELinux label) on bind mounts that only one container uses. Use `:z` only when several containers must share the same host path. Use `label=disable` (in `security_opt`) only for the podman socket, until it's replaced by a policy module (see Hardening).
 - Quote `"no"` for `restart`. An unquoted `no` is parsed as YAML `false`.
-- No `dns:` blocks. No `http` entrypoint routers. No `anubis`.
+- No `dns:` blocks. No `http` entrypoint routers. No `anubis`. Don't publish web apps with `ports:`. Route them through Traefik.
 - `tmpfs` takes only `size` and `mode` (`uid=`/`gid=` are rejected by podman).
 - Don't set `ulimits.nproc`. It counts every process the `maul` user runs and makes `crun` fail with `clone: Resource temporarily unavailable`.
 - Non-root containers can't bind ports below 1024 (`cap_drop: ALL`). Listen on a high port inside the container and set the Traefik `loadbalancer.server.port` to match.
@@ -194,7 +198,7 @@ Current exceptions, to revisit:
 
 - `label=disable` on `traefik-podman`, `homepage-podman`, and `dozzle-podman`, for the podman socket. Replace with a narrow SELinux policy module that lets `container_t` connect to the socket.
 - `NET_ADMIN` on `crafty-egress` (`crafty-podman/compose.yaml`). It sets the iptables redirects for the shared network namespace. Everything else in that container is dropped, and `crafty` joins its namespace with `cap_drop: [NET_ADMIN]`, so it can't change the rules. `crafty` keeps the default caps because its image runs `sudo` at startup, which needs `SETUID`, `SETGID`, and `AUDIT_WRITE`.
-- `read_only` not yet set on `tinyauth-podman`, `homepage-podman`, `dozzle-podman`, `mealie-podman`, `umami`, `immich-podman`, `crafty-podman`, `jellyfin-podman`, `filebrowser-mcc`. Needs testing to find writable paths.
+- `read_only` was added to `tinyauth-podman`, `homepage-podman`, `dozzle-podman`, `mealie-podman`, `umami`, `immich-podman` (all four containers), `crafty-podman`, and `jellyfin-podman`. These are not yet verified on maul, and tmpfs paths may need changes. Remove each from this note once confirmed. `filebrowser-mcc` still has no `read_only`.
 - `cap_drop` not yet set on `jellyfin-podman`, `filebrowser-mcc`, `immich-machine-learning-podman`. These run as root or need extra setup, so drop caps only after testing.
 
 When you add or review a maul service, check for these and report anything that gives a container more access than it needs: `label=disable` outside the socket, `privileged`, extra `cap_add`, host mounts that include secrets (`.env`), the podman socket mounted into a container that doesn't need it, a missing `no-new-privileges`, or a `:z` that should be `:Z`. Fix what's safe to fix in the same change, and flag the rest.

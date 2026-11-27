@@ -2,9 +2,13 @@
 api:
   dashboard: true
   debug: false
+ping: {}  # healthcheck endpoint on the internal traefik entrypoint (not published)
 entryPoints:
   https:
     address: ":443"
+    http:
+      middlewares:
+        - default-security-headers@file
     forwardedHeaders:
       insecure: false
     # http:
@@ -43,6 +47,7 @@ certificatesResolvers:
 
 global:
   checkNewVersion: false
+  sendAnonymousUsage: false
 
 log:
   level: "INFO"
