@@ -185,7 +185,7 @@ Tinyauth itself is not behind ForwardAuth. If tinyauth is down, every protected 
 - `tmpfs` takes only `size` and `mode` (`uid=`/`gid=` are rejected by podman).
 - Don't set `ulimits.nproc`. It counts every process the `maul` user runs and makes `crun` fail with `clone: Resource temporarily unavailable`.
 - Non-root containers can't bind ports below 1024 (`cap_drop: ALL`). Listen on a high port inside the container and set the Traefik `loadbalancer.server.port` to match.
-- Timezone: `TZ: America/New_York` in the environment. Don't mount `/etc/localtime` (it's missing on FCOS).
+- Timezone: `TZ: America/New_York` in the environment. Don't mount `/etc/localtime` into containers. The host's `/etc/localtime` is set to America/New_York by `playbooks/core.yaml`, since the first-boot butane config predates that link and the host would otherwise stay on UTC.
 - Use `intranet` for services that Traefik should reach by default, `intranet-backend` for backends that shouldn't have egress.
 - Forced egress (`crafty-podman/`): a sidecar (`egress`, image `git.holmlab.org/shady/crafty-egress`, built from `crafty-podman/egress/` by `.forgejo/workflows/build_crafty_egress.yaml`) owns the ports and labels. The app joins its namespace with `network_mode: "service:egress"` and no `networks:` or `ports:` of its own. The sidecar redirects outbound 443 to a Go relay, which sends CONNECT to squid using the TLS SNI as the hostname. A DNS stub answers every A query with 127.0.0.1, so squid's `dstdomain` allowlist still applies. Denied hosts show up in the `egress` container logs as `deny <host>: squid replied 403 ...`. Use this pattern for apps that ignore proxy settings. Don't add proxy env vars to those apps.
 

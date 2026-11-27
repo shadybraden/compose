@@ -181,6 +181,13 @@
         enabled: true
         state: started
 
+    - name: Set host timezone to America/New_York
+      ansible.builtin.file:
+        src: /usr/share/zoneinfo/America/New_York
+        dest: /etc/localtime
+        state: link
+        force: true
+
     - name: Set core login banner
       ansible.builtin.blockinfile:
         path: ~/.bash_profile
