@@ -21,8 +21,15 @@ services:
       - "traefik.http.routers.homepage-secure.rule=Host(`services.${DOMAIN}`)"
       - "traefik.http.routers.homepage-secure.tls=true"
       - "traefik.http.routers.homepage-secure.service=homepage"
+      - "traefik.http.middlewares.homepage-tinyauth.forwardauth.address=http://tinyauth:3000/api/auth/traefik"
+      - "traefik.http.middlewares.homepage-tinyauth.forwardauth.trustforwardheader=false"
+      - "traefik.http.middlewares.homepage-tinyauth.forwardauth.maxresponsebodysize=1048576"  # 1 MiB
+      - "traefik.http.routers.homepage-secure.middlewares=homepage-tinyauth"
       - "traefik.http.services.homepage.loadbalancer.server.port=3000"  # port of the service.
       - "traefik.docker.network=intranet-backend"
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
     cap_drop:
       - ALL
     security_opt:
