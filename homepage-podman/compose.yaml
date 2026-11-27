@@ -19,6 +19,7 @@ services:
       - ${HOME}/icons:/app/public/images:ro,Z  # shady/icons, refreshed by playbooks/maul.yaml
     environment:
       HOMEPAGE_ALLOWED_HOSTS: services.${DOMAIN}
+      HOMEPAGE_VAR_DOMAIN: ${DOMAIN}
       NO_PROXY: "localhost,127.0.0.1,socket-proxy"
       no_proxy: "localhost,127.0.0.1,socket-proxy"
       TZ: America/New_York
