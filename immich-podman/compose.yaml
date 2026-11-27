@@ -31,6 +31,10 @@ services:
       - ALL
     security_opt:
       - no-new-privileges:true  # helps to increase security
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+      - /var/run/postgresql:size=16m,mode=0755
     userns_mode: keep-id:uid=999,gid=999
 
   immich-machine-learning-podman:
@@ -41,6 +45,9 @@ services:
       - redis-podman
     volumes:
       - model-cache-podman:/cache
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
     environment:
       - TZ=America/New_York
       - DB_HOSTNAME=database-podman
@@ -68,14 +75,15 @@ services:
       - ${HOME}/config_storage/immich-podman/upload:/usr/src/app/upload:Z
     environment:
       - TZ=America/New_York
-      - IMMICH_TRUSTED_PROXIES=172.0.0.0/8
+      - IMMICH_TRUSTED_PROXIES=10.90.0.0/24  # intranet-backend, where traefik connects from
       - DB_HOSTNAME=database-podman
       - REDIS_HOSTNAME=redis-podman
       - DB_USERNAME=postgres
       - DB_DATABASE_NAME=immich
       - DB_PASSWORD=${IMMICH_DB_PASSWORD}
-    ports:
-      - '0.0.0.0:48408:2283'
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
     networks:
       - intranet-backend
     restart: unless-stopped
@@ -83,10 +91,6 @@ services:
       disable: true
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.immich.entrypoints=http"
-      - "traefik.http.routers.immich.rule=Host(`immich.${DOMAIN}`)"
-      - "traefik.http.middlewares.immich-https-redirect.redirectscheme.scheme=https"
-      - "traefik.http.routers.immich.middlewares=immich-https-redirect"
       - "traefik.http.routers.immich-secure.entrypoints=https"
       - "traefik.http.routers.immich-secure.rule=Host(`immich.${DOMAIN}`)"
       - "traefik.http.routers.immich-secure.tls=true"
@@ -118,6 +122,9 @@ services:
       test: redis-cli ping || exit 1
     labels:
       - env=production
+    read_only: true
+    tmpfs:
+      - /data:size=256m,mode=0755
     cap_add:  # valkey entrypoint chowns /data and drops to its own user
       - CHOWN
       - DAC_OVERRIDE
