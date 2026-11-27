@@ -74,7 +74,7 @@ services:
     security_opt:
       - no-new-privileges:true  # helps to increase security
     cap_drop:
-      - ALL  # crafty shares the egress namespace, so it must not be able to change its iptables rules
+      - NET_ADMIN  # crafty shares the egress namespace, so it must not be able to change its iptables rules. The image's sudo needs the default caps.
     userns_mode: keep-id:uid=999,gid=999
 
 networks:

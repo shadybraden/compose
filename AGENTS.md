@@ -192,7 +192,7 @@ Every maul container should give an attacker as little as possible if it's compr
 Current exceptions, to revisit:
 
 - `label=disable` on `traefik-podman`, `homepage-podman`, and `dozzle-podman`, for the podman socket. Replace with a narrow SELinux policy module that lets `container_t` connect to the socket.
-- `NET_ADMIN` on `crafty-egress` (`crafty-podman/compose.yaml`). It sets the iptables redirects for the shared network namespace. Everything else in that container is dropped, and `crafty` joins its namespace with `cap_drop: [ALL]`, so it can't change the rules.
+- `NET_ADMIN` on `crafty-egress` (`crafty-podman/compose.yaml`). It sets the iptables redirects for the shared network namespace. Everything else in that container is dropped, and `crafty` joins its namespace with `cap_drop: [NET_ADMIN]`, so it can't change the rules. `crafty` keeps the default caps because its image runs `sudo` at startup, which needs `SETUID`, `SETGID`, and `AUDIT_WRITE`.
 - `read_only` not yet set on `tinyauth-podman`, `homepage-podman`, `dozzle-podman`, `mealie-podman`, `umami`, `immich-podman`, `crafty-podman`, `jellyfin-podman`, `filebrowser-mcc`. Needs testing to find writable paths.
 - `cap_drop` not yet set on `jellyfin-podman`, `filebrowser-mcc`, `immich-machine-learning-podman`. These run as root or need extra setup, so drop caps only after testing.
 
