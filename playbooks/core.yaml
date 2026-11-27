@@ -86,6 +86,12 @@
       ansible.builtin.reboot:
       when: podman_compose_install is changed or sysbench_install is changed or btop_install is changed or firewalld_install is changed
 
+    - name: Enable and start firewalld
+      ansible.builtin.systemd:
+        name: firewalld
+        enabled: true
+        state: started
+
     - name: Allow rootless containers to bind ports 443 and up
       ansible.builtin.copy:
         dest: /etc/sysctl.d/90-unprivileged-ports.conf
