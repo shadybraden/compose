@@ -19,11 +19,16 @@ A compose-based homelab. Two deployment targets share the repo:
 - **Networks:**
   - `intranet`: `10.89.0.0/24`, external, created by `playbooks/maul.yaml`.
   - `intranet-backend`: `10.90.0.0/24`, internal (no egress), created by `playbooks/maul.yaml`.
+  - `docker-socket-read`: `10.91.0.0/24`, internal. Only `socket-proxy` and its clients (`traefik-podman`, `homepage-podman`).
+  - `docker-socket-control`: `10.92.0.0/24`, internal. Only `dozzle-socket-proxy` and `dozzle-podman`.
   - Traefik is on both. Backend containers that Traefik should route to are on `intranet-backend` and set `traefik.docker.network=intranet-backend`.
 - **Boot:** linger is enabled for `maul` (butane writes `/var/lib/systemd/linger/maul`). `podman-restart.service` and `podman.socket` are enabled by `playbooks/maul.yaml`. Containers with `restart: unless-stopped` come back after reboot only because of `podman-restart`.
 - firewalld is installed by `playbooks/core.yaml` (`rpm-ostree install firewalld`, then reboot). The core playbook also enables it and opens TCP 25565 in the public zone (`ansible.posix.firewalld`, from `requirements.yml`). `butane.yaml` also writes the public zone, so the two should agree.
-- **Podman socket:** `${XDG_RUNTIME_DIR}/podman/podman.sock` (`/run/user/<uid>/podman/podman.sock`) is the Docker-compatible socket. Traefik, Dozzle, and Homepage mount it as `/var/run/docker.sock`. Those containers need `label=disable` for SELinux.
-  - **Planned, tracked separately:** put a socket proxy in front of the socket so these containers only get the read endpoints they need. The `:ro` mount does not limit the Docker API. Remove this note once the socket proxy is in place.
+- **Podman socket:** `${XDG_RUNTIME_DIR}/podman/podman.sock` (`/run/user/<uid>/podman/podman.sock`) is the Docker-compatible socket. Only the proxies in `socket-proxy-podman/` mount it. Nothing else touches it.
+  - `socket-proxy` (tecnativa/docker-socket-proxy, `POST=0`): read-only API (containers, events, networks, version). Used by `traefik-podman` (`providers.docker.endpoint: tcp://socket-proxy:2375`) and `homepage-podman` (`docker.yaml` `host: socket-proxy`).
+  - `dozzle-socket-proxy`: same reads, plus `ALLOW_START`, `ALLOW_STOP`, `ALLOW_RESTARTS`. Used only by `dozzle-podman` (`DOCKER_HOST=tcp://dozzle-socket-proxy:2375`). Exec, create, delete, and image/volume writes stay blocked.
+  - Each proxy is on its own internal network, so a container can only reach the proxy it's attached to. Consumers set `NO_PROXY` for the proxy hostname.
+  - The proxies need `label=disable` for SELinux. That is the only remaining `label=disable` on maul (see Hardening).
 
 ## Networking
 
@@ -116,7 +121,7 @@ Jobs, in order:
    - Push: every changed `*/compose.yaml` whose directory name is in `MAUL_SERVICES`.
 4. **Maul-Services**: needs Detect, runs only when Detect found something. Runs `playbooks/maul_service.yaml -e service=<name>` for each.
 
-**`MAUL_SERVICES` is the list of main podman containers.** Currently: `chhoto-url traefik-podman tinyauth-podman homepage-podman dozzle-podman shadybradencom mealie-podman jetlag immich-podman umami crafty-podman jellyfin-podman trek-podman`. Adding a service means adding its directory name to `MAUL_SERVICES` and to the `options` list of the `service` input. Both places must match.
+**`MAUL_SERVICES` is the list of main podman containers.** Currently: `socket-proxy-podman chhoto-url traefik-podman tinyauth-podman homepage-podman dozzle-podman shadybradencom mealie-podman jetlag immich-podman umami crafty-podman jellyfin-podman trek-podman`. Adding a service means adding its directory name to `MAUL_SERVICES` and to the `options` list of the `service` input. Both places must match.
 
 Failure notifications go to ntfy via `NTFY_TOPIC`. `playbooks/maul.yaml` also compares maul's `VERSION` from `/etc/os-release` with the `metal` release in the Fedora CoreOS stable stream (`builds.coreos.fedoraproject.org/streams/stable.json`, x86_64) and posts to ntfy when they differ. The check runs on the runner, not maul.
 
@@ -174,7 +179,7 @@ Tinyauth itself is not behind ForwardAuth. If tinyauth is down, every protected 
 
 - File is `<service>/compose.yaml`. Folder name = service name = `MAUL_SERVICES` entry.
 - Secrets live in Infisical, not in the repo. `.env` and `*.env` are gitignored.
-- Bind mounts are relative to the compose file (`./config.yaml`). Use `:Z` (private SELinux label) on bind mounts that only one container uses. Use `:z` only when several containers must share the same host path. Use `label=disable` (in `security_opt`) only for the podman socket, until it's replaced by a policy module (see Hardening).
+- Bind mounts are relative to the compose file (`./config.yaml`). Use `:Z` (private SELinux label) on bind mounts that only one container uses. Use `:z` only when several containers must share the same host path. Use `label=disable` (in `security_opt`) only for the socket proxies in `socket-proxy-podman/`, until it's replaced by a policy module (see Hardening).
 - Quote `"no"` for `restart`. An unquoted `no` is parsed as YAML `false`.
 - No `dns:` blocks. No `http` entrypoint routers. No `anubis`. Don't publish web apps with `ports:`. Route them through Traefik.
 - `tmpfs` takes only `size` and `mode` (`uid=`/`gid=` are rejected by podman).
@@ -196,7 +201,8 @@ Every maul container should give an attacker as little as possible if it's compr
 
 Current exceptions, to revisit:
 
-- `label=disable` on `traefik-podman`, `homepage-podman`, and `dozzle-podman`, for the podman socket. Replace with a narrow SELinux policy module that lets `container_t` connect to the socket.
+- `label=disable` on `socket-proxy` and `dozzle-socket-proxy`, for the podman socket. Replace with a narrow SELinux policy module that lets `container_t` connect to the socket, then drop it from both proxies.
+- `dozzle-podman` can start, stop, and restart every container on maul, including `traefik-podman` and `tinyauth-podman`. That is intended. A compromise of Dozzle is therefore a control-plane compromise for the whole host. Keep Dozzle behind tinyauth.
 - `NET_ADMIN` on `crafty-egress` (`crafty-podman/compose.yaml`). It sets the iptables redirects for the shared network namespace. Everything else in that container is dropped, and `crafty` joins its namespace with `cap_drop: [NET_ADMIN]`, so it can't change the rules. `crafty` keeps the default caps because its image runs `sudo` at startup, which needs `SETUID`, `SETGID`, and `AUDIT_WRITE`.
 - `read_only` was added to `tinyauth-podman`, `homepage-podman`, `dozzle-podman`, `mealie-podman`, `umami`, `immich-podman` (all four containers), and `jellyfin-podman`. These are not yet verified on maul, and tmpfs paths may need changes. Remove each from this note once confirmed. `crafty-podman` cannot be read-only: its startup writes `/crafty/tempfile.txt`, and the app lives under `/crafty`. `filebrowser-mcc` still has no `read_only`.
 - `cap_drop` not yet set on `jellyfin-podman`, `filebrowser-mcc`, `immich-machine-learning-podman`. These run as root or need extra setup, so drop caps only after testing.

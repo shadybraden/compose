@@ -17,12 +17,14 @@ services:
       - ./custom.js:/app/config/custom.js:ro,Z
       - ./logs:/app/config/logs:Z  # homepage writes its logs here
       - ${HOME}/icons:/app/public/images:ro,Z  # shady/icons, refreshed by playbooks/maul.yaml
-      - ${XDG_RUNTIME_DIR}/podman/podman.sock:/var/run/docker.sock:ro  # rootless podman socket
     environment:
       HOMEPAGE_ALLOWED_HOSTS: services.${DOMAIN}
+      NO_PROXY: "localhost,127.0.0.1,socket-proxy"
+      no_proxy: "localhost,127.0.0.1,socket-proxy"
       TZ: America/New_York
     networks:
       - intranet-backend
+      - docker-socket-read  # socket-proxy-podman, read-only container API
     restart: unless-stopped
     labels:
       - "traefik.enable=true"
@@ -32,15 +34,16 @@ services:
       - "traefik.http.routers.homepage-secure.service=homepage"
       - "traefik.http.services.homepage.loadbalancer.server.port=3000"  # port of the service.
       - "traefik.docker.network=intranet-backend"
-    read_only: true
-    tmpfs:
-      - /tmp:size=64m,mode=1777
     cap_drop:
       - ALL
+    read_only: true
     security_opt:
       - no-new-privileges:true  # helps to increase security
-      - label=disable  # SELinux otherwise blocks access to the podman socket
+    tmpfs:
+      - /tmp:size=64m,mode=1777
 
 networks:
   intranet-backend:
+    external: true
+  docker-socket-read:  # docker network create --internal docker-socket-read (no egress)
     external: true

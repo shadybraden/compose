@@ -1,0 +1,73 @@
+---
+name: socket-proxy
+services:
+  # Read-only view of the rootless podman socket. Used by traefik-podman and homepage-podman.
+  socket-proxy:
+    image: docker.io/tecnativa/docker-socket-proxy:3.4
+    container_name: socket-proxy
+    volumes:
+      - ${XDG_RUNTIME_DIR}/podman/podman.sock:/var/run/docker.sock:ro  # rootless podman socket (ro does not limit the API, the proxy does)
+    environment:
+      TZ: America/New_York
+      NO_PROXY: "localhost,127.0.0.1,socket-proxy,dozzle-socket-proxy"
+      no_proxy: "localhost,127.0.0.1,socket-proxy,dozzle-socket-proxy"
+      CONTAINERS: 1  # list, inspect, logs
+      EVENTS: 1  # traefik watches container start/stop
+      NETWORKS: 1  # traefik resolves container networks
+      VERSION: 1
+      PING: 1
+      POST: 0  # no writes
+    networks:
+      - docker-socket-read
+    restart: unless-stopped
+    cap_drop:
+      - ALL
+    mem_limit: 128m
+    pids_limit: 100
+    read_only: true
+    security_opt:
+      - no-new-privileges:true  # helps to increase security
+      - label=disable  # SELinux otherwise blocks access to the podman socket
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+      - /var/lib/haproxy:size=4m,mode=1777
+
+  # Same read-only view, plus start/stop/restart for dozzle-podman. Only this proxy can change container state.
+  dozzle-socket-proxy:
+    image: docker.io/tecnativa/docker-socket-proxy:3.4
+    container_name: dozzle-socket-proxy
+    volumes:
+      - ${XDG_RUNTIME_DIR}/podman/podman.sock:/var/run/docker.sock:ro  # rootless podman socket (ro does not limit the API, the proxy does)
+    environment:
+      TZ: America/New_York
+      NO_PROXY: "localhost,127.0.0.1,socket-proxy,dozzle-socket-proxy"
+      no_proxy: "localhost,127.0.0.1,socket-proxy,dozzle-socket-proxy"
+      CONTAINERS: 1  # list, inspect, logs
+      EVENTS: 1
+      INFO: 1  # dozzle reads host info for the UI
+      VERSION: 1
+      PING: 1
+      POST: 0  # keep all other writes blocked (create, exec, delete, ...)
+      ALLOW_START: 1  # POST /containers/{id}/start
+      ALLOW_STOP: 1  # POST /containers/{id}/stop
+      ALLOW_RESTARTS: 1  # POST /containers/{id}/restart
+    networks:
+      - docker-socket-control
+    restart: unless-stopped
+    cap_drop:
+      - ALL
+    mem_limit: 128m
+    pids_limit: 100
+    read_only: true
+    security_opt:
+      - no-new-privileges:true  # helps to increase security
+      - label=disable  # SELinux otherwise blocks access to the podman socket
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+      - /var/lib/haproxy:size=4m,mode=1777
+
+networks:
+  docker-socket-read:  # docker network create --internal docker-socket-read
+    external: true
+  docker-socket-control:  # docker network create --internal docker-socket-control
+    external: true

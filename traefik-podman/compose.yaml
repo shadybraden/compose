@@ -5,15 +5,14 @@ services:
     image: docker.io/traefik:v3.8.0
     container_name: traefik
     volumes:
-      - ${XDG_RUNTIME_DIR}/podman/podman.sock:/var/run/docker.sock:ro  # rootless podman socket
       - ./logs:/var/log/traefik:Z  # there are no podman logs, so they will be in this folder
       - ./acme.json:/acme.json:Z
       - ./traefik.yaml:/etc/traefik/traefik.yaml:ro,Z  # "static" config
       - ./config.yaml:/etc/traefik/config.yaml:ro,Z  # "dynamic" config
     environment:
       TZ: America/New_York
-      NO_PROXY: "localhost,127.0.0.1,tinyauth,10.89.0.0/24,10.90.0.0/24,.maul.shadybraden.com,maul.shadybraden.com"
-      no_proxy: "localhost,127.0.0.1,tinyauth,10.89.0.0/24,10.90.0.0/24,.maul.shadybraden.com,maul.shadybraden.com"
+      NO_PROXY: "localhost,127.0.0.1,tinyauth,socket-proxy,10.89.0.0/24,10.90.0.0/24,10.91.0.0/24,.maul.shadybraden.com,maul.shadybraden.com"
+      no_proxy: "localhost,127.0.0.1,tinyauth,socket-proxy,10.89.0.0/24,10.90.0.0/24,10.91.0.0/24,.maul.shadybraden.com,maul.shadybraden.com"
       TRAEFIK_DASHBOARD_CREDENTIALS: ${TRAEFIK_DASHBOARD_CREDENTIALS}
       CF_DNS_API_TOKEN: ${CF_DNS_API_TOKEN}
       TRAEFIK_CERTIFICATESRESOLVERS_CLOUDFLARE_ACME_EMAIL: ${CF_API_EMAIL}
@@ -22,6 +21,7 @@ services:
     networks:
       intranet:
       intranet-backend:  # shared with no-egress services
+      docker-socket-read:  # socket-proxy-podman, read-only container API
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "traefik", "healthcheck", "--ping"]
@@ -44,16 +44,15 @@ services:
       - "traefik.http.routers.traefik-secure.tls.domains[0].main=${DOMAIN}"
       - "traefik.http.routers.traefik-secure.tls.domains[0].sans=*.${DOMAIN}"
       - "traefik.http.routers.traefik-secure.service=api@internal"
-    cap_drop:
-      - ALL
     cap_add:  # binds 443 as root
       - NET_BIND_SERVICE
-    pids_limit: 100
+    cap_drop:
+      - ALL
     mem_limit: 512m
+    pids_limit: 100
     read_only: true
     security_opt:
       - no-new-privileges:true  # helps to increase security
-      - label=disable  # SELinux otherwise blocks access to the podman socket
     tmpfs:
       - /tmp:size=16m,mode=1777
 
@@ -61,4 +60,6 @@ networks:
   intranet:  # docker network create intranet
     external: true  # or comment this line to auto create the network
   intranet-backend:  # docker network create --internal intranet-backend (no egress)
+    external: true
+  docker-socket-read:  # docker network create --internal docker-socket-read (no egress)
     external: true
