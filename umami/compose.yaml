@@ -25,10 +25,6 @@ services:
       retries: 5
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.analytics.entrypoints=http"
-      - "traefik.http.routers.analytics.rule=Host(`analytics.${DOMAIN}`)"
-      - "traefik.http.middlewares.analytics-https-redirect.redirectscheme.scheme=https"
-      - "traefik.http.routers.analytics.middlewares=analytics-https-redirect"
       - "traefik.http.routers.analytics-secure.entrypoints=https"
       - "traefik.http.routers.analytics-secure.rule=Host(`analytics.${DOMAIN}`)"
       - "traefik.http.routers.analytics-secure.tls=true"
@@ -42,6 +38,9 @@ services:
     cap_drop:
       - ALL
     init: true
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
     security_opt:
       - no-new-privileges:true  # helps to increase security
 

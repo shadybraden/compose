@@ -29,6 +29,9 @@ services:
       - "homepage.icon=/images/mealie.png"
       - "homepage.href=https://mealie.${DOMAIN}/"
       - env=production
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
     user: 1001:1001
     cap_drop:
       - ALL
