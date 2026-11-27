@@ -73,10 +73,6 @@ services:
     restart: "no"
     security_opt:
       - no-new-privileges:true  # helps to increase security
-    read_only: true
-    tmpfs:
-      - /tmp:size=64m,mode=1777
-      - /run:size=16m,mode=0755
     cap_drop:
       - NET_ADMIN  # crafty shares the egress namespace, so it must not be able to change its iptables rules. The image's sudo needs the default caps.
     userns_mode: keep-id:uid=999,gid=999
