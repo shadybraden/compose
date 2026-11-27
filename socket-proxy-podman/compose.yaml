@@ -38,6 +38,7 @@ services:
     container_name: dozzle-socket-proxy
     volumes:
       - ${XDG_RUNTIME_DIR}/podman/podman.sock:/var/run/docker.sock:ro  # rootless podman socket (ro does not limit the API, the proxy does)
+      - ./dozzle-haproxy.cfg.template:/usr/local/etc/haproxy/haproxy.cfg.template:ro,Z  # upstream template + POST start/stop/restart only (see file)
     environment:
       TZ: America/New_York
       NO_PROXY: "localhost,127.0.0.1,socket-proxy,dozzle-socket-proxy"
@@ -47,7 +48,7 @@ services:
       INFO: 1  # dozzle reads host info for the UI
       VERSION: 1
       PING: 1
-      POST: 0  # keep all other writes blocked (create, exec, delete, ...)
+      POST: 0  # upstream blocks all POST; the custom template opens only start/stop/restart
       ALLOW_START: 1  # POST /containers/{id}/start
       ALLOW_STOP: 1  # POST /containers/{id}/stop
       ALLOW_RESTARTS: 1  # POST /containers/{id}/restart
