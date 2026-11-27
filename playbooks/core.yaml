@@ -37,6 +37,16 @@
 - name: Prepare Core
   hosts: core
   become: true
+  vars:
+    ratelimit_ports: "443, 25565"
+    ratelimit_rate: "30/minute"
+    ratelimit_burst: 20
+    ratelimit_ban: 10m
+  handlers:
+    - name: Restart maul-ratelimit
+      ansible.builtin.systemd:
+        name: maul-ratelimit
+        state: restarted
   tasks:
     - name: Check if podman-compose is installed
       ansible.builtin.command: rpm -q podman-compose
@@ -110,6 +120,66 @@
     - name: Apply sysctl settings
       ansible.builtin.command: sysctl --system
       when: unprivileged_ports is changed
+
+    - name: Ensure nftables config directory exists
+      ansible.builtin.file:
+        path: /etc/nftables
+        state: directory
+        mode: "0755"
+
+    - name: Install per-source rate limit ruleset
+      ansible.builtin.copy:
+        dest: /etc/nftables/maul-ratelimit.nft
+        mode: "0644"
+        content: |
+          # Managed by playbooks/core.yaml. Separate table, so firewalld reloads don't touch it.
+          # Runs before firewalld (priority -10 vs 0). Sources over the rate are banned for ratelimit_ban.
+          table inet maul_ratelimit {
+            set banned {
+              type ipv4_addr
+              flags dynamic, timeout
+            }
+            chain input {
+              type filter hook input priority -10; policy accept;
+              ip saddr @banned tcp dport { {{ ratelimit_ports }} } drop
+              tcp dport { {{ ratelimit_ports }} } ct state new meter newconn { ip saddr limit rate over {{ ratelimit_rate }} burst {{ ratelimit_burst }} packets } add @banned { ip saddr timeout {{ ratelimit_ban }} } drop
+            }
+          }
+      register: ratelimit_rules
+      notify: Restart maul-ratelimit
+
+    - name: Install maul-ratelimit systemd unit
+      ansible.builtin.copy:
+        dest: /etc/systemd/system/maul-ratelimit.service
+        mode: "0644"
+        content: |
+          [Unit]
+          Description=Per-source rate limit for maul HTTPS and Minecraft
+          After=network-pre.target
+          Before=firewalld.service
+
+          [Service]
+          Type=oneshot
+          RemainAfterExit=yes
+          ExecStartPre=-/usr/sbin/nft delete table inet maul_ratelimit
+          ExecStart=/usr/sbin/nft -f /etc/nftables/maul-ratelimit.nft
+          ExecStop=/usr/sbin/nft delete table inet maul_ratelimit
+
+          [Install]
+          WantedBy=multi-user.target
+      register: ratelimit_unit
+      notify: Restart maul-ratelimit
+
+    - name: Reload systemd after unit change
+      ansible.builtin.systemd:
+        daemon_reload: true
+      when: ratelimit_unit is changed
+
+    - name: Enable and start maul-ratelimit
+      ansible.builtin.systemd:
+        name: maul-ratelimit
+        enabled: true
+        state: started
 
     - name: Set core login banner
       ansible.builtin.blockinfile:

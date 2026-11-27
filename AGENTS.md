@@ -68,6 +68,7 @@ Maul host (`butane.yaml`):
 - **OUTPUT**: loopback, established, TCP 3128 to `10.1.1.65`, UDP 123 (NTP). Everything else is dropped.
 - **FORWARD** from `10.89.0.0/24` (intranet): established, TCP 3128 to `10.1.1.65`. Everything else is dropped.
 - **Public zone (INPUT)**: SSH from `10.1.1.0/24` and `10.1.2.0/24`, HTTPS and TCP 25565 (Minecraft) from anywhere.
+- **Rate limit (`inet maul_ratelimit`)**: a separate nftables table, installed by `playbooks/core.yaml` as `maul-ratelimit.service` (`/etc/nftables/maul-ratelimit.nft`). It runs at input priority -10, before firewalld. A source that opens more than 30 new TCP connections per minute to 443 or 25565 (burst 20) is added to the `banned` set for 10 minutes and dropped. It sees the real client IP, unlike Traefik. Inspect it with `nft list table inet maul_ratelimit`. Tune the rate in the `core.yaml` play vars.
 
 Published container ports (for example crafty's `25500-25600`) go through DNAT, not the INPUT zone, so the public zone doesn't govern them.
 
