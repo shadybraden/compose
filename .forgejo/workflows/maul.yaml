@@ -54,7 +54,7 @@ jobs:
             CHANGED="${{ github.event.inputs.service }}"
             [ "$CHANGED" = "none" ] && CHANGED=""
           else
-            CHANGED=$(git diff --name-only "${{ github.event.before }}" "${{ github.sha }}" -- '*/compose.yaml' | cut -d/ -f1)
+            CHANGED=$(git diff --name-only "${{ github.event.before }}" "${{ github.sha }}" | { grep '/' || true; } | cut -d/ -f1 | sort -u)
           fi
           SELECTED=""
           for s in $CHANGED; do
