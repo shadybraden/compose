@@ -15,17 +15,11 @@ services:
       - CHHOTO_SLUG_LENGTH=8
       - CHHOTO_HASH_ALGORITHM=Argon2
       - password=$$argon2id$$v=19$$m=65536,t=3,p=1$$Ym9oc2F4NG5pOGs4NzJ1dw$$9BH1GtM1+2U4yF15t9sHJsqOlyu5dVPmt1tOaOsFIk4
-    ports:
-      - '0.0.0.0:34789:4567'
     networks:
       - intranet-backend
     restart: unless-stopped
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.chhoto.entrypoints=http"
-      - "traefik.http.routers.chhoto.rule=Host(`chhoto.${DOMAIN}`)"
-      - "traefik.http.middlewares.chhoto-https-redirect.redirectscheme.scheme=https"
-      - "traefik.http.routers.chhoto.middlewares=chhoto-https-redirect"
       - "traefik.http.routers.chhoto-secure.entrypoints=https"
       - "traefik.http.routers.chhoto-secure.rule=Host(`chhoto.${DOMAIN}`)"
       - "traefik.http.routers.chhoto-secure.tls=true"
@@ -42,8 +36,6 @@ services:
       - "traefik.http.routers.chhoto-secure.middlewares=chhoto-tinyauth"
     cap_drop:
       - ALL
-    dns:
-      - 0.0.0.0
     read_only: true
     security_opt:
       - no-new-privileges:true  # helps to increase security
