@@ -177,6 +177,7 @@ Tinyauth itself is not behind ForwardAuth. If tinyauth is down, every protected 
 - Non-root containers can't bind ports below 1024 (`cap_drop: ALL`). Listen on a high port inside the container and set the Traefik `loadbalancer.server.port` to match.
 - Timezone: `TZ: America/New_York` in the environment. Don't mount `/etc/localtime` (it's missing on FCOS).
 - Use `intranet` for services that Traefik should reach by default, `intranet-backend` for backends that shouldn't have egress.
+- Forced egress (`crafty-podman/`): a sidecar (`egress`, image `git.holmlab.org/shady/crafty-egress`, built from `crafty-podman/egress/` by `.forgejo/workflows/build_crafty_egress.yaml`) owns the ports and labels. The app joins its namespace with `network_mode: "service:egress"` and no `networks:` or `ports:` of its own. The sidecar redirects outbound 443 to a Go relay, which sends CONNECT to squid using the TLS SNI as the hostname. A DNS stub answers every A query with 127.0.0.1, so squid's `dstdomain` allowlist still applies. Denied hosts show up in the `egress` container logs as `deny <host>: squid replied 403 ...`. Use this pattern for apps that ignore proxy settings. Don't add proxy env vars to those apps.
 
 ## Hardening
 
@@ -191,8 +192,9 @@ Every maul container should give an attacker as little as possible if it's compr
 Current exceptions, to revisit:
 
 - `label=disable` on `traefik-podman`, `homepage-podman`, and `dozzle-podman`, for the podman socket. Replace with a narrow SELinux policy module that lets `container_t` connect to the socket.
+- `NET_ADMIN` on `crafty-egress` (`crafty-podman/compose.yaml`). It sets the iptables redirects for the shared network namespace. Everything else in that container is dropped, and `crafty` joins its namespace with `cap_drop: [ALL]`, so it can't change the rules.
 - `read_only` not yet set on `tinyauth-podman`, `homepage-podman`, `dozzle-podman`, `mealie-podman`, `umami`, `immich-podman`, `crafty-podman`, `jellyfin-podman`, `filebrowser-mcc`. Needs testing to find writable paths.
-- `cap_drop` not yet set on `crafty-podman`, `jellyfin-podman`, `filebrowser-mcc`, `immich-machine-learning-podman`. These run as root or need extra setup, so drop caps only after testing.
+- `cap_drop` not yet set on `jellyfin-podman`, `filebrowser-mcc`, `immich-machine-learning-podman`. These run as root or need extra setup, so drop caps only after testing.
 
 When you add or review a maul service, check for these and report anything that gives a container more access than it needs: `label=disable` outside the socket, `privileged`, extra `cap_add`, host mounts that include secrets (`.env`), the podman socket mounted into a container that doesn't need it, a missing `no-new-privileges`, or a `:z` that should be `:Z`. Fix what's safe to fix in the same change, and flag the rest.
 
