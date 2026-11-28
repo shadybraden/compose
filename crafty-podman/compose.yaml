@@ -33,7 +33,7 @@ services:
       - "traefik.http.services.crafty.loadbalancer.server.scheme=https"  # tell traefik to connect to Crafty via https instead of http
       - "traefik.http.services.crafty.loadbalancer.serversTransport=crafty-transport@file"
       - "homepage.group=Other"
-      - "homepage.name=Crafty-holmie"
+      - "homepage.name=Crafty"
       - "homepage.icon=/images/crafty-controller.png"
       - "homepage.href=https://crafty.${DOMAIN}/"
       - "traefik.http.routers.mcmap-secure.entrypoints=https"
