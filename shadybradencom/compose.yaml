@@ -5,7 +5,7 @@
 name: shadybradencom
 services:
   shadybradencom:
-    image: git.holmlab.org/shady/shadybradencom:1.0.5
+    image: git.holmlab.org/shady/shadybradencom:1.0.6
     container_name: shadybradencom-${COLOR}
     environment:
       - TZ=America/New_York
