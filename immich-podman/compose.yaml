@@ -93,7 +93,7 @@ services:
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.immich-secure.entrypoints=https"
-      - "traefik.http.routers.immich-secure.rule=Host(`immich.${DOMAIN}`)"
+      - "traefik.http.routers.immich-secure.rule=Host(`photos.${DOMAIN}`)"
       - "traefik.http.routers.immich-secure.tls=true"
       - "traefik.http.routers.immich-secure.service=immich"
       - "traefik.http.services.immich.loadbalancer.server.port=2283"  # port of the service
@@ -101,7 +101,7 @@ services:
       - "homepage.group=Useful"
       - "homepage.name=Immich"
       - "homepage.icon=/images/immich.png"
-      - "homepage.href=https://immich.${DOMAIN}/"
+      - "homepage.href=https://photos.${DOMAIN}/"
       - env=production
     security_opt:
       - no-new-privileges:true  # helps to increase security
