@@ -33,11 +33,42 @@
         internal: true
         state: present
 
+    - name: Create docker-socket-read network (socket proxy read-only API, no egress)
+      containers.podman.podman_network:
+        name: docker-socket-read
+        internal: true
+        state: present
+
+    - name: Create docker-socket-control network (socket proxy with start/stop/restart, no egress)
+      containers.podman.podman_network:
+        name: docker-socket-control
+        internal: true
+        state: present
+
     - name: Refresh shared repos
       ansible.builtin.include_tasks: tasks/maul_repo.yaml
       loop: "{{ shared_repos }}"
       loop_control:
         loop_var: repo
+
+    - name: Set maul login banner
+      ansible.builtin.blockinfile:
+        path: ~/.bash_profile
+        create: true
+        mode: "0644"
+        marker: "# {mark} MAUL LOGIN BANNER"
+        block: |
+          if [ -t 1 ]; then cat <<'BANNER'
+          _______  _______           _
+          (       )(  ___  )|\     /|( \
+          | () () || (   ) || )   ( || (
+          | || || || (___) || |   | || |
+          | |(_)| ||  ___  || |   | || |
+          | |   | || (   ) || |   | || |
+          | )   ( || )   ( || (___) || (____/\
+          |/     \||/     \|(_______)(_______/
+          BANNER
+          fi
 
 - name: Show maul OS version
   hosts: maul

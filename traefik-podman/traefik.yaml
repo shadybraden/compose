@@ -2,9 +2,13 @@
 api:
   dashboard: true
   debug: false
+ping: {}  # healthcheck endpoint on the internal traefik entrypoint (not published)
 entryPoints:
   https:
     address: ":443"
+    http:
+      middlewares:
+        - default-security-headers@file
     forwardedHeaders:
       insecure: false
     # http:
@@ -24,7 +28,7 @@ entryPoints:
 #        writeTimeout: 600s
 providers:
   docker:
-    endpoint: "unix:///var/run/docker.sock"
+    endpoint: "tcp://socket-proxy:2375"  # socket-proxy-podman, read-only
     exposedByDefault: false
   file:
     filename: /etc/traefik/config.yaml # example provided gives A+ rating https://www.ssllabs.com/ssltest/
@@ -38,13 +42,14 @@ certificatesResolvers:
       storage: acme.json
       dnsChallenge:
         provider: cloudflare # change as required
-        # disablePropagationCheck: true # Some people using Cloudflare note this can solve DNS propagation issues.
+        disablePropagationCheck: true  # lego would query Cloudflare's authoritative NS directly, which maul can't reach
+        delayBeforeCheck: 60s  # wait for the TXT record to propagate instead
         resolvers:
-          - "1.1.1.1:53"
-          - "1.0.0.1:53"
+          - "10.1.2.1:53"
 
 global:
   checkNewVersion: false
+  sendAnonymousUsage: false
 
 log:
   level: "INFO"

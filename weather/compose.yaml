@@ -2,25 +2,42 @@
 name: weather
 services:
   weather:
-    image: git.holmlab.org/shady/weather:0.4.19
+    image: git.holmlab.org/shady/weather:0.5.28
     container_name: weather
+    environment:
+      - NO_PROXY=127.0.0.1
+      - no_proxy=127.0.0.1
     ports:
       - '0.0.0.0:9986:8080'
     networks:
       - intranet-backend
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      test: ["CMD", "env", "-u", "http_proxy", "-u", "https_proxy", "-u", "HTTP_PROXY", "-u", "HTTPS_PROXY", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
       interval: 30s
       timeout: 3s
       retries: 3
     logging:
       options:
         max-size: 10m
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.weather.entrypoints=http"
+      - "traefik.http.routers.weather.rule=Host(`weather.${DOMAIN}`)"
+      - "traefik.http.middlewares.weather-https-redirect.redirectscheme.scheme=https"
+      - "traefik.http.routers.weather.middlewares=weather-https-redirect"
+      - "traefik.http.routers.weather-secure.entrypoints=https"
+      - "traefik.http.routers.weather-secure.rule=Host(`weather.${DOMAIN}`)"
+      - "traefik.http.routers.weather-secure.tls=true"
+      - "traefik.http.routers.weather-secure.service=weather"
+      - "traefik.http.services.weather.loadbalancer.server.port=8080"  # port of the service.
+      - "traefik.docker.network=intranet-backend"
+      - "homepage.group=Other"
+      - "homepage.name=Weather"
+      - "homepage.icon=/images/weather.png"
+      - "homepage.href=https://weather.${DOMAIN}/"
     cap_drop:
       - ALL
-    dns:
-      - 10.1.1.1
     expose:
       - '8080'
     mem_limit: 64m

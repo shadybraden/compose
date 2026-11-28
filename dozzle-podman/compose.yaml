@@ -5,13 +5,16 @@ services:
     image: amir20/dozzle:v11.5.0
     container_name: dozzle
     volumes:
-      - ${XDG_RUNTIME_DIR}/podman/podman.sock:/var/run/docker.sock:ro  # rootless podman socket
-      - ./data:/data:z
+      - ./data:/data:Z
     environment:
+      - DOCKER_HOST=tcp://dozzle-socket-proxy:2375  # socket-proxy-podman, allows start/stop/restart only
+      - NO_PROXY=localhost,127.0.0.1,socket-proxy,dozzle-socket-proxy
+      - no_proxy=localhost,127.0.0.1,socket-proxy,dozzle-socket-proxy
       - DOZZLE_ENABLE_ACTIONS=true
       - DOZZLE_NO_ANALYTICS=true
     networks:
       - intranet-backend
+      - docker-socket-control  # socket-proxy-podman, start/stop/restart
     restart: unless-stopped
     labels:
       - "traefik.enable=true"
@@ -30,10 +33,16 @@ services:
       - "homepage.icon=/images/dozzle.png"
       - "homepage.href=https://dozzle.${DOMAIN}/"
       - env=production
+    cap_drop:
+      - ALL
+    read_only: true
     security_opt:
       - no-new-privileges:true  # helps to increase security
-      - label=disable  # SELinux otherwise blocks access to the podman socket
+    tmpfs:
+      - /tmp:size=16m,mode=1777
 
 networks:
   intranet-backend:
+    external: true
+  docker-socket-control:  # docker network create --internal docker-socket-control (no egress)
     external: true

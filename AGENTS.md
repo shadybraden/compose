@@ -6,12 +6,12 @@ Guidance for AI agents working in this repo. Read this before changing anything 
 
 A compose-based homelab. Two deployment targets share the repo:
 
-- **Maul (podman, this doc's focus).** Fedora CoreOS host at `10.1.1.69`, deployed by Ansible from Forgejo Actions. Service folders named `*-podman` (plus `chhoto-url` and others) are the maul containers. Their compose files are rootless podman compose.
+- **Maul (podman, this doc's focus).** Fedora CoreOS host at `10.1.2.69`, deployed by Ansible from Forgejo Actions. Service folders named `*-podman` (plus `chhoto-url` and others) are the maul containers. Their compose files are rootless podman compose.
 - **Docker hosts (Komodo).** The other service folders (`dozzle/`, `homepage/`, `tinyauth/`, `traefik/`, etc.) are Docker compose for the Komodo-managed hosts. Their compose files often reference Komodo paths such as `/data/config_storage/komodo/...`. The separate IaC repo is what Komodo deploys from; this repo is the podman side of the same homelab. Do not switch a Komodo compose file to podman unless asked. Create a `-podman` copy instead.
 
 ## Maul
 
-- **Host:** Fedora CoreOS, `10.1.1.69`. The same IP is used for two Ansible users, `core` and `maul`.
+- **Host:** Fedora CoreOS, `10.1.2.69`. The same IP is used for two Ansible users, `core` and `maul`.
 - **Users:** `maul` runs rootless podman and owns the service data. `core` runs the host-level Ansible tasks (`rpm-ostree`, sysctl, reboots).
 - **SSH:** key-only (`PasswordAuthentication no`, `PermitRootLogin no`), `AllowUsers core maul`, `MaxAuthTries 3`. SSH is only allowed from `10.1.1.0/24` by firewalld.
 - **Semi-airgapped:** the host cannot reach `docker.io`, `git.holmlab.org`, or `infisical.holmlab.org` directly. Egress is forced through the squid proxy at `10.1.1.65:3128`, which only allows CONNECT to a short allowlist (Fedora, Quay, Let's Encrypt, Cloudflare API). Anything else from maul must be pulled by the CI runner and transferred.
@@ -19,10 +19,77 @@ A compose-based homelab. Two deployment targets share the repo:
 - **Networks:**
   - `intranet`: `10.89.0.0/24`, external, created by `playbooks/maul.yaml`.
   - `intranet-backend`: `10.90.0.0/24`, internal (no egress), created by `playbooks/maul.yaml`.
+  - `docker-socket-read`: internal, subnet left to podman (`podman network inspect docker-socket-read` shows it). Only `socket-proxy` and its clients (`traefik-podman`, `homepage-podman`).
+  - `docker-socket-control`: internal, subnet left to podman. Only `dozzle-socket-proxy` and `dozzle-podman`.
   - Traefik is on both. Backend containers that Traefik should route to are on `intranet-backend` and set `traefik.docker.network=intranet-backend`.
 - **Boot:** linger is enabled for `maul` (butane writes `/var/lib/systemd/linger/maul`). `podman-restart.service` and `podman.socket` are enabled by `playbooks/maul.yaml`. Containers with `restart: unless-stopped` come back after reboot only because of `podman-restart`.
-- FYI: firewalld isnt on FCOS
-- **Podman socket:** `${XDG_RUNTIME_DIR}/podman/podman.sock` (`/run/user/<uid>/podman/podman.sock`) is the Docker-compatible socket. Traefik, Dozzle, and Homepage mount it as `/var/run/docker.sock`. Those containers need `label=disable` for SELinux.
+- firewalld is installed by `playbooks/core.yaml` (`rpm-ostree install firewalld`, then reboot). The core playbook also enables it and opens TCP 25565 in the public zone (`ansible.posix.firewalld`, from `requirements.yml`). `butane.yaml` also writes the public zone, so the two should agree.
+- **Podman socket:** `${XDG_RUNTIME_DIR}/podman/podman.sock` (`/run/user/<uid>/podman/podman.sock`) is the Docker-compatible socket. Only the proxies in `socket-proxy-podman/` mount it. Nothing else touches it.
+  - `socket-proxy` (tecnativa/docker-socket-proxy, `POST=0`): read-only API (containers, events, networks, version). Used by `traefik-podman` (`providers.docker.endpoint: tcp://socket-proxy:2375`) and `homepage-podman` (`docker.yaml` `host: socket-proxy`).
+  - `dozzle-socket-proxy`: same reads, plus `ALLOW_START`, `ALLOW_STOP`, `ALLOW_RESTARTS`. Used only by `dozzle-podman` (`DOCKER_HOST=tcp://dozzle-socket-proxy:2375`). Exec, create, delete, and image/volume writes stay blocked. Upstream tecnativa blocks every POST when `POST=0`, and its `ALLOW_*` flags only work when `POST=1`, which would also open `POST /containers/create`. So `dozzle-socket-proxy` mounts `socket-proxy-podman/dozzle-haproxy.cfg.template` over the image template. It is the upstream template with one change at the `http-request deny unless` line: POST is allowed only to `/containers/{id}/(start|stop|restart)`, via one named ACL (`is_control_action`, which ANDs `method POST` with the path regex). HAProxy 3.4 has no built-in `METH_POST` ACL, and `{ }` blocks can't reference named ACLs, so keep it this way. Re-diff it against upstream when the image tag changes.
+  - Each proxy is on its own internal network, so a container can only reach the proxy it's attached to. Consumers set `NO_PROXY` for the proxy hostname.
+  - The proxies need `label=disable` for SELinux. That is the only remaining `label=disable` on maul (see Hardening).
+
+## Networking
+
+Maul's network is split across two repos:
+
+- **This repo** owns the host side: NetworkManager profiles, the host firewall, and the proxy (`butane.yaml`), plus the container networks (`playbooks/maul.yaml`) and the squid proxy (`squid/`).
+- **`../OpenWrt`** (`/code/git/OpenWrt`, a sibling checkout) owns the switch and router side: VLAN 20, the router firewall, DHCP, and DNS. It is the live source of truth for those, so read it directly and don't copy its values here. If `../OpenWrt` is missing, ask the user to restore it.
+
+Key files in `../OpenWrt`:
+
+- `AGENTS.md`: topology (switch ports, VLAN membership), router command notes, troubleshooting log.
+- `router-vlan.yaml`: the Ansible playbook that stages VLAN 20, the firewall rules for maul, and the DHCP lease.
+- `test-maul-access.sh`: run on maul (`bash test-maul-access.sh`) to check that maul only reaches what it should.
+- `pihole/compose.yaml`: the `maul.shadybraden.com` DNS record.
+
+### Layers
+
+| Layer | Setting | Where |
+|---|---|---|
+| Switch (TL-SG108E) | Port 1 (router uplink) tagged VLAN 20. Port 6 (maul, MAC `30:56:0F:2D:D9:5C`) untagged VLAN 20, PVID 20. | `../OpenWrt/AGENTS.md` (Topology) |
+| Router | `br-lan.20` is `10.1.2.1/24`, zone `vlan20`, DHCP pool `.100`–`.249`, static lease `maul` to `10.1.2.69` | `../OpenWrt/router-vlan.yaml` |
+| Maul NIC | Static `10.1.2.69/24`, gateway `10.1.2.1`. DHCP profile `wired-dhcp` is the fallback. | `butane.yaml` (`wired-static`, `wired-dhcp`) |
+| Maul host firewall | firewalld public zone and direct rules (see below) | `butane.yaml` |
+| Proxy | squid at `10.1.1.65:3128`, allowlist for CONNECT on 443 | `squid/compose.yaml`, `squid/squid.conf`, proxy env in `butane.yaml` |
+| Containers | `intranet` `10.89.0.0/24` (external), `intranet-backend` `10.90.0.0/24` (internal, no egress) | `playbooks/maul.yaml` |
+
+### Allowed traffic
+
+Router (`../OpenWrt/router-vlan.yaml`). Everything else from VLAN 20 is rejected (zone `forward=REJECT`).
+
+| Flow | Ports | Notes |
+|---|---|---|
+| LAN `10.1.1.0/24` → maul `10.1.2.69` | TCP 22 | SSH |
+| LAN → maul | TCP 443 | HTTPS |
+| LAN → maul | TCP 25565 | Minecraft |
+| WAN → maul (DNAT) | TCP 443, TCP 25565 | Internet access |
+| maul → squid `10.1.1.65` | TCP 3128 only | The only route into `10.1.1.0/24` |
+| maul → router `10.1.2.1` | TCP/UDP 53 | DNS, handed out by DHCP option 6 |
+| VLAN 20 DHCP | UDP 67–68 | |
+
+Maul host (`butane.yaml`):
+
+- **OUTPUT**: loopback, established, TCP 3128 to `10.1.1.65`, UDP 123 (NTP). Everything else is dropped.
+- **FORWARD** from `10.89.0.0/24` (intranet): established, TCP 3128 to `10.1.1.65`. Everything else is dropped.
+- **Public zone (INPUT)**: SSH from `10.1.1.0/24` and `10.1.2.0/24`, HTTPS and TCP 25565 (Minecraft) from anywhere.
+- **Rate limit (`inet maul_ratelimit`)**: a separate nftables table, installed by `playbooks/core.yaml` as `maul-ratelimit.service` (`/etc/nftables/maul-ratelimit.nft`). It runs at input priority -10, before firewalld. A source that opens more than 30 new TCP connections per minute to 443 or 25565 (burst 20) is added to the `banned` set for 10 minutes and dropped. It sees the real client IP, unlike Traefik. Inspect it with `nft list table inet maul_ratelimit`. Tune the rate in the `core.yaml` play vars.
+
+Published container ports (for example crafty's `25500-25600`) go through DNAT, not the INPUT zone, so the public zone doesn't govern them.
+
+### Squid allowlist
+
+`squid/squid.conf` allows CONNECT on port 443 only, and only to `fcos_updates` domains (Fedora, Quay, Let's Encrypt, Cloudflare API, and the Mojang/Minecraft hosts). Everything else gets `http_access deny all`. Changing the allowlist is a squid change, so verify it with the `curl` in the comment at the bottom of `squid.conf`.
+
+### Open items
+
+These came from comparing the two repos. Check them on the live host or router before relying on them. Don't change `butane.yaml` to fit, because it only applies on first boot.
+
+1. **`wired-static` priority.** `butane.yaml` sets `wired-static` to `autoconnect=true`, priority 101 (above `wired-dhcp` at 100). `../OpenWrt/AGENTS.md` says priority 50, `autoconnect=false`, activated by hand. One of them is stale.
+2. **firewalld.** `butane.yaml` writes firewalld zone and direct rules, but the Maul section above says firewalld isn't on FCOS. Confirm which is true on the host.
+3. **Host DNS.** The host OUTPUT chain drops UDP and TCP 53, so maul can't reach DNS at `10.1.2.1` even though the router allows it. `test-maul-access.sh` expects the DNS check to pass, so run it to confirm.
+4. **Pi-hole path.** DHCP hands out `10.1.2.1` as DNS, and `../OpenWrt/AGENTS.md` says the router's dnsmasq is on port 53530 "because pihole is running on 53". The router has no DNAT to pihole, so it's unclear where pihole listens relative to `10.1.2.1`.
 
 ## butane.yaml
 
@@ -51,10 +118,10 @@ Jobs, in order:
 2. **Maul**: needs Core. Runs `playbooks/maul.yaml` with `MAUL_SSH_PRIVATE_KEY`. Creates the networks, enables the podman socket and `podman-restart`, refreshes the shared repo `icons` (→ `~/icons`), and prints the OS version.
 3. **Detect**: needs Maul. Works out which services to deploy.
    - Manual dispatch: the `service` input.
-   - Push: every changed `*/compose.yaml` whose directory name is in `MAUL_SERVICES`.
+   - Push: every service directory in `MAUL_SERVICES` that has any changed file under it (for example, a change to `socket-proxy-podman/dozzle-haproxy.cfg.template` deploys `socket-proxy-podman`). Root-level files are ignored.
 4. **Maul-Services**: needs Detect, runs only when Detect found something. Runs `playbooks/maul_service.yaml -e service=<name>` for each.
 
-**`MAUL_SERVICES` is the list of main podman containers.** Currently: `chhoto-url traefik-podman tinyauth-podman homepage-podman dozzle-podman shadybradencom mealie-podman jetlag immich-podman umami crafty-podman jellyfin-podman trek-podman`. Adding a service means adding its directory name to `MAUL_SERVICES` and to the `options` list of the `service` input. Both places must match.
+**`MAUL_SERVICES` is the list of main podman containers.** Currently: `socket-proxy-podman chhoto-url traefik-podman tinyauth-podman homepage-podman dozzle-podman shadybradencom mealie-podman jetlag immich-podman umami crafty-podman jellyfin-podman trek-podman`. Adding a service means adding its directory name to `MAUL_SERVICES` and to the `options` list of the `service` input. Both places must match.
 
 Failure notifications go to ntfy via `NTFY_TOPIC`. `playbooks/maul.yaml` also compares maul's `VERSION` from `/etc/os-release` with the `metal` release in the Fedora CoreOS stable stream (`builds.coreos.fedoraproject.org/streams/stable.json`, x86_64) and posts to ntfy when they differ. The check runs on the runner, not maul.
 
@@ -107,6 +174,10 @@ Rollback: `podman start <service>-<old color>`, then point the `url:` in `~/conf
 ## Traefik on maul (`traefik-podman/`)
 
 - Only HTTPS on `:443`. No `http` entrypoint, no port 80, no HTTP-to-HTTPS redirect. Don't add HTTP routers to maul services.
+- Routers come from container labels via the docker provider (the podman socket). `config.yaml` (file provider) holds the `default-security-headers` middleware and the TLS options. The dashboard is `api@internal`, behind tinyauth ForwardAuth (`traefik-tinyauth`) and basic auth (`traefik-auth`).
+- Security headers: `default-security-headers@file` is applied at the `https` entrypoint (`traefik.yaml`), so every router gets it. Don't add a global CSP. Add one per service after testing. `frameDeny` is off and `customFrameOptionsValue` is `SAMEORIGIN`.
+- TLS options (`config.yaml`, `tls.options.default`): `minVersion: VersionTLS13` and `sniStrict: true`. Clients that only support TLS 1.2 or older will fail to connect.
+- Healthcheck: `ping` is enabled in `traefik.yaml` on the internal `traefik` entrypoint (not published). The container runs `traefik healthcheck --ping`.
 - Routers come from container labels via the docker provider (the podman socket). `config.yaml` (file provider) holds only the `default-security-headers` middleware and the dashboard is `api@internal` behind basic auth.
 - The file provider also watches `~/config_storage/traefik-podman/dynamic/` (mounted at `/etc/traefik/dynamic`). The blue-green deploy writes one `<service>.yaml` there per service. That directory is state written by the deploy, not part of the repo, so `copy` of `traefik-podman/` never touches it. Traefik's `DOMAIN` env var is used in those files' Go templates.
 - TLS: Let's Encrypt via Cloudflare DNS challenge. `CF_DNS_API_TOKEN`, `CF_API_EMAIL` come from `.env`. The ACME email is set with `TRAEFIK_CERTIFICATESRESOLVERS_CLOUDFLARE_ACME_EMAIL` (no email in `traefik.yaml`).
@@ -130,14 +201,39 @@ Tinyauth itself is not behind ForwardAuth. If tinyauth is down, every protected 
 
 - File is `<service>/compose.yaml`. Folder name = service name = `MAUL_SERVICES` entry.
 - Secrets live in Infisical, not in the repo. `.env` and `*.env` are gitignored.
-- Bind mounts are relative to the compose file (`./config.yaml`). Use `:z` on mounts for SELinux. Use `label=disable` (in `security_opt`) for the podman socket.
+- Bind mounts are relative to the compose file (`./config.yaml`). Use `:Z` (private SELinux label) on bind mounts that only one container uses. Use `:z` only when several containers must share the same host path. Use `label=disable` (in `security_opt`) only for the socket proxies in `socket-proxy-podman/`, until it's replaced by a policy module (see Hardening).
 - Quote `"no"` for `restart`. An unquoted `no` is parsed as YAML `false`.
-- No `dns:` blocks. No `http` entrypoint routers. No `anubis`.
+- No `dns:` blocks. No `http` entrypoint routers. No `anubis`. Don't publish web apps with `ports:`. Route them through Traefik.
 - `tmpfs` takes only `size` and `mode` (`uid=`/`gid=` are rejected by podman).
 - Don't set `ulimits.nproc`. It counts every process the `maul` user runs and makes `crun` fail with `clone: Resource temporarily unavailable`.
 - Non-root containers can't bind ports below 1024 (`cap_drop: ALL`). Listen on a high port inside the container and set the Traefik `loadbalancer.server.port` to match.
-- Timezone: `TZ: America/New_York` in the environment. Don't mount `/etc/localtime` (it's missing on FCOS).
+- Timezone: `TZ: America/New_York` in the environment. Don't mount `/etc/localtime` into containers. The host's `/etc/localtime` is set to America/New_York by `playbooks/core.yaml`, since the first-boot butane config predates that link and the host would otherwise stay on UTC.
 - Use `intranet` for services that Traefik should reach by default, `intranet-backend` for backends that shouldn't have egress.
+- Forced egress (`crafty-podman/`): a sidecar (`egress`, image `git.holmlab.org/shady/crafty-egress`, built from `crafty-podman/egress/` by `.forgejo/workflows/build_crafty_egress.yaml`) owns the ports and labels. The app joins its namespace with `network_mode: "service:egress"` and no `networks:` or `ports:` of its own. The sidecar redirects outbound 443 to a Go relay, which sends CONNECT to squid using the TLS SNI as the hostname. A DNS stub answers every A query with 127.0.0.1, so squid's `dstdomain` allowlist still applies. Denied hosts show up in the `egress` container logs as `deny <host>: squid replied 403 ...`. Use this pattern for apps that ignore proxy settings. Don't add proxy env vars to those apps.
+
+## Hardening
+
+Every maul container should give an attacker as little as possible if it's compromised. Baseline:
+
+- `security_opt: [no-new-privileges:true]` on every service.
+- `cap_drop: [ALL]`. Add back only the capabilities the image needs, with a comment saying why. Postgres and valkey entrypoints need `CHOWN`, `DAC_OVERRIDE`, `FOWNER`, `SETGID`, `SETUID` (see `umami`, `immich-podman`). Before dropping caps, check the image's `USER`. An image with no `USER` runs as root, and root loses `DAC_OVERRIDE` when it writes to files owned by another user. `tinyauth-podman` needs `DAC_OVERRIDE` for this reason. Check the image's Dockerfile, not just the compose file. Binding port 443 needs `NET_BIND_SERVICE` (`traefik-podman`), because the `ip_unprivileged_port_start` sysctl did not allow it inside the container.
+- `read_only: true` with `tmpfs` for any writable path (`/tmp`, caches, `/var/run`). Bind-mounted data dirs stay writable.
+- `:Z` on single-container bind mounts (see Conventions).
+- No `privileged`, no `cap_add` beyond the above, no extra host mounts. Mount the narrowest path (a file or subfolder, not a parent dir with `.env` in it).
+
+Current exceptions, to revisit:
+
+- `label=disable` on `socket-proxy` and `dozzle-socket-proxy`, for the podman socket. Replace with a narrow SELinux policy module that lets `container_t` connect to the socket, then drop it from both proxies.
+- `dozzle-podman` can start, stop, and restart every container on maul, including `traefik-podman` and `tinyauth-podman`. That is intended. A compromise of Dozzle is therefore a control-plane compromise for the whole host. Keep Dozzle behind tinyauth.
+- `NET_ADMIN` on `crafty-egress` (`crafty-podman/compose.yaml`). It sets the iptables redirects for the shared network namespace. Everything else in that container is dropped, and `crafty` joins its namespace with `cap_drop: [NET_ADMIN]`, so it can't change the rules. `crafty` keeps the default caps because its image runs `sudo` at startup, which needs `SETUID`, `SETGID`, and `AUDIT_WRITE`.
+- `read_only` was added to `tinyauth-podman`, `homepage-podman`, `dozzle-podman`, `mealie-podman`, `umami`, `immich-podman` (all four containers), and `jellyfin-podman`. These are not yet verified on maul, and tmpfs paths may need changes. Remove each from this note once confirmed. `crafty-podman` cannot be read-only: its startup writes `/crafty/tempfile.txt`, and the app lives under `/crafty`. `filebrowser-mcc` still has no `read_only`.
+- `cap_drop` not yet set on `jellyfin-podman`, `filebrowser-mcc`, `immich-machine-learning-podman`. These run as root or need extra setup, so drop caps only after testing.
+
+### Auditing
+
+`playbooks/core.yaml` installs `audit` if it's missing, deploys `/etc/audit/rules.d/90-maul.rules`, and enables `auditd`. The rules cover identity files, sshd, firewalld, nftables, sysctl, SELinux, systemd units, logins, kernel modules, clock changes, and root `execve` by interactive users (`auid>=1000`). Keys are set with `-k` (`identity`, `sshd`, `firewall`, `root-exec`, and so on). Search with `ausearch -k <key>` on the host. The rules are `-e 1`. Switch to `-e 2` only after the rules are known good, because it locks them until reboot. Logs are in `/var/log/audit/audit.log`.
+
+When you add or review a maul service, check for these and report anything that gives a container more access than it needs: `label=disable` outside the socket, `privileged`, extra `cap_add`, host mounts that include secrets (`.env`), the podman socket mounted into a container that doesn't need it, a missing `no-new-privileges`, or a `:z` that should be `:Z`. Fix what's safe to fix in the same change, and flag the rest.
 
 ## Known pitfalls
 
@@ -150,6 +246,7 @@ Tinyauth itself is not behind ForwardAuth. If tinyauth is down, every protected 
 - Times in `ls -l` and logs differ between host (UTC) and containers (`America/New_York`). Compare timestamps in the same timezone.
 - The squid proxy denies everything outside its allowlist with a plain `403` and `x-squid-error: ERR_ACCESS_DENIED`. If a service gets that response, a process is going through the proxy instead of connecting directly.
 - Healthchecks that call `localhost` fail on maul unless the container sets `NO_PROXY=localhost` and `no_proxy=localhost`. The host's proxy variables send the check through squid, the check fails, and Traefik skips the container, so its router never appears. Any container with a `curl` healthcheck needs these vars.
+- **Traefik sees its own IP as the client.** Verified on podman 6.1.3 (may change in newer versions). Published ports on user-defined networks (`intranet`, `intranet-backend`) go through `rootlessport` (rootlesskit), which connects to the container from inside its own network namespace. The access log's `ClientHost` is therefore `10.89.0.2` (Traefik's `intranet` address) for every request, LAN or localhost. The real client IP is not available to Traefik, `X-Forwarded-For` can't fix it, and IP-based middleware (for example `ipAllowList`) will match Traefik's own address and won't work as intended. Don't add IP-based access control in Traefik. Enforce it at the router or in the app instead. Podman's `slirp4netns` port handler would keep the source IP, but it can't be used with user-defined networks. Pasta's own port forwarding only applies to containers on the default pasta network, and Traefik needs `intranet` and `intranet-backend`. Changing this means moving Traefik to rootful podman or adding a host-side front end that sends PROXY protocol. Check the podman version before relying on either approach, since future releases may change the forwarder.
 - Blue-green bootstrap order: `traefik-podman` must be redeployed (it now mounts `dynamic/` and has `DOMAIN`) before `shadybradencom` cuts over. The Maul-Services loop runs services in `git diff` order, which is alphabetical, so `shadybradencom` can run before `traefik-podman`. Deploy `traefik-podman` alone first with `workflow_dispatch`.
 - `podman compose up -d` with no service names starts both `app-blue` and `app-green`. Use the blue-green cutover instead.
 - Both colors carry the `homepage.*` labels, so Homepage may list the site twice.
@@ -158,3 +255,5 @@ Tinyauth itself is not behind ForwardAuth. If tinyauth is down, every protected 
 ## Editing this file
 
 Update this file when maul's config changes: new services in `MAUL_SERVICES`, new networks, new shared repos, new Ansible tasks, or changes to the proxy, firewall, or auth model.
+
+Never commit, and never push. Leave every change uncommitted in the working tree so the user can review it and commit it themselves. Don't run `git commit`, `git push`, `git reset`, or `git stash` to move changes around.

@@ -1,12 +1,11 @@
 name: filebrowser
 services:
   filebrowser:
-    image: ghcr.io/gtsteffaniak/filebrowser:2.0.2-stable
+    image: ghcr.io/gtsteffaniak/filebrowser:2.1.0-stable
     container_name: filebrowser
-    userns_mode: keep-id:uid=1000,gid=1000
     volumes:
-      - ./data:/home/filebrowser/data:z
-      - ${HOME}/mcc_media:/files:z
+      - ./data:/home/filebrowser/data:Z
+      - ${HOME}/mcc_media:/files:Z
     environment:
       - FILEBROWSER_CONFIG=/home/filebrowser/data/config.yaml
       - NO_PROXY=localhost
@@ -36,6 +35,7 @@ services:
       - "traefik.docker.network=intranet-backend"
     security_opt:
       - no-new-privileges:true  # helps to increase security
+    userns_mode: keep-id:uid=1000,gid=1000
 
 networks:
   intranet-backend:

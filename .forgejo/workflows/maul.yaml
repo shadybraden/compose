@@ -14,6 +14,7 @@ on:
         default: none
         options:
           - none
+          - socket-proxy-podman
           - chhoto-url
           - traefik-podman
           - homepage-podman
@@ -27,7 +28,7 @@ on:
           - crafty-podman
           - jellyfin-podman
           - trek-podman
-          - weather-podman
+          - weather
           - filebrowser-mcc
   push:
     branches: [main]
@@ -39,7 +40,7 @@ jobs:
       services: ${{ steps.services.outputs.services }}
     env:
       # Service directories that deploy to maul. Add a name here to enable it.
-      MAUL_SERVICES: "chhoto-url traefik-podman tinyauth-podman homepage-podman dozzle-podman shadybradencom mealie-podman jetlag immich-podman umami crafty-podman jellyfin-podman trek-podman weather-podman filebrowser-mcc"
+      MAUL_SERVICES: "socket-proxy-podman chhoto-url traefik-podman tinyauth-podman homepage-podman dozzle-podman shadybradencom mealie-podman jetlag immich-podman umami crafty-podman jellyfin-podman trek-podman weather filebrowser-mcc"
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
@@ -53,7 +54,7 @@ jobs:
             CHANGED="${{ github.event.inputs.service }}"
             [ "$CHANGED" = "none" ] && CHANGED=""
           else
-            CHANGED=$(git diff --name-only "${{ github.event.before }}" "${{ github.sha }}" -- '*/compose.yaml' | cut -d/ -f1)
+            CHANGED=$(git diff --name-only "${{ github.event.before }}" "${{ github.sha }}" | { grep '/' || true; } | cut -d/ -f1 | sort -u)
           fi
           SELECTED=""
           for s in $CHANGED; do
@@ -79,6 +80,7 @@ jobs:
 
       - name: Run Ansible "core"
         run: |
+          python3 --version
           ansible-playbook playbooks/core.yaml
         env:
           ANSIBLE_HOST_KEY_CHECKING: "False"

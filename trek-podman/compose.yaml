@@ -2,11 +2,11 @@
 name: trek
 services:
   app:
-    image: docker.io/mauriceboe/trek:5.1.4
+    image: docker.io/mauriceboe/trek:5.2.1
     container_name: trek
     volumes:
-      - ${HOME}/config_storage/trek/data:/app/data:z
-      - ${HOME}/config_storage/trek/uploads:/app/uploads:z
+      - ${HOME}/config_storage/trek/data:/app/data:Z
+      - ${HOME}/config_storage/trek/uploads:/app/uploads:Z
     environment:
       - NODE_ENV=production
       - PORT=3000
@@ -29,10 +29,6 @@ services:
       start_period: 15s
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.trek.entrypoints=http"
-      - "traefik.http.routers.trek.rule=Host(`travel.${DOMAIN}`)"
-      - "traefik.http.middlewares.trek-https-redirect.redirectscheme.scheme=https"
-      - "traefik.http.routers.trek.middlewares=trek-https-redirect"
       - "traefik.http.routers.trek-secure.entrypoints=https"
       - "traefik.http.routers.trek-secure.rule=Host(`travel.${DOMAIN}`)"
       - "traefik.http.routers.trek-secure.tls=true"
