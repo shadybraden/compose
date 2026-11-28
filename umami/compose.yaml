@@ -32,7 +32,7 @@ services:
       - "traefik.http.services.analytics.loadbalancer.server.port=3000"  # port of the service.
       - "traefik.docker.network=intranet-backend"
       - "homepage.group=Other"
-      - "homepage.name=analytics"
+      - "homepage.name=Umami Analytics"
       - "homepage.icon=/images/umami.png"
       - "homepage.href=https://analytics.${DOMAIN}/"
     cap_drop:
