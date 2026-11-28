@@ -2,6 +2,6 @@
     - Plan:
         icon: mdi-calendar-check
         href: "https://plan.{{HOMEPAGE_VAR_DOMAIN}}/"
-    - mcmap:
+    - Minecraft Map:
         icon: mdi-map
         href: "https://mcmap.{{HOMEPAGE_VAR_DOMAIN}}/"
