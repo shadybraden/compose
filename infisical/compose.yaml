@@ -2,7 +2,7 @@
 name: infisical
 services:
   backend:
-    image: infisical/infisical:v0.167.16
+    image: infisical/infisical:v0.167.17
     container_name: infisical-backend
     depends_on:
       infisical-db:
