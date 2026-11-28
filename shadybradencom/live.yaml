@@ -1,0 +1,16 @@
+---
+# Applied only to the live color by deploy-bluegreen.sh (compose.yaml -f live.yaml).
+services:
+  shadybradencom:
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: intranet-backend
+      traefik.http.routers.shadybradencom-secure.entrypoints: https
+      traefik.http.routers.shadybradencom-secure.rule: "Host(`${DOMAIN}`)"
+      traefik.http.routers.shadybradencom-secure.tls: "true"
+      traefik.http.routers.shadybradencom-secure.service: shadybradencom
+      traefik.http.services.shadybradencom.loadbalancer.server.port: "8088"
+      homepage.group: Other
+      homepage.name: shadybraden.com
+      homepage.icon: /images/llama_clippy_130D07.png
+      homepage.href: "https://${DOMAIN}/"

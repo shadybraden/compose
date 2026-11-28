@@ -134,7 +134,14 @@ For each service name, the runner:
 3. Logs in to Infisical with `INFISICAL_MAUL_*` secrets and exports two paths: the shared root `/` (for example `DOMAIN`) and `/<service>`. Service values override shared ones. If the service folder doesn't exist in Infisical, the service export is skipped and only `/` is used. Writes the result to `<service>/.env` with mode `0600`.
 4. Copies the whole `<service>/` folder to `~/config_storage/<service>/` on maul.
 5. Creates per-service state directories where needed (`traefik-podman`: `acme.json` `0600` and `logs`; `homepage-podman`: `logs` `0777`; `dozzle-podman`: `data` `0777`).
-6. Runs `XDG_RUNTIME_DIR=/run/user/$(id -u) podman compose -f ~/config_storage/<service>/compose.yaml up -d`.
+6. Runs `XDG_RUNTIME_DIR=/run/user/$(id -u) podman compose -f ~/config_storage/<service>/compose.yaml up -d`. Services in `bluegreen_services` (`maul_service.yaml` vars) run `bash ~/config_storage/<service>/deploy-bluegreen.sh` instead.
+
+Blue/green services (currently `shadybradencom`):
+
+- `compose.yaml` defines one service with `container_name: <service>-${COLOR}`. It has no Traefik or homepage labels.
+- `live.yaml` holds the Traefik and homepage labels. Only the live color gets it, so Traefik routes to one container.
+- `deploy-bluegreen.sh` finds the live color by its `traefik.enable=true` label. It deploys the idle color, waits for `curl localhost:8088` to pass, then recreates the idle color with `live.yaml`. It recreates the old live color without labels, so it keeps running as a standby for rollback. A failed health check stops the new color and leaves the live one alone.
+- Before the first cutover, the script removed the old single `shadybradencom` container.
 
 Notes:
 

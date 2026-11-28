@@ -1,9 +1,12 @@
 ---
+# Blue/green: deploy-bluegreen.sh runs this file once per color (COLOR=blue or COLOR=green),
+# each as its own compose project. Only the live color also gets live.yaml, which holds the
+# Traefik and homepage labels. Traefik ignores the idle color because it has no traefik.enable label.
 name: shadybradencom
 services:
   shadybradencom:
     image: git.holmlab.org/shady/shadybradencom:1.0.4
-    container_name: shadybradencom
+    container_name: shadybradencom-${COLOR}
     environment:
       - TZ=America/New_York
       - NO_PROXY=localhost
@@ -17,18 +20,6 @@ services:
       timeout: 5s
       retries: 3
       start_period: 10s
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.shadybradencom-secure.entrypoints=https"
-      - "traefik.http.routers.shadybradencom-secure.rule=Host(`${DOMAIN}`)"
-      - "traefik.http.routers.shadybradencom-secure.tls=true"
-      - "traefik.http.routers.shadybradencom-secure.service=shadybradencom"
-      - "traefik.http.services.shadybradencom.loadbalancer.server.port=8088"  # port of the service.
-      - "traefik.docker.network=intranet-backend"
-      - "homepage.group=Other"
-      - "homepage.name=shadybraden.com"
-      - "homepage.icon=/images/llama_clippy_130D07.png"
-      - "homepage.href=https://${DOMAIN}/"
     user: "101:101"
     cap_drop:
       - ALL
