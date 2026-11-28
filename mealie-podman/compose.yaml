@@ -25,7 +25,7 @@ services:
       - "traefik.http.services.mealie.loadbalancer.server.port=9000"  # port of the service.
       - "traefik.docker.network=intranet-backend"
       - "homepage.group=Useful"
-      - "homepage.name=mealie"
+      - "homepage.name=Mealie"
       - "homepage.icon=/images/mealie.png"
       - "homepage.href=https://mealie.${DOMAIN}/"
       - env=production
