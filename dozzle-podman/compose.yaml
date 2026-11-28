@@ -29,7 +29,7 @@ services:
       - "traefik.http.middlewares.dozzle-tinyauth.forwardauth.maxresponsebodysize=1048576"  # 1 MiB
       - "traefik.http.routers.dozzle-secure.middlewares=dozzle-tinyauth"
       - "homepage.group=Other"
-      - "homepage.name=dozzle"
+      - "homepage.name=Dozzle"
       - "homepage.icon=/images/dozzle.png"
       - "homepage.href=https://dozzle.${DOMAIN}/"
       - env=production
