@@ -109,8 +109,8 @@ storage:
           export https_proxy="http://10.1.1.65:3128"
           export HTTP_PROXY="http://10.1.1.65:3128"
           export HTTPS_PROXY="http://10.1.1.65:3128"
-          export no_proxy="localhost,127.0.0.1,maul.shadybraden.com,.maul.shadybraden.com"
-          export NO_PROXY="localhost,127.0.0.1,maul.shadybraden.com,.maul.shadybraden.com"
+          export no_proxy="localhost,127.0.0.1,shadybraden.com,.shadybraden.com"
+          export NO_PROXY="localhost,127.0.0.1,shadybraden.com,.shadybraden.com"
 
     - path: /etc/NetworkManager/system-connections/wired-dhcp.nmconnection
       mode: 0600

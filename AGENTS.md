@@ -15,7 +15,7 @@ A compose-based homelab. Two deployment targets share the repo:
 - **Users:** `maul` runs rootless podman and owns the service data. `core` runs the host-level Ansible tasks (`rpm-ostree`, sysctl, reboots).
 - **SSH:** key-only (`PasswordAuthentication no`, `PermitRootLogin no`), `AllowUsers core maul`, `MaxAuthTries 3`. SSH is only allowed from `10.1.1.0/24` by firewalld.
 - **Semi-airgapped:** the host cannot reach `docker.io`, `git.holmlab.org`, or `infisical.holmlab.org` directly. Egress is forced through the squid proxy at `10.1.1.65:3128`, which only allows CONNECT to a short allowlist (Fedora, Quay, Let's Encrypt, Cloudflare API). Anything else from maul must be pulled by the CI runner and transferred.
-- **Proxy handling:** `/etc/profile.d/proxy.sh` sets `http(s)_proxy` with `NO_PROXY` for `localhost`, `maul.shadybraden.com`, and `.maul.shadybraden.com`. Podman passes host proxy variables into containers, so containers that call each other need `NO_PROXY` too. `traefik-podman` sets `NO_PROXY` for `tinyauth`, `10.89.0.0/24` (intranet), `10.90.0.0/24` (intranet-backend), and the maul domains. Traefik calls backends by container IP, so the CIDRs matter, not just names.
+- **Proxy handling:** `/etc/profile.d/proxy.sh` sets `http(s)_proxy` with `NO_PROXY` for `localhost`, `shadybraden.com`, and `.shadybraden.com`. Podman passes host proxy variables into containers, so containers that call each other need `NO_PROXY` too. `traefik-podman` sets `NO_PROXY` for `tinyauth`, `10.89.0.0/24` (intranet), `10.90.0.0/24` (intranet-backend), and the maul domains. Traefik calls backends by container IP, so the CIDRs matter, not just names.
 - **Networks:**
   - `intranet`: `10.89.0.0/24`, external, created by `playbooks/maul.yaml`.
   - `intranet-backend`: `10.90.0.0/24`, internal (no egress), created by `playbooks/maul.yaml`.
@@ -42,7 +42,7 @@ Key files in `../OpenWrt`:
 - `AGENTS.md`: topology (switch ports, VLAN membership), router command notes, troubleshooting log.
 - `router-vlan.yaml`: the Ansible playbook that stages VLAN 20, the firewall rules for maul, and the DHCP lease.
 - `test-maul-access.sh`: run on maul (`bash test-maul-access.sh`) to check that maul only reaches what it should.
-- `pihole/compose.yaml`: the `maul.shadybraden.com` DNS record.
+- `pihole/compose.yaml`: the `shadybraden.com` DNS record.
 
 ### Layers
 
