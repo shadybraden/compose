@@ -19,7 +19,7 @@ services:
       - NO_PROXY=localhost
       - no_proxy=localhost
     networks:
-      - intranet-backend
+      - intranet
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost:3000/api/health"]
@@ -34,7 +34,7 @@ services:
       - "traefik.http.routers.trek-secure.tls=true"
       - "traefik.http.routers.trek-secure.service=trek"
       - "traefik.http.services.trek.loadbalancer.server.port=3000"  # port of the service.
-      - "traefik.docker.network=intranet-backend"
+      - "traefik.docker.network=intranet"
       - "homepage.group=Useful"
       - "homepage.name=Travel"
       - "homepage.icon=/images/trek.png"
@@ -54,5 +54,5 @@ services:
       - /tmp:noexec,nosuid,size=64m
 
 networks:
-  intranet-backend:
+  intranet:
     external: true
