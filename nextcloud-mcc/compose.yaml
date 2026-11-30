@@ -208,6 +208,7 @@ services:
       - no-new-privileges:true # helps to increase security
     shm_size: 134217728
     stop_grace_period: 600s
+    userns_mode: keep-id:uid=33,gid=33 # the installer writes as uid 33, maps maul to it so the bind mounts are writable
 
   nextcloud-aio-notify-push:
     image: ghcr.io/nextcloud-releases/aio-notify-push:20261119_161514
