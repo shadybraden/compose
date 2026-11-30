@@ -31,6 +31,10 @@ services:
       - "traefik.http.routers.mcc-secure.service=mcc"
       - "traefik.http.services.mcc.loadbalancer.server.port=8080"  # port of the service.
       - "traefik.docker.network=intranet-backend"
+      - "homepage.group=Other"
+      - "homepage.name=Files"
+      - "homepage.icon=/images/files.png"
+      - "homepage.href=https://files.${DOMAIN}/"
     security_opt:
       - no-new-privileges:true  # helps to increase security
     userns_mode: keep-id:uid=1000,gid=1000
