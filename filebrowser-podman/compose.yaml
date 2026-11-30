@@ -5,13 +5,11 @@ services:
     container_name: filebrowser
     volumes:
       - ./data:/home/filebrowser/data:Z
-      - ${HOME}/mcc_media:/files:Z
+      - ./files:/home/filebrowser/files:Z
     environment:
       - FILEBROWSER_CONFIG=/home/filebrowser/data/config.yaml
       - NO_PROXY=localhost
       - no_proxy=localhost
-    ports:
-      - '0.0.0.0:38080:8080'
     networks:
       - intranet-backend
     restart: "no"
