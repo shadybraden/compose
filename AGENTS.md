@@ -24,7 +24,7 @@ A compose-based homelab. Two deployment targets share the repo:
   - `nextcloud-aio`: internal, subnet left to podman. Only the `nextcloud-mcc` containers. `nextcloud-aio-apache` is also on `intranet-backend` so Traefik can reach it.
   - Traefik is on both. Backend containers that Traefik should route to are on `intranet-backend` and set `traefik.docker.network=intranet-backend`.
 - **Boot:** linger is enabled for `maul` (butane writes `/var/lib/systemd/linger/maul`). `podman-restart.service` and `podman.socket` are enabled by `playbooks/maul.yaml`. Containers with `restart: unless-stopped` come back after reboot only because of `podman-restart`.
-- firewalld is installed by `playbooks/core.yaml` (`rpm-ostree install firewalld`, then reboot). The core playbook also enables it and opens TCP 25565 in the public zone (`ansible.posix.firewalld`, from `requirements.yml`). `butane.yaml` also writes the public zone, so the two should agree.
+- firewalld is installed by `playbooks/core.yaml` (`rpm-ostree install firewalld`, then reboot). The core playbook also enables it and opens TCP 25565 and TCP/UDP 19132 (Bedrock) in the public zone (`ansible.posix.firewalld`, from `requirements.yml`). `butane.yaml` also writes the public zone, so the two should agree.
 - **Podman socket:** `${XDG_RUNTIME_DIR}/podman/podman.sock` (`/run/user/<uid>/podman/podman.sock`) is the Docker-compatible socket. Only the proxies in `socket-proxy-podman/` mount it. Nothing else touches it.
   - `socket-proxy` (tecnativa/docker-socket-proxy, `POST=0`): read-only API (containers, events, networks, version). Used by `traefik-podman` (`providers.docker.endpoint: tcp://socket-proxy:2375`) and `homepage-podman` (`docker.yaml` `host: socket-proxy`).
   - `dozzle-socket-proxy`: same reads, plus `ALLOW_START`, `ALLOW_STOP`, `ALLOW_RESTARTS`. Used only by `dozzle-podman` (`DOCKER_HOST=tcp://dozzle-socket-proxy:2375`). Exec, create, delete, and image/volume writes stay blocked. Upstream tecnativa blocks every POST when `POST=0`, and its `ALLOW_*` flags only work when `POST=1`, which would also open `POST /containers/create`. So `dozzle-socket-proxy` mounts `socket-proxy-podman/dozzle-haproxy.cfg.template` over the image template. It is the upstream template with one change at the `http-request deny unless` line: POST is allowed only to `/containers/{id}/(start|stop|restart)`, via one named ACL (`is_control_action`, which ANDs `method POST` with the path regex). HAProxy 3.4 has no built-in `METH_POST` ACL, and `{ }` blocks can't reference named ACLs, so keep it this way. Re-diff it against upstream when the image tag changes.
@@ -65,7 +65,8 @@ Router (`../OpenWrt/router-vlan.yaml`). Everything else from VLAN 20 is rejected
 | LAN `10.1.1.0/24` → maul `10.1.2.69` | TCP 22 | SSH |
 | LAN → maul | TCP 443 | HTTPS |
 | LAN → maul | TCP 25565 | Minecraft |
-| WAN → maul (DNAT) | TCP 443, TCP 25565, TCP 7881, UDP 7882 | Internet access (7881/7882 are Fluxer voice) |
+| LAN → maul | TCP and UDP 19132 | Minecraft Bedrock |
+| WAN → maul (DNAT) | TCP 443, TCP 25565, TCP and UDP 19132, TCP 7881, UDP 7882 | Internet access (19132 is Bedrock, 7881/7882 are Fluxer voice) |
 | maul → squid `10.1.1.65` | TCP 3128 only | The only route into `10.1.1.0/24` |
 | maul → router `10.1.2.1` | TCP/UDP 53 | DNS, handed out by DHCP option 6 |
 | VLAN 20 DHCP | UDP 67–68 | |
@@ -74,7 +75,7 @@ Maul host (`butane.yaml`):
 
 - **OUTPUT**: loopback, established, TCP 3128 to `10.1.1.65`, UDP 123 (NTP). Everything else is dropped.
 - **FORWARD** from `10.89.0.0/24` (intranet): established, TCP 3128 to `10.1.1.65`. Everything else is dropped.
-- **Public zone (INPUT)**: SSH from `10.1.1.0/24` and `10.1.2.0/24`, HTTPS, TCP 25565 (Minecraft), and TCP 7881 / UDP 7882 (Fluxer voice) from anywhere. The voice ports are opened in `playbooks/core.yaml`.
+- **Public zone (INPUT)**: SSH from `10.1.1.0/24` and `10.1.2.0/24`, HTTPS, TCP 25565 (Minecraft Java), TCP and UDP 19132 (Minecraft Bedrock), and TCP 7881 / UDP 7882 (Fluxer voice) from anywhere. The Minecraft Bedrock and voice ports are opened in `playbooks/core.yaml`.
 - **Rate limit (`inet maul_ratelimit`)**: a separate nftables table, installed by `playbooks/core.yaml` as `maul-ratelimit.service` (`/etc/nftables/maul-ratelimit.nft`). It runs at input priority -10, before firewalld. A source that opens more than 30 new TCP connections per minute to 443 or 25565 (burst 20) is added to the `banned` set for 10 minutes and dropped. It sees the real client IP, unlike Traefik. Inspect it with `nft list table inet maul_ratelimit`. Tune the rate in the `core.yaml` play vars.
 
 Published container ports (for example crafty's `25500-25600`) go through DNAT, not the INPUT zone, so the public zone doesn't govern them.
