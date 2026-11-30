@@ -9,7 +9,7 @@ services:
     environment:
       - CHHOTO_DB_URL=/data/urls.sqlite
       - CHHOTO_SQLITE_USE_WAL_MODE=True
-      - CHHOTO_SITE_URL=https://l.s8di.com
+      - CHHOTO_SITE_URL=https://chhoto.${DOMAIN}
       - CHHOTO_REDIRECT_METHOD=TEMPORARY
       - CHHOTO_SLUG_STYLE=UID
       - CHHOTO_SLUG_LENGTH=8
