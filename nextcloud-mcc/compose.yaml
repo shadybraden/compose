@@ -66,6 +66,7 @@ services:
     container_name: nextcloud-aio-database
     volumes:
       - ${HOME}/config_storage/nextcloud-mcc/database:/var/lib/postgresql/data:Z
+      - ${HOME}/config_storage/nextcloud-mcc/database-dump:/mnt/data:Z # AIO dumps the database here on stop
     environment:
       - POSTGRES_PASSWORD=${DATABASE_PASSWORD}
       - POSTGRES_DB=nextcloud_database
