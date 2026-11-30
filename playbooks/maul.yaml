@@ -45,6 +45,12 @@
         internal: true
         state: present
 
+    - name: Create nextcloud-aio network (nextcloud-mcc backend, no egress)
+      containers.podman.podman_network:
+        name: nextcloud-aio
+        internal: true
+        state: present
+
     - name: Refresh shared repos
       ansible.builtin.include_tasks: tasks/maul_repo.yaml
       loop: "{{ shared_repos }}"

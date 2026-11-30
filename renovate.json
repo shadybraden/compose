@@ -31,6 +31,20 @@
     },
     {
       "matchDatasources": ["docker"],
+      "matchPackageNames": [
+        "ghcr.io/nextcloud-releases/aio-apache",
+        "ghcr.io/nextcloud-releases/aio-nextcloud",
+        "ghcr.io/nextcloud-releases/aio-postgresql",
+        "ghcr.io/nextcloud-releases/aio-redis",
+        "ghcr.io/nextcloud-releases/aio-notify-push",
+        "ghcr.io/nextcloud-releases/aio-eurooffice"
+      ],
+      "versioning": "regex:^(?<major>\\d{4})(?<minor>\\d{2})(?<patch>\\d{2})_(?<build>\\d{6})$",
+      "groupName": "nextcloud-aio",
+      "automerge": false
+    },
+    {
+      "matchDatasources": ["docker"],
       "matchPackageNames": ["quay.io/linuxserver.io/jackett"],
       "automerge": true,
       "matchUpdateTypes": ["minor", "patch"],

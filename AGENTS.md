@@ -21,6 +21,7 @@ A compose-based homelab. Two deployment targets share the repo:
   - `intranet-backend`: `10.90.0.0/24`, internal (no egress), created by `playbooks/maul.yaml`.
   - `docker-socket-read`: internal, subnet left to podman (`podman network inspect docker-socket-read` shows it). Only `socket-proxy` and its clients (`traefik-podman`, `homepage-podman`).
   - `docker-socket-control`: internal, subnet left to podman. Only `dozzle-socket-proxy` and `dozzle-podman`.
+  - `nextcloud-aio`: internal, subnet left to podman. Only the `nextcloud-mcc` containers. `nextcloud-aio-apache` is also on `intranet-backend` so Traefik can reach it.
   - Traefik is on both. Backend containers that Traefik should route to are on `intranet-backend` and set `traefik.docker.network=intranet-backend`.
 - **Boot:** linger is enabled for `maul` (butane writes `/var/lib/systemd/linger/maul`). `podman-restart.service` and `podman.socket` are enabled by `playbooks/maul.yaml`. Containers with `restart: unless-stopped` come back after reboot only because of `podman-restart`.
 - firewalld is installed by `playbooks/core.yaml` (`rpm-ostree install firewalld`, then reboot). The core playbook also enables it and opens TCP 25565 in the public zone (`ansible.posix.firewalld`, from `requirements.yml`). `butane.yaml` also writes the public zone, so the two should agree.
@@ -121,7 +122,7 @@ Jobs, in order:
    - Push: every service directory in `MAUL_SERVICES` that has any changed file under it (for example, a change to `socket-proxy-podman/dozzle-haproxy.cfg.template` deploys `socket-proxy-podman`). Root-level files are ignored.
 4. **Maul-Services**: needs Detect, runs only when Detect found something. Runs `playbooks/maul_service.yaml -e service=<name>` for each.
 
-**`MAUL_SERVICES` is the list of main podman containers.** Currently: `socket-proxy-podman chhoto-url traefik-podman tinyauth-podman homepage-podman dozzle-podman shadybradencom mealie-podman jetlag immich-podman umami crafty-podman jellyfin-podman trek-podman`. Adding a service means adding its directory name to `MAUL_SERVICES` and to the `options` list of the `service` input. Both places must match.
+**`MAUL_SERVICES` is the list of main podman containers.** Currently: `socket-proxy-podman chhoto-url traefik-podman tinyauth-podman homepage-podman dozzle-podman shadybradencom mealie-podman jetlag immich-podman umami crafty-podman jellyfin-podman trek-podman weather filebrowser-mcc nextcloud-mcc`. Adding a service means adding its directory name to `MAUL_SERVICES` and to the `options` list of the `service` input. Both places must match.
 
 Failure notifications go to ntfy via `NTFY_TOPIC`. `playbooks/maul.yaml` also compares maul's `VERSION` from `/etc/os-release` with the `metal` release in the Fedora CoreOS stable stream (`builds.coreos.fedoraproject.org/streams/stable.json`, x86_64) and posts to ntfy when they differ. The check runs on the runner, not maul.
 
@@ -133,7 +134,7 @@ For each service name, the runner:
 2. Pulls each image on the runner, saves it to an archive in `RUNNER_TEMP`, copies it to maul, and loads it (maul cannot reach registries).
 3. Logs in to Infisical with `INFISICAL_MAUL_*` secrets and exports two paths: the shared root `/` (for example `DOMAIN`) and `/<service>`. Service values override shared ones. If the service folder doesn't exist in Infisical, the service export is skipped and only `/` is used. Writes the result to `<service>/.env` with mode `0600`.
 4. Copies the whole `<service>/` folder to `~/config_storage/<service>/` on maul.
-5. Creates per-service state directories where needed (`traefik-podman`: `acme.json` `0600` and `logs`; `homepage-podman`: `logs` `0777`; `dozzle-podman`: `data` `0777`).
+5. Creates per-service state directories where needed (`traefik-podman`: `acme.json` `0600` and `logs`; `homepage-podman`: `logs` `0777`; `dozzle-podman`: `data` `0777`; `nextcloud-mcc`: its bind-mount folders under `~/config_storage/nextcloud-mcc/`, with `apache` at `0777`).
 6. Runs `XDG_RUNTIME_DIR=/run/user/$(id -u) podman compose -f ~/config_storage/<service>/compose.yaml up -d`. Services in `bluegreen_services` (`maul_service.yaml` vars) run `bash ~/config_storage/<service>/deploy-bluegreen.sh` instead.
 
 Blue/green services (currently `shadybradencom`):
@@ -213,6 +214,7 @@ Current exceptions, to revisit:
 - `NET_ADMIN` on `crafty-egress` (`crafty-podman/compose.yaml`). It sets the iptables redirects for the shared network namespace. Everything else in that container is dropped, and `crafty` joins its namespace with `cap_drop: [NET_ADMIN]`, so it can't change the rules. `crafty` keeps the default caps because its image runs `sudo` at startup, which needs `SETUID`, `SETGID`, and `AUDIT_WRITE`.
 - `read_only` was added to `tinyauth-podman`, `homepage-podman`, `dozzle-podman`, `mealie-podman`, `umami`, `immich-podman` (all four containers), and `jellyfin-podman`. These are not yet verified on maul, and tmpfs paths may need changes. Remove each from this note once confirmed. `crafty-podman` cannot be read-only: its startup writes `/crafty/tempfile.txt`, and the app lives under `/crafty`. `filebrowser-mcc` still has no `read_only`.
 - `cap_drop` not yet set on `jellyfin-podman`, `filebrowser-mcc`, `immich-machine-learning-podman`. These run as root or need extra setup, so drop caps only after testing.
+- `nextcloud-mcc` (Nextcloud AIO, without the AIO master container): the `nextcloud-aio-nextcloud` container runs as root at start (entrypoint chowns, then drops to www-data), so it has `cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]`. It is not `read_only` yet because it writes into `/var/www/html` and its own paths; add tmpfs once verified. `nextcloud-aio-eurooffice` runs (JWT from `EUROOFFICE_SECRET`, `EUROOFFICE_ENABLED=yes`); its `cap_add` list matches nextcloud's and it isn't `read_only`. Upstream optional containers (Talk, Collabora, OnlyOffice, ClamAV, Elasticsearch, Imaginary, Whiteboard, talk-recording, and Harp) were removed. Harp mounted the Docker socket, and Talk needs public TURN ports that Traefik can't route. Pinned to AIO tag `20261119_161514`. Bump all five images together. The `nextcloud-aio` network has no egress, so app store, apk, and update downloads don't work. Those settings are empty in compose.
 
 ### Auditing
 
