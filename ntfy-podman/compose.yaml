@@ -29,10 +29,6 @@ services:
       - "traefik.http.routers.ntfy-secure.service=ntfy"
       - "traefik.http.services.ntfy.loadbalancer.server.port=8080"  # port of the service.
       - "traefik.docker.network=intranet-backend"
-      - "homepage.group=Background-stuff"
-      - "homepage.name=ntfy"
-      - "homepage.icon=/images/ntfy.png"
-      - "homepage.href=https://ntfy.${DOMAIN}/"
     cap_drop:
       - ALL
     read_only: true
