@@ -47,6 +47,7 @@ services:
       - "traefik.docker.network=intranet-backend"
       - "homepage.group=Useful"
       - "homepage.name=Fluxer"
+      - "homepage.icon=/images/fluxer.png"
       - "homepage.href=https://chat.${DOMAIN}/"
 
 networks:
