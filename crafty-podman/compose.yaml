@@ -13,7 +13,7 @@ services:
       - '0.0.0.0:25500-25600:25500-25600'  # MC SERV PORT RANGE
     networks:
       - intranet
-    restart: "no"
+    restart: "unless-stopped"
     read_only: true
     tmpfs:
       - /run:size=1m
@@ -71,7 +71,7 @@ services:
       - https_proxy=
       - NO_PROXY=
       - no_proxy=
-    restart: "no"
+    restart: "unless-stopped"
     security_opt:
       - no-new-privileges:true  # helps to increase security
     cap_drop:
