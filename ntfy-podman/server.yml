@@ -8,6 +8,10 @@ cache-duration: "12h"
 
 auth-file: /var/cache/ntfy/user.db
 auth-default-access: "deny-all"  # every topic needs a user and an access entry
+# UnifiedPush: the push sender posts anonymously to endpoint topics, which all start with "up".
+# Anonymous write-only on up* is the minimum the spec needs. Subscribing still requires a login.
+auth-access:
+  - "*:up*:wo"
 enable-signup: false
 enable-login: true
 enable-reservations: false
