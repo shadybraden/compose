@@ -5,7 +5,7 @@ services:
     container_name: filebrowser
     volumes:
       - ./data:/home/filebrowser/data:Z
-      - ./files:/home/filebrowser/files:Z
+      - ./files:/files:Z
     environment:
       - FILEBROWSER_CONFIG=/home/filebrowser/data/config.yaml
       - NO_PROXY=localhost
