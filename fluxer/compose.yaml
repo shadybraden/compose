@@ -20,8 +20,8 @@ services:
       FLUXER_LIVEKIT_USE_EXTERNAL_IP: "false"
       FLUXER_LIVEKIT_NODE_IP: ${FLUXER_LIVEKIT_NODE_IP}
       TZ: America/New_York
-      NO_PROXY: localhost,127.0.0.1,10.89.0.0/24,10.90.0.0/24
-      no_proxy: localhost,127.0.0.1,10.89.0.0/24,10.90.0.0/24
+      NO_PROXY: localhost,127.0.0.1,10.89.0.0/24,10.90.0.0/24,ntfy.holmlab.org
+      no_proxy: localhost,127.0.0.1,10.89.0.0/24,10.90.0.0/24,ntfy.holmlab.org
     volumes:
       - ${HOME}/config_storage/fluxer/data:/var/lib/fluxer:Z
     ports:
