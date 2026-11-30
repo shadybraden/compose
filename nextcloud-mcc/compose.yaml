@@ -28,7 +28,7 @@ services:
     networks:
       - intranet-backend
       - nextcloud-aio
-    restart: unless-stopped
+    restart: "no"
     healthcheck:
       test: /healthcheck.sh
       interval: 30s
@@ -75,7 +75,7 @@ services:
       - PGTZ=America/New_York
     networks:
       - nextcloud-aio
-    restart: unless-stopped
+    restart: "no"
     healthcheck:
       test: /healthcheck.sh
       interval: 30s
@@ -114,7 +114,7 @@ services:
       - no_proxy=localhost,127.0.0.1,nextcloud-aio-apache,nextcloud-aio-nextcloud,nextcloud-aio-notify-push,nextcloud-aio-redis,nextcloud-aio-database,nextcloud-aio-eurooffice
     networks:
       - nextcloud-aio
-    restart: unless-stopped
+    restart: "no"
     healthcheck:
       test: /healthcheck.sh
       interval: 30s
@@ -183,7 +183,7 @@ services:
       - no_proxy=localhost,127.0.0.1,nextcloud-aio-apache,nextcloud-aio-nextcloud,nextcloud-aio-notify-push,nextcloud-aio-redis,nextcloud-aio-database
     networks:
       - nextcloud-aio
-    restart: unless-stopped
+    restart: "no"
     healthcheck:
       test: /healthcheck.sh
       interval: 30s
@@ -225,7 +225,7 @@ services:
       - no_proxy=localhost,127.0.0.1,nextcloud-aio-apache,nextcloud-aio-nextcloud,nextcloud-aio-notify-push,nextcloud-aio-redis,nextcloud-aio-database
     networks:
       - nextcloud-aio
-    restart: unless-stopped
+    restart: "no"
     healthcheck:
       test: /healthcheck.sh
       interval: 30s
@@ -256,7 +256,7 @@ services:
       - TZ=America/New_York
     networks:
       - nextcloud-aio
-    restart: unless-stopped
+    restart: "no"
     healthcheck:
       test: /healthcheck.sh
       interval: 30s
