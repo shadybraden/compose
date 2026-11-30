@@ -28,7 +28,7 @@ services:
       - "7881:7881"        # voice and video, TCP
       - "7882:7882/udp"    # voice and video, UDP
     networks:
-      - intranet-backend
+      - intranet
     read_only: true
     tmpfs:
       - /tmp:size=512m,mode=1777
@@ -44,12 +44,12 @@ services:
       - "traefik.http.routers.fluxer-secure.tls=true"
       - "traefik.http.routers.fluxer-secure.service=fluxer"
       - "traefik.http.services.fluxer.loadbalancer.server.port=8080"
-      - "traefik.docker.network=intranet-backend"
+      - "traefik.docker.network=intranet"
       - "homepage.group=Useful"
       - "homepage.name=Fluxer"
       - "homepage.icon=/images/fluxer.png"
       - "homepage.href=https://chat.${DOMAIN}/"
 
 networks:
-  intranet-backend:
+  intranet:
     external: true
