@@ -135,6 +135,17 @@
       ansible.builtin.command: sysctl --system
       when: unprivileged_ports is changed
 
+    - name: Enable memory overcommit for redis (nextcloud-mcc)
+      ansible.builtin.copy:
+        dest: /etc/sysctl.d/91-overcommit.conf
+        content: "vm.overcommit_memory=1\n"
+        mode: "0644"
+      register: overcommit
+
+    - name: Apply overcommit sysctl
+      ansible.builtin.command: sysctl --system
+      when: overcommit is changed
+
     - name: Ensure nftables config directory exists
       ansible.builtin.file:
         path: /etc/nftables
