@@ -1,0 +1,19 @@
+# ntfy server config for maul. Full reference: https://docs.ntfy.sh/config/
+# base-url is set in compose.yaml (NTFY_BASE_URL) because it depends on DOMAIN.
+
+listen-http: ":8080"  # non-root ports only; Traefik routes to this port
+
+cache-file: /var/cache/ntfy/cache.db
+cache-duration: "12h"
+
+auth-file: /var/cache/ntfy/user.db
+auth-default-access: "deny-all"  # every topic needs a user and an access entry
+enable-signup: false
+enable-login: true
+enable-reservations: false
+
+# No upstream-base-url: maul has no egress, so iOS push via ntfy.sh does not work.
+# Android clients connect directly and are unaffected.
+
+enable-metrics: false
+log-level: info

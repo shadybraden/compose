@@ -122,7 +122,7 @@ Jobs, in order:
    - Push: every service directory in `MAUL_SERVICES` that has any changed file under it (for example, a change to `socket-proxy-podman/dozzle-haproxy.cfg.template` deploys `socket-proxy-podman`). Root-level files are ignored.
 4. **Maul-Services**: needs Detect, runs only when Detect found something. Runs `playbooks/maul_service.yaml -e service=<name>` for each.
 
-**`MAUL_SERVICES` is the list of main podman containers.** Currently: `socket-proxy-podman chhoto-url traefik-podman tinyauth-podman homepage-podman dozzle-podman shadybradencom mealie-podman jetlag immich-podman umami crafty-podman jellyfin-podman trek-podman weather filebrowser-mcc nextcloud-mcc fluxer`. Adding a service means adding its directory name to `MAUL_SERVICES` and to the `options` list of the `service` input. Both places must match.
+**`MAUL_SERVICES` is the list of main podman containers.** Currently: `socket-proxy-podman chhoto-url traefik-podman tinyauth-podman homepage-podman dozzle-podman shadybradencom mealie-podman jetlag immich-podman umami crafty-podman jellyfin-podman trek-podman weather filebrowser-mcc nextcloud-mcc fluxer ntfy-podman`. Adding a service means adding its directory name to `MAUL_SERVICES` and to the `options` list of the `service` input. Both places must match.
 
 Failure notifications go to ntfy via `NTFY_TOPIC`. `playbooks/maul.yaml` also compares maul's `VERSION` from `/etc/os-release` with the `metal` release in the Fedora CoreOS stable stream (`builds.coreos.fedoraproject.org/streams/stable.json`, x86_64) and posts to ntfy when they differ. The check runs on the runner, not maul.
 
