@@ -26,7 +26,7 @@ services:
       - "traefik.http.services.jetlag.loadbalancer.server.port=8089"  # port of the service.
       - "traefik.docker.network=intranet-backend"
       - "homepage.group=Other"
-      - "homepage.name=jetlag.shadybraden.com"
+      - "homepage.name=Jetlag the Game map"
       - "homepage.icon=/images/jetlag.jpg"
       - "homepage.href=https://jetlag.${DOMAIN}/"
     user: "101:101"
