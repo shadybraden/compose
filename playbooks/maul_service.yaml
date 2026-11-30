@@ -144,11 +144,9 @@
         mode: "0777"  # dozzle writes as its container user, which is not maul
       when: service == 'dozzle-podman'
 
-    - name: Prepare nextcloud-mcc data directories
-      ansible.builtin.file:
-        path: "~/config_storage/nextcloud-mcc/{{ item.path }}"
-        state: directory
-        mode: "{{ item.mode }}"
+    - name: Create missing nextcloud-mcc data directories
+      ansible.builtin.shell: test -d ~/config_storage/nextcloud-mcc/{{ item.path }} || mkdir -m {{ item.mode }} ~/config_storage/nextcloud-mcc/{{ item.path }}
+      changed_when: false
       loop:
         - { path: nextcloud, mode: "0755" }
         - { path: data, mode: "0755" }

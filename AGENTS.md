@@ -134,7 +134,7 @@ For each service name, the runner:
 2. Pulls each image on the runner, saves it to an archive in `RUNNER_TEMP`, copies it to maul, and loads it (maul cannot reach registries).
 3. Logs in to Infisical with `INFISICAL_MAUL_*` secrets and exports two paths: the shared root `/` (for example `DOMAIN`) and `/<service>`. Service values override shared ones. If the service folder doesn't exist in Infisical, the service export is skipped and only `/` is used. Writes the result to `<service>/.env` with mode `0600`.
 4. Copies the whole `<service>/` folder to `~/config_storage/<service>/` on maul.
-5. Creates per-service state directories where needed (`traefik-podman`: `acme.json` `0600` and `logs`; `homepage-podman`: `logs` `0777`; `dozzle-podman`: `data` `0777`; `nextcloud-mcc`: its bind-mount folders under `~/config_storage/nextcloud-mcc/`, with `apache` at `0777`).
+5. Creates per-service state directories where needed (`traefik-podman`: `acme.json` `0600` and `logs`; `homepage-podman`: `logs` `0777`; `dozzle-podman`: `data` `0777`; `nextcloud-mcc`: its bind-mount folders under `~/config_storage/nextcloud-mcc/` are created only if missing, `apache` at `0777`. Existing folders are never re-moded, because the nextcloud container chowns its folders to subuids, and maul can't chmod them).
 6. Runs `XDG_RUNTIME_DIR=/run/user/$(id -u) podman compose -f ~/config_storage/<service>/compose.yaml up -d`. Services in `bluegreen_services` (`maul_service.yaml` vars) run `bash ~/config_storage/<service>/deploy-bluegreen.sh` instead.
 
 Blue/green services (currently `shadybradencom`):
