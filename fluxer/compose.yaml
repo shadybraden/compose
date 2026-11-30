@@ -1,20 +1,54 @@
+name: fluxer
 services:
   fluxer:
     image: ghcr.io/fluxerapp/fluxer:2026.1130.3209
-    restart: unless-stopped
-    stop_grace_period: 130s
+    container_name: fluxer
+    restart: "unless-stopped"
+    stop_grace_period: 130s  # the bundled PostgreSQL needs this long to shut down cleanly
+    # Container user 65532 maps to maul's own UID, so the bind-mounted data folder is writable without chown
+    userns_mode: "keep-id:uid=65532,gid=65532"
     environment:
       FLUXER_INSTALL_METHOD: compose
       FLUXER_DOMAIN: chat.${DOMAIN}
-    ports:
-      - "80:80"
-      - "443:443"
-      - "443:443/udp"
-      - "7881:7881"
-      - "7882:7882/udp"
+      # Traefik terminates TLS, so Fluxer serves plain HTTP on 8080 and trusts X-Forwarded-For from private ranges
+      FLUXER_EDGE_MODE: proxy
+      FLUXER_EDGE_BIND: 0.0.0.0:8080
+      FLUXER_UPDATE_CHECK: "false"
+      FLUXER_BACKUP_SCHEDULE: daily
+      FLUXER_BACKUP_KEEP: "7"
+      # Voice connects straight to maul, so the public IP is set instead of found through STUN, which needs egress
+      FLUXER_LIVEKIT_USE_EXTERNAL_IP: "false"
+      FLUXER_LIVEKIT_NODE_IP: ${FLUXER_LIVEKIT_NODE_IP}
+      TZ: America/New_York
+      NO_PROXY: localhost,127.0.0.1,10.89.0.0/24,10.90.0.0/24
+      no_proxy: localhost,127.0.0.1,10.89.0.0/24,10.90.0.0/24
     volumes:
-      - fluxer-data:/var/lib/fluxer
+      - ${HOME}/config_storage/fluxer/data:/var/lib/fluxer:Z
+    ports:
+      - "7881:7881"        # voice and video, TCP
+      - "7882:7882/udp"    # voice and video, UDP
+    networks:
+      - intranet-backend
+    read_only: true
+    tmpfs:
+      - /tmp:size=512m,mode=1777
+      - /run:size=64m,mode=755
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.fluxer-secure.entrypoints=https"
+      - "traefik.http.routers.fluxer-secure.rule=Host(`chat.${DOMAIN}`)"
+      - "traefik.http.routers.fluxer-secure.tls=true"
+      - "traefik.http.routers.fluxer-secure.service=fluxer"
+      - "traefik.http.services.fluxer.loadbalancer.server.port=8080"
+      - "traefik.docker.network=intranet-backend"
+      - "homepage.group=Useful"
+      - "homepage.name=Fluxer"
+      - "homepage.href=https://chat.${DOMAIN}/"
 
-volumes:
-  fluxer-data:
-    name: fluxer-data
+networks:
+  intranet-backend:
+    external: true
