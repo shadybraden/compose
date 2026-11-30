@@ -74,7 +74,7 @@ services:
       - no-new-privileges:true  # helps to increase security
 
   redis:
-    image: docker.io/valkey/valkey:9.2.0  # check: https://github.com/immich-app/immich/releases/latest/download/docker-compose.yml
+    image: docker.io/valkey/valkey:9.2.1  # check: https://github.com/immich-app/immich/releases/latest/download/docker-compose.yml
     container_name: immich_redis
     networks:
       - intranet
