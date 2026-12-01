@@ -6,6 +6,8 @@ concurrency:
 
 on:
   workflow_dispatch:
+    paths-ignore:
+      - 'forgejo_actions/compose.yaml'
     inputs:
       service:
         description: 'Service to deploy'
@@ -37,6 +39,8 @@ on:
           - ntfy-podman
   push:
     branches: [main]
+    paths-ignore:
+      - 'forgejo_actions/compose.yaml'
 
 jobs:
   Service-Detection:
