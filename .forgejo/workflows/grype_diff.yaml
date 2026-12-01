@@ -16,6 +16,8 @@ jobs:
   Grype-Diff:
     if: github.event.label.name == 'grype-diff'
     runs-on: tools_container
+    env:
+      GRYPE_DB_UPDATE_URL: https://grype.holmlab.org/databases/v6/latest.json
     steps:
       - uses: actions/checkout@v7.0.1
         with:
