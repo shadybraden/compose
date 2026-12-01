@@ -14,15 +14,6 @@ services:
     networks:
       - intranet
     restart: "unless-stopped"
-    read_only: true
-    tmpfs:
-      - /run:size=1m
-    cap_drop:
-      - ALL
-    cap_add:
-      - NET_ADMIN  # iptables REDIRECT rules in the shared namespace
-    security_opt:
-      - no-new-privileges:true  # helps to increase security
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.crafty-secure.entrypoints=https"
@@ -48,12 +39,19 @@ services:
       - "traefik.http.routers.plan-secure.service=plan"
       - "traefik.http.services.plan.loadbalancer.server.port=25567"  # port of the service.
       - env=production
+    cap_add:
+      - NET_ADMIN  # iptables REDIRECT rules in the shared namespace
+    cap_drop:
+      - ALL
+    read_only: true
+    security_opt:
+      - no-new-privileges:true  # helps to increase security
+    tmpfs:
+      - /run:size=1m
 
   crafty:
     image: registry.gitlab.com/crafty-controller/crafty-4:4.11.1
     container_name: crafty
-    # Shares egress's network namespace, so every connection goes through the relay.
-    network_mode: "service:egress"
     depends_on:
       - egress
     volumes:
@@ -71,11 +69,13 @@ services:
       - https_proxy=
       - NO_PROXY=
       - no_proxy=
+    # Shares egress's network namespace, so every connection goes through the relay.
+    network_mode: "service:egress"
     restart: "unless-stopped"
-    security_opt:
-      - no-new-privileges:true  # helps to increase security
     cap_drop:
       - NET_ADMIN  # crafty shares the egress namespace, so it must not be able to change its iptables rules. The image's sudo needs the default caps.
+    security_opt:
+      - no-new-privileges:true  # helps to increase security
     userns_mode: keep-id:uid=999,gid=999
 
 networks:
