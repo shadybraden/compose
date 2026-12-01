@@ -6,6 +6,8 @@ on:
     paths:
       - 'crafty-podman/egress/**'
       - '.forgejo/workflows/build_crafty_egress.yaml'
+  schedule:
+    - cron: '15 3 1 * *'
   workflow_dispatch:
     inputs:
       version:
