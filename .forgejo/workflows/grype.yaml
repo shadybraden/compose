@@ -73,10 +73,10 @@ jobs:
               : > "$2"
               return 0
             fi
-            echo "Scanning $1" >&2
-            grype "registry:$1" --only-fixed -o json \
-              | jq -r '.matches[] | [.vulnerability.id, .artifact.name, .vulnerability.severity, (if ((.vulnerability.knownExploited // []) | length > 0) then "KEV" else "" end)] | @tsv' \
-              | sort -u > "$2"
+            echo "Scanning $1"
+            grype "registry:$1" --only-fixed -o table -o "json=$2.json"
+            jq -r '.matches[] | [.vulnerability.id, .artifact.name, .vulnerability.severity, (if ((.vulnerability.knownExploited // []) | length > 0) then "KEV" else "" end)] | @tsv' \
+              "$2.json" | sort -u > "$2"
           }
 
           RANK='BEGIN { r["Critical"]=0; r["High"]=1; r["Medium"]=2; r["Low"]=3 }
