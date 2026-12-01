@@ -6,7 +6,6 @@ name: shadybradencom
 services:
   shadybradencom:
     image: git.holmlab.org/shady/shadybradencom:1.0.8
-    container_name: shadybradencom-${COLOR}
     environment:
       - TZ=America/New_York
       - NO_PROXY=localhost
