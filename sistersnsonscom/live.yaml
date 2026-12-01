@@ -12,4 +12,5 @@ services:
       traefik.http.services.sistersnsonscom.loadbalancer.server.port: "8088"
       homepage.group: Other
       homepage.name: Sisters N Sons
+      homepage.icon: mdi-balloon
       homepage.href: "https://sistersnsons.${DOMAIN}/"
