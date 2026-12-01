@@ -1,5 +1,9 @@
 name: Build skywatch image
 
+concurrency:
+  group: skywatch
+  cancel-in-progress: false
+
 on:
   push:
     branches: [main]
