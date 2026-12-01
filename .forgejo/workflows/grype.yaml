@@ -43,17 +43,24 @@ jobs:
             case "$1" in ''|git.holmlab.org/*) return 0 ;; *) return 1 ;; esac
           }
 
-          # Pair each removed `image:` / `FROM` line with the added line at the same
-          # position in the same file. Lines containing shell variables are skipped.
+          # Pair each added `image:` / `FROM` line with the removed line for the same
+          # repository in the same file (tag and digest ignored). Lines containing
+          # shell variables are skipped.
           mapfile -t FILES < <(git diff --name-only "$BASE_SHA...$HEAD_SHA" -- '**/compose.y*ml' '**/Dockerfile*')
           for file in "${FILES[@]}"; do
             git diff -U0 "$BASE_SHA...$HEAD_SHA" -- "$file" > "$WORK/diff.txt"
             mapfile -t OLDS < <(awk 'tolower($0) ~ /^-[[:space:]]*(image:|from[[:space:]])/' "$WORK/diff.txt" | img_value)
             mapfile -t NEWS < <(awk 'tolower($0) ~ /^\+[[:space:]]*(image:|from[[:space:]])/' "$WORK/diff.txt" | img_value)
-            for i in "${!NEWS[@]}"; do
-              new=${NEWS[$i]}
-              old=${OLDS[$i]:-}
+            for new in "${NEWS[@]}"; do
               case "$new" in ''|scratch|*'$'*) continue ;; esac
+              name=${new%@*}
+              name=${name%:*}
+              old=
+              for cand in "${OLDS[@]}"; do
+                cand_name=${cand%@*}
+                cand_name=${cand_name%:*}
+                if [ "$cand_name" = "$name" ]; then old=$cand; break; fi
+              done
               case "$old" in scratch) old= ;; esac
               case "$old" in *'$'*) old= ;; esac
               printf '%s|%s|%s\n' "$file" "$old" "$new" >> "$PAIRS"
