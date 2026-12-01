@@ -12,5 +12,5 @@ services:
       traefik.http.services.jared-the-mechanic.loadbalancer.server.port: "8088"
       homepage.group: Other
       homepage.name: Jared the Mechanic
-      homepage.icon: /images/llama_clippy_130D07.png
+      homepage.icon: mdi-tools
       homepage.href: "https://jared-the-mechanic.${DOMAIN}/"
