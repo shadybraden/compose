@@ -1,7 +1,7 @@
 name: fluxer
 services:
   fluxer:
-    image: ghcr.io/fluxerapp/fluxer:2026.1130.3209
+    image: ghcr.io/fluxerapp/fluxer:2026.1201.31153
     container_name: fluxer
     restart: "unless-stopped"
     stop_grace_period: 130s  # the bundled PostgreSQL needs this long to shut down cleanly
