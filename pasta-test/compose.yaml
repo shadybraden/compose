@@ -1,0 +1,18 @@
+---
+name: pasta-test
+services:
+  whoami:
+    image: docker.io/traefik/whoami:latest
+    container_name: pasta-test
+    environment:
+      TZ: America/New_York
+      WHOAMI_PORT_NUMBER: "8080"
+    network_mode: "pasta:-t,8080:8080"  # host 0.0.0.0:8080 -> container 8080, source IP is what we're testing
+    restart: "no"
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    mem_limit: 64m
+    pids_limit: 50
