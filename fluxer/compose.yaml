@@ -21,8 +21,8 @@ services:
       NO_PROXY: localhost,127.0.0.1,10.89.0.0/24,10.90.0.0/24,ntfy.holmlab.org
       no_proxy: localhost,127.0.0.1,10.89.0.0/24,10.90.0.0/24,ntfy.holmlab.org
     ports:
-      - "7881:7881"        # voice and video, TCP
-      - "7882:7882/udp"    # voice and video, UDP
+      - '0.0.0.0:7881:7881'        # voice and video, TCP
+      - '0.0.0.0:7882:7882/udp'    # voice and video, UDP
     networks:
       - intranet
     restart: "unless-stopped"
