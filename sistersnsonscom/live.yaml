@@ -1,0 +1,15 @@
+---
+# Applied only to the live color by bluegreen-deploy.sh (compose.yaml -f live.yaml).
+services:
+  sistersnsonscom:
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: intranet-backend
+      traefik.http.routers.sistersnsonscom-secure.entrypoints: https
+      traefik.http.routers.sistersnsonscom-secure.rule: "Host(`${DOMAIN}`)"
+      traefik.http.routers.sistersnsonscom-secure.tls: "true"
+      traefik.http.routers.sistersnsonscom-secure.service: sistersnsonscom
+      traefik.http.services.sistersnsonscom.loadbalancer.server.port: "8088"
+      homepage.group: Other
+      homepage.name: sistersnsonscom
+      homepage.href: "https://${DOMAIN}/"

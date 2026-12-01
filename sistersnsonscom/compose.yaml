@@ -1,9 +1,8 @@
----
 name: sistersnsonscom
 services:
   sistersnsonscom:
-    image: git.holmlab.org/shady/sistersnsonscom:0.0.04
-    container_name: sistersnsonscom
+    image: git.holmlab.org/shady/sistersnsonscom:0.0.4
+    container_name: sistersnsonscom-${COLOR}
     environment:
       - TZ=America/New_York
       - NO_PROXY=localhost

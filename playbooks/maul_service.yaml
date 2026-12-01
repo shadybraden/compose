@@ -23,9 +23,8 @@
     INFISICAL_ENVIRONMENT: "{{ lookup('ansible.builtin.env', 'INFISICAL_ENVIRONMENT', default='prod') }}"
     infisical_shared_path: "/"
     infisical_path: "/{{ service }}"
-    # Services deployed by <service>/deploy-bluegreen.sh instead of a single compose up.
-    bluegreen_services:
-      - shadybradencom
+    # A service is blue/green when its folder has a live.yaml. See files/bluegreen-deploy.sh.
+    bluegreen: "{{ lookup('ansible.builtin.fileglob', service_dir ~ '/live.yaml') | length > 0 }}"
 
   tasks:
     - name: Export service secrets from Infisical on the runner
@@ -206,10 +205,17 @@
         state: absent
       loop: "{{ missing_images }}"
 
+    - name: Copy blue/green deploy script
+      ansible.builtin.copy:
+        src: bluegreen-deploy.sh
+        dest: ~/config_storage/bluegreen-deploy.sh
+        mode: "0755"
+      when: bluegreen
+
     - name: Deploy with podman compose
       ansible.builtin.shell: XDG_RUNTIME_DIR=/run/user/$(id -u) podman compose -f {{ remote_dir }}/compose.yaml up -d
-      when: service not in bluegreen_services
+      when: not bluegreen
 
     - name: Deploy blue/green
-      ansible.builtin.shell: bash {{ remote_dir }}/deploy-bluegreen.sh
-      when: service in bluegreen_services
+      ansible.builtin.shell: bash ~/config_storage/bluegreen-deploy.sh {{ remote_dir }}
+      when: bluegreen

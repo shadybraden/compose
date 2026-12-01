@@ -1,5 +1,5 @@
 ---
-# Applied only to the live color by deploy-bluegreen.sh (compose.yaml -f live.yaml).
+# Applied only to the live color by bluegreen-deploy.sh (compose.yaml -f live.yaml).
 services:
   shadybradencom:
     labels:

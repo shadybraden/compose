@@ -123,7 +123,7 @@ Jobs, in order:
    - Push: every service directory in `MAUL_SERVICES` that has any changed file under it (for example, a change to `socket-proxy-podman/dozzle-haproxy.cfg.template` deploys `socket-proxy-podman`). Root-level files are ignored.
 4. **Maul-Services**: needs Detect, runs only when Detect found something. Runs `playbooks/maul_service.yaml -e service=<name>` for each.
 
-**`MAUL_SERVICES` is the list of main podman containers.** Currently: `socket-proxy-podman chhoto-url traefik-podman tinyauth-podman homepage-podman dozzle-podman shadybradencom mealie-podman jetlag immich-podman umami crafty-podman jellyfin-podman trek-podman weather filebrowser-mcc nextcloud-mcc fluxer ntfy-podman`. Adding a service means adding its directory name to `MAUL_SERVICES` and to the `options` list of the `service` input. Both places must match.
+**`MAUL_SERVICES` is the list of main podman containers.** Currently: `socket-proxy-podman chhoto-url traefik-podman tinyauth-podman homepage-podman dozzle-podman shadybradencom sistersnsonscom mealie-podman jetlag immich-podman umami crafty-podman jellyfin-podman trek-podman weather filebrowser-mcc nextcloud-mcc fluxer ntfy-podman`. Adding a service means adding its directory name to `MAUL_SERVICES` and to the `options` list of the `service` input. Both places must match.
 
 Failure notifications go to ntfy via `NTFY_TOPIC`. `playbooks/maul.yaml` also compares maul's `VERSION` from `/etc/os-release` with the `metal` release in the Fedora CoreOS stable stream (`builds.coreos.fedoraproject.org/streams/stable.json`, x86_64) and posts to ntfy when they differ. The check runs on the runner, not maul.
 
@@ -136,14 +136,16 @@ For each service name, the runner:
 3. Logs in to Infisical with `INFISICAL_MAUL_*` secrets and exports two paths: the shared root `/` (for example `DOMAIN`) and `/<service>`. Service values override shared ones. If the service folder doesn't exist in Infisical, the service export is skipped and only `/` is used. Writes the result to `<service>/.env` with mode `0600`.
 4. Copies the whole `<service>/` folder to `~/config_storage/<service>/` on maul.
 5. Creates per-service state directories where needed (`traefik-podman`: `acme.json` `0600` and `logs`; `homepage-podman`: `logs` `0777`; `dozzle-podman`: `data` `0777`; `nextcloud-mcc`: its bind-mount folders under `~/config_storage/nextcloud-mcc/` are created only if missing, `apache` at `0777`. Existing folders are never re-moded, because the nextcloud container chowns its folders to subuids, and maul can't chmod them).
-6. Runs `XDG_RUNTIME_DIR=/run/user/$(id -u) podman compose -f ~/config_storage/<service>/compose.yaml up -d`. Services in `bluegreen_services` (`maul_service.yaml` vars) run `bash ~/config_storage/<service>/deploy-bluegreen.sh` instead.
+6. Runs `XDG_RUNTIME_DIR=/run/user/$(id -u) podman compose -f ~/config_storage/<service>/compose.yaml up -d`. A service with a `live.yaml` is blue/green instead (see below).
 
-Blue/green services (currently `shadybradencom`):
+Blue/green services are any service folder that has a `live.yaml`. The runner copies `playbooks/files/bluegreen-deploy.sh` to `~/config_storage/bluegreen-deploy.sh` and runs `bash ~/config_storage/bluegreen-deploy.sh ~/config_storage/<service>`. The script is shared by all of them. Services currently on it: `shadybradencom`, `sistersnsonscom`.
 
-- `compose.yaml` defines one service with `container_name: <service>-${COLOR}`. It has no Traefik or homepage labels.
-- `live.yaml` holds the Traefik and homepage labels. Only the live color gets it, so Traefik routes to one container.
-- `deploy-bluegreen.sh` finds the live color by its `traefik.enable=true` label. It deploys the idle color, waits for `curl localhost:8088` to pass, then recreates the idle color with `live.yaml`. It recreates the old live color without labels, so it keeps running as a standby for rollback. A failed health check stops the new color and leaves the live one alone.
-- Before the first cutover, the script removed the old single `shadybradencom` container.
+- `compose.yaml` defines one service with `container_name: <name>-${COLOR}` and a `healthcheck`. It has no Traefik or homepage labels.
+- `live.yaml` holds the Traefik and homepage labels. Only the live color gets it, so Traefik routes to one container. Its router and service names should be unique across services.
+- Each color runs as compose project `<service>-<color>`, where `<service>` is the folder name. The script finds containers by the `com.docker.compose.project` label, not by container name.
+- The live color is the one with a `traefik.enable=true` label. The script deploys the idle color, runs `podman healthcheck run` on its containers (up to 60s), then recreates the idle color with `live.yaml`. It recreates the old live color without labels, so it keeps running as a standby for rollback. A failed health check stops the new color and leaves the live one alone.
+
+To add a blue/green service: create `<service>/compose.yaml` and `<service>/live.yaml` as above, then add it to `MAUL_SERVICES` and the `service` input options in `.forgejo/workflows/maul.yaml`. `DOMAIN` comes from the shared `/` Infisical path, so `live.yaml` gets the same `${DOMAIN}` as every other service.
 
 Notes:
 

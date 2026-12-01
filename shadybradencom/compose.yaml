@@ -1,5 +1,5 @@
 ---
-# Blue/green: deploy-bluegreen.sh runs this file once per color (COLOR=blue or COLOR=green),
+# Blue/green: playbooks/files/bluegreen-deploy.sh runs this file once per color (COLOR=blue or COLOR=green),
 # each as its own compose project. Only the live color also gets live.yaml, which holds the
 # Traefik and homepage labels. Traefik ignores the idle color because it has no traefik.enable label.
 name: shadybradencom
