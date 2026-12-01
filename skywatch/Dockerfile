@@ -4,6 +4,8 @@ ARG PYTHON_VERSION=3.14.7
 ARG ALPINE_VERSION=3.23
 FROM python:${PYTHON_VERSION}-alpine${ALPINE_VERSION}
 
+RUN apk upgrade --no-cache
+
 ENV TZ="America/New_York"
 
 WORKDIR /app
