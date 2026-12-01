@@ -5,8 +5,6 @@ on:
     branches: [main]
     paths:
       - 'playbooks/mck-podman.yaml'
-      - 'weather/compose.yaml'
-      - 'immich-public/podman.yaml'
   workflow_dispatch:
     inputs:
       command:
