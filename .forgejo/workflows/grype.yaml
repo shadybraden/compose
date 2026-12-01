@@ -1,7 +1,7 @@
 name: Grype scan
 
 on:
-  #pull_request:
+  pull_request:
   workflow_dispatch:
 
 jobs:
@@ -54,6 +54,10 @@ jobs:
           HIGH_COUNT=0
           while IFS= read -r image; do
             [ -n "$image" ] || continue
+            case "$image" in
+              git.holmlab.org/*) ;;
+              *) echo "Skipping $image: not on git.holmlab.org"; continue ;;
+            esac
             echo "Scanning $image"
             grype "registry:$image" --by-cve --only-fixed -o json > "$REPORT"
 
