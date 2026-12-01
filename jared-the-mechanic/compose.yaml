@@ -6,7 +6,6 @@ name: jared-the-mechanic
 services:
   jared-the-mechanic:
     image: git.holmlab.org/shady/jared-the-mechanic:0.0.3
-    container_name: jared-the-mechanic-${COLOR}
     environment:
       - TZ=America/New_York
       - NO_PROXY=localhost
