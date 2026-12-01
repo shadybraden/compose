@@ -5,7 +5,8 @@ RUN CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o /out/egress . \
  && CGO_ENABLED=0 go test ./...
 
 FROM docker.io/library/alpine:3.24
-RUN apk add --no-cache iptables
+RUN apk upgrade --no-cache \
+ && apk add --no-cache iptables
 COPY --from=build /out/egress /usr/local/bin/egress
 COPY entrypoint.sh /entrypoint.sh
 ENTRYPOINT ["sh", "/entrypoint.sh"]
