@@ -1,7 +1,7 @@
 # renovate: datasource=docker depName=python versioning=semver
 ARG PYTHON_VERSION=3.15.2
 # renovate: datasource=docker depName=alpine
-ARG ALPINE_VERSION=3.23
+ARG ALPINE_VERSION=3.24
 FROM python:${PYTHON_VERSION}-alpine${ALPINE_VERSION}
 
 RUN apk upgrade --no-cache
