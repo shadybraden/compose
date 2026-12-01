@@ -100,7 +100,7 @@ jobs:
         run: |
           curl -X POST https://ntfy.holmlab.org/${{ secrets.NTFY_TOPIC }} \
             -H "Title: ‼️ Actions failed" \
-            -H "Priority: low" \
+            -H "Priority: default" \
             -d "Workflow '${{ github.workflow }}' failed"
 
   Configure-User-Maul:
@@ -133,7 +133,7 @@ jobs:
         run: |
           curl -X POST https://ntfy.holmlab.org/${{ secrets.NTFY_TOPIC }} \
             -H "Title: ‼️ Actions failed" \
-            -H "Priority: low" \
+            -H "Priority: default" \
             -d "Workflow '${{ github.workflow }}' failed"
 
   Maul-Services:
@@ -173,5 +173,5 @@ jobs:
         run: |
           curl -X POST https://ntfy.holmlab.org/${{ secrets.NTFY_TOPIC }} \
             -H "Title: ‼️ Actions failed" \
-            -H "Priority: low" \
+            -H "Priority: default" \
             -d "Workflow '${{ github.workflow }}' failed"
