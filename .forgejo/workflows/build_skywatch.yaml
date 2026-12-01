@@ -1,7 +1,7 @@
 name: Build skywatch image
 
 concurrency:
-  group: skywatch
+  group: maul-deploy
   cancel-in-progress: false
 
 on:
