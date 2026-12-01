@@ -12,6 +12,8 @@ services:
           cpus: '2.0'
           memory: 8G
     privileged: 'true'
+    dns:
+      - 10.1.1.1
 
   runner:
     image: 'data.forgejo.org/forgejo/runner:13.3.0'
@@ -35,3 +37,5 @@ services:
           memory: 8G
     links:
       - docker-in-docker
+    dns:
+      - 10.1.1.1
