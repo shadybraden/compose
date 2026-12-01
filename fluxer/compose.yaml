@@ -1,12 +1,10 @@
 name: fluxer
 services:
   fluxer:
-    image: ghcr.io/fluxerapp/fluxer:2026.1130.3209
+    image: ghcr.io/fluxerapp/fluxer:2026.1201.31153
     container_name: fluxer
-    restart: "unless-stopped"
-    stop_grace_period: 130s  # the bundled PostgreSQL needs this long to shut down cleanly
-    # Container user 65532 maps to maul's own UID, so the bind-mounted data folder is writable without chown
-    userns_mode: "keep-id:uid=65532,gid=65532"
+    volumes:
+      - ${HOME}/config_storage/fluxer/data:/var/lib/fluxer:Z
     environment:
       FLUXER_INSTALL_METHOD: compose
       FLUXER_DOMAIN: chat.${DOMAIN}
@@ -22,21 +20,12 @@ services:
       TZ: America/New_York
       NO_PROXY: localhost,127.0.0.1,10.89.0.0/24,10.90.0.0/24,ntfy.holmlab.org
       no_proxy: localhost,127.0.0.1,10.89.0.0/24,10.90.0.0/24,ntfy.holmlab.org
-    volumes:
-      - ${HOME}/config_storage/fluxer/data:/var/lib/fluxer:Z
     ports:
-      - "7881:7881"        # voice and video, TCP
-      - "7882:7882/udp"    # voice and video, UDP
+      - '0.0.0.0:7881:7881'        # voice and video, TCP
+      - '0.0.0.0:7882:7882/udp'    # voice and video, UDP
     networks:
       - intranet
-    read_only: true
-    tmpfs:
-      - /tmp:size=512m,mode=1777
-      - /run:size=64m,mode=755
-    cap_drop:
-      - ALL
-    security_opt:
-      - no-new-privileges:true
+    restart: "unless-stopped"
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.fluxer-secure.entrypoints=https"
@@ -49,6 +38,17 @@ services:
       - "homepage.name=Fluxer"
       - "homepage.icon=/images/fluxer.png"
       - "homepage.href=https://chat.${DOMAIN}/"
+    cap_drop:
+      - ALL
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    stop_grace_period: 130s  # the bundled PostgreSQL needs this long to shut down cleanly
+    tmpfs:
+      - /tmp:size=512m,mode=1777
+      - /run:size=64m,mode=755
+    # Container user 65532 maps to maul's own UID, so the bind-mounted data folder is writable without chown
+    userns_mode: "keep-id:uid=65532,gid=65532"
 
 networks:
   intranet:
