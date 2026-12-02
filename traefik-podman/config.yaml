@@ -10,13 +10,6 @@ http:
     crafty-transport:
       insecureSkipVerify: true
   middlewares:
-    real-ip:  # not attached to any router yet. Peer-based only: no trusted forwarders, no Cloudflare fetch
-      plugin:
-        traefik-real-ip:
-          scopedTrust: true
-          trustCloudFlare: false
-          xForwardedForMode: replace
-          logLevel: info
     default-security-headers:
       headers:
         customBrowserXSSValue: 0                            # X-XSS-Protection=1; mode=block
