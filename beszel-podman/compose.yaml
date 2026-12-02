@@ -27,7 +27,7 @@ services:
       - "traefik.http.routers.beszel-secure.service=beszel"
       - "traefik.http.services.beszel.loadbalancer.server.port=8090"  # port of the service.
       - "traefik.docker.network=intranet-backend"
-      - "homepage.group=Infrastructure"
+      - "homepage.group=Other"
       - "homepage.name=beszel"
       - "homepage.icon=/images/beszel.png"
       - "homepage.href=https://beszel.${DOMAIN}/"
