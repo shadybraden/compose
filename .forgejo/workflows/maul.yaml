@@ -37,6 +37,7 @@ on:
           - nextcloud-mcc
           - fluxer
           - ntfy-podman
+          - beszel-podman
   push:
     branches: [main]
     paths-ignore:
@@ -49,7 +50,7 @@ jobs:
       services: ${{ steps.services.outputs.services }}
     env:
       # Service directories that deploy to maul. Add a name here to enable it.
-      MAUL_SERVICES: "socket-proxy-podman chhoto-url traefik-podman tinyauth-podman homepage-podman dozzle-podman shadybradencom sistersnsonscom jared-the-mechanic mealie-podman jetlag immich-podman umami crafty-podman jellyfin-podman trek-podman weather filebrowser-podman nextcloud-mcc fluxer ntfy-podman"
+      MAUL_SERVICES: "socket-proxy-podman chhoto-url traefik-podman tinyauth-podman homepage-podman dozzle-podman shadybradencom sistersnsonscom jared-the-mechanic mealie-podman jetlag immich-podman umami crafty-podman jellyfin-podman trek-podman weather filebrowser-podman nextcloud-mcc fluxer ntfy-podman beszel-podman"
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
