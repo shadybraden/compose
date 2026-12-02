@@ -32,6 +32,10 @@ providers:
     exposedByDefault: false
   file:
     filename: /etc/traefik/config.yaml # example provided gives A+ rating https://www.ssllabs.com/ssltest/
+experimental:
+  localPlugins:  # vendored under ./plugins-local (maul can't reach plugins.traefik.io or github.com)
+    traefik-real-ip:
+      moduleName: github.com/zekihan/traefik-real-ip
 certificatesResolvers:
   cloudflare:
     acme:

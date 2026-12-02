@@ -9,6 +9,7 @@ services:
       - ./acme.json:/acme.json:Z
       - ./traefik.yaml:/etc/traefik/traefik.yaml:ro,Z  # "static" config
       - ./config.yaml:/etc/traefik/config.yaml:ro,Z  # "dynamic" config
+      - ./plugins-local:/plugins-local:ro,Z  # local plugin source (traefik-real-ip)
     environment:
       TZ: America/New_York
       NO_PROXY: "localhost,127.0.0.1,tinyauth,socket-proxy,10.89.0.0/24,10.90.0.0/24,.shadybraden.com,shadybraden.com"
