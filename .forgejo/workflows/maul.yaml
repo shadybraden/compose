@@ -16,29 +16,29 @@ on:
         default: none
         options:
           - none
-          - socket-proxy-podman
+          - beszel-agent-podman
+          - beszel-podman
           - chhoto-url
-          - traefik-podman
-          - homepage-podman
+          - crafty-podman
           - dozzle-podman
+          - filebrowser-podman
+          - fluxer
+          - homepage-podman
+          - immich-podman
+          - jared-the-mechanic
+          - jellyfin-podman
+          - jetlag
+          - mealie-podman
+          - nextcloud-mcc
+          - ntfy-podman
           - shadybradencom
           - sistersnsonscom
-          - jared-the-mechanic
+          - socket-proxy-podman
           - tinyauth-podman
-          - mealie-podman
-          - jetlag
-          - immich-podman
-          - umami
-          - crafty-podman
-          - jellyfin-podman
+          - traefik-podman
           - trek-podman
+          - umami
           - weather
-          - filebrowser-podman
-          - nextcloud-mcc
-          - fluxer
-          - ntfy-podman
-          - beszel-podman
-          - beszel-agent-podman
   push:
     branches: [main]
     paths-ignore:
