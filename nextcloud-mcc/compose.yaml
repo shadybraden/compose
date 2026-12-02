@@ -2,7 +2,7 @@
 name: nextcloud-mcc
 services:
   nextcloud-aio-apache:
-    image: ghcr.io/nextcloud-releases/aio-apache:20261119_161514
+    image: ghcr.io/nextcloud-releases/aio-apache:20261202_125732
     container_name: nextcloud-aio-apache
     depends_on:
       nextcloud-aio-eurooffice:
@@ -62,7 +62,7 @@ services:
       - /home/www-data:size=16m,mode=1777
 
   nextcloud-aio-database:
-    image: ghcr.io/nextcloud-releases/aio-postgresql:20261119_161514
+    image: ghcr.io/nextcloud-releases/aio-postgresql:20261202_125732
     container_name: nextcloud-aio-database
     volumes:
       - ${HOME}/config_storage/nextcloud-mcc/database:/var/lib/postgresql/data:Z
@@ -99,7 +99,7 @@ services:
     userns_mode: keep-id:uid=999,gid=999 # postgres runs as 999, maps maul to it so the bind mount is writable
 
   nextcloud-aio-eurooffice:
-    image: ghcr.io/nextcloud-releases/aio-eurooffice:20261119_161514
+    image: ghcr.io/nextcloud-releases/aio-eurooffice:20261202_125732
     container_name: nextcloud-aio-eurooffice
     volumes:
       - ${HOME}/config_storage/nextcloud-mcc/eurooffice:/var/lib/euro-office:Z
@@ -139,7 +139,7 @@ services:
       - no-new-privileges:true  # helps to increase security
 
   nextcloud-aio-nextcloud:
-    image: ghcr.io/nextcloud-releases/aio-nextcloud:20261119_161514
+    image: ghcr.io/nextcloud-releases/aio-nextcloud:20261202_125732
     container_name: nextcloud-aio-nextcloud
     depends_on:
       nextcloud-aio-database:
@@ -212,7 +212,7 @@ services:
     userns_mode: keep-id:uid=33,gid=33 # the installer writes as uid 33, maps maul to it so the bind mounts are writable
 
   nextcloud-aio-notify-push:
-    image: ghcr.io/nextcloud-releases/aio-notify-push:20261119_161514
+    image: ghcr.io/nextcloud-releases/aio-notify-push:20261202_125732
     container_name: nextcloud-aio-notify-push
     depends_on:
       nextcloud-aio-nextcloud:
@@ -248,7 +248,7 @@ services:
       - /tmp:size=64m,mode=1777
 
   nextcloud-aio-redis:
-    image: ghcr.io/nextcloud-releases/aio-redis:20261119_161514
+    image: ghcr.io/nextcloud-releases/aio-redis:20261202_125732
     container_name: nextcloud-aio-redis
     volumes:
       - ${HOME}/config_storage/nextcloud-mcc/redis:/data:Z
