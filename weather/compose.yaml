@@ -22,10 +22,6 @@ services:
         max-size: 10m
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.weather.entrypoints=http"
-      - "traefik.http.routers.weather.rule=Host(`weather.${DOMAIN}`)"
-      - "traefik.http.middlewares.weather-https-redirect.redirectscheme.scheme=https"
-      - "traefik.http.routers.weather.middlewares=weather-https-redirect"
       - "traefik.http.routers.weather-secure.entrypoints=https"
       - "traefik.http.routers.weather-secure.rule=Host(`weather.${DOMAIN}`)"
       - "traefik.http.routers.weather-secure.tls=true"
