@@ -52,6 +52,7 @@ certificatesResolvers:
 global:
   checkNewVersion: false
   sendAnonymousUsage: false
+  aliasHeadersStrategy: delete  # drop headers like X_Auth_User that backends would read as X-Auth-User (applies to https and traefik entrypoints)
 
 log:
   level: "INFO"
