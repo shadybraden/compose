@@ -9,10 +9,11 @@ services:
     environment:
       TZ: America/New_York
       APP_URL: https://beszel.${DOMAIN}
-      NO_PROXY: "localhost,127.0.0.1"
-      no_proxy: "localhost,127.0.0.1"
+      NO_PROXY: "localhost,127.0.0.1,socket-proxy"
+      no_proxy: "localhost,127.0.0.1,socket-proxy"
     networks:
       - intranet-backend  # no egress; agents must be reachable on the LAN if added
+      - docker-socket-read  # socket-proxy-podman, read-only container API
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "/beszel", "health", "--url", "http://localhost:8090"]
@@ -26,6 +27,10 @@ services:
       - "traefik.http.routers.beszel-secure.tls=true"
       - "traefik.http.routers.beszel-secure.service=beszel"
       - "traefik.http.services.beszel.loadbalancer.server.port=8090"  # port of the service.
+      - "traefik.http.middlewares.beszel-tinyauth.forwardauth.address=http://tinyauth:3000/api/auth/traefik"
+      - "traefik.http.middlewares.beszel-tinyauth.forwardauth.trustforwardheader=false"
+      - "traefik.http.middlewares.beszel-tinyauth.forwardauth.maxresponsebodysize=1048576"  # 1 MiB
+      - "traefik.http.routers.beszel-secure.middlewares=beszel-tinyauth"
       - "traefik.docker.network=intranet-backend"
       - "homepage.group=Other"
       - "homepage.name=beszel"
@@ -42,4 +47,6 @@ services:
 
 networks:
   intranet-backend:
+    external: true
+  docker-socket-read:  # docker network create --internal docker-socket-read (no egress)
     external: true

@@ -19,7 +19,7 @@ A compose-based homelab. Two deployment targets share the repo:
 - **Networks:**
   - `intranet`: `10.89.0.0/24`, external, created by `playbooks/maul.yaml`.
   - `intranet-backend`: `10.90.0.0/24`, internal (no egress), created by `playbooks/maul.yaml`.
-  - `docker-socket-read`: internal, subnet left to podman (`podman network inspect docker-socket-read` shows it). Only `socket-proxy` and its clients (`traefik-podman`, `homepage-podman`).
+  - `docker-socket-read`: internal, subnet left to podman (`podman network inspect docker-socket-read` shows it). Only `socket-proxy` and its clients (`traefik-podman`, `homepage-podman`, `beszel-podman`).
   - `docker-socket-control`: internal, subnet left to podman. Only `dozzle-socket-proxy` and `dozzle-podman`.
   - `nextcloud-aio`: internal, subnet left to podman. Only the `nextcloud-mcc` containers. `nextcloud-aio-apache` is also on `intranet-backend` so Traefik can reach it.
   - Traefik is on both. Backend containers that Traefik should route to are on `intranet-backend` and set `traefik.docker.network=intranet-backend`.
