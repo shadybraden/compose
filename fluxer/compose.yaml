@@ -1,7 +1,7 @@
 name: fluxer
 services:
   fluxer:
-    image: ghcr.io/fluxerapp/fluxer:2026.1202.31817
+    image: ghcr.io/fluxerapp/fluxer:2026.1202.183052
     container_name: fluxer
     volumes:
       - ${HOME}/config_storage/fluxer/data:/var/lib/fluxer:Z
