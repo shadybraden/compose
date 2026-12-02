@@ -9,11 +9,10 @@ services:
     environment:
       TZ: America/New_York
       APP_URL: https://beszel.${DOMAIN}
-      NO_PROXY: "localhost,127.0.0.1,socket-proxy"
-      no_proxy: "localhost,127.0.0.1,socket-proxy"
+      NO_PROXY: "localhost,127.0.0.1,beszel-agent"
+      no_proxy: "localhost,127.0.0.1,beszel-agent"
     networks:
-      - intranet-backend  # no egress; agents must be reachable on the LAN if added
-      - docker-socket-read  # socket-proxy-podman, read-only container API
+      - intranet-backend  # no egress; reaches beszel-agent-podman over SSH
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "/beszel", "health", "--url", "http://localhost:8090"]
@@ -47,6 +46,4 @@ services:
 
 networks:
   intranet-backend:
-    external: true
-  docker-socket-read:  # docker network create --internal docker-socket-read (no egress)
     external: true
