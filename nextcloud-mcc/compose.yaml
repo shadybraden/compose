@@ -198,6 +198,8 @@ services:
     networks:
       - nextcloud-aio
       - intranet
+    extra_hosts:
+      - "apps.nextcloud.com:127.0.0.1"
     restart: "unless-stopped"
     healthcheck:
       test: /healthcheck.sh
