@@ -484,7 +484,7 @@
     },
     {
       "id": 9,
-      "type": "logs",
+      "type": "table",
       "title": "Access log",
       "datasource": {
         "type": "loki",
@@ -496,6 +496,48 @@
         "x": 0,
         "y": 22
       },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          },
+          "mappings": []
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "router"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "shadybradencom-secure@docker": {
+                        "color": "orange",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
       "targets": [
         {
           "refId": "A",
@@ -503,16 +545,41 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "{job=\"traefik-access\"} !~ `${hide_local}` | regexp `^(?P<client_ip>\\S+) `",
+          "expr": "{job=\"traefik-access\"} !~ `${hide_local}` | regexp `^(?P<client_ip>\\S+) ` | regexp `\"[A-Z]+ (?P<path>[^ ?\"]+)`",
           "queryType": "range",
           "editorMode": "code"
         }
       ],
+      "transformations": [
+        {
+          "id": "labelsToFields",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Line": true,
+              "job": true
+            },
+            "renameByName": {
+              "client_ip": "client IP",
+              "router": "router",
+              "status": "status",
+              "path": "path"
+            }
+          }
+        }
+      ],
       "options": {
-        "showTime": false,
-        "wrapLogMessage": false,
-        "sortOrder": "Descending",
-        "enableLogDetails": true
+        "showHeader": true,
+        "cellHeight": "sm",
+        "sortBy": [
+          {
+            "displayName": "Time",
+            "desc": true
+          }
+        ]
       }
     },
     {
