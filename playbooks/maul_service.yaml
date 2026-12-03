@@ -216,15 +216,6 @@
         state: absent
       loop: "{{ missing_images }}"
 
-    - name: Seed crowdsec config from the image on first deploy
-      ansible.builtin.shell: >-
-        test -f {{ remote_dir }}/config/config.yaml ||
-        { cid=$(podman create {{ compose.services.crowdsec.image }}) &&
-        podman cp "$cid:/etc/crowdsec/." {{ remote_dir }}/config/ &&
-        podman rm "$cid"; }
-      changed_when: false
-      when: service == 'crowdsec'
-
     - name: Copy blue/green deploy script
       ansible.builtin.copy:
         src: bluegreen-deploy.sh
