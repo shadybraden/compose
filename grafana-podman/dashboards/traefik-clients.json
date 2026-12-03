@@ -509,7 +509,7 @@
         }
       ],
       "options": {
-        "showTime": true,
+        "showTime": false,
         "wrapLogMessage": false,
         "sortOrder": "Descending",
         "enableLogDetails": true
