@@ -84,7 +84,7 @@ services:
     userns_mode: keep-id:uid=472,gid=472  # the image runs as grafana (472), and the data dir stays owned by maul
 
   loki:
-    image: grafana/loki:3.5.0
+    image: grafana/loki:3.7.11
     container_name: loki
     volumes:
       - ./loki.yaml:/etc/loki/loki.yaml:ro,Z
