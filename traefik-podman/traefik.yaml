@@ -18,7 +18,7 @@ entryPoints:
     forwardedHeaders:
       insecure: false
   metrics:
-    address: "10.91.0.2:8080"  # traefik's static address on the metrics network. Not reachable from intranet or intranet-backend
+    address: "10.96.0.2:8080"  # traefik's static address on the metrics network. Not reachable from intranet or intranet-backend
     # http:
     #  middlewares: # uncomment if using CrowdSec - see my video
     #    - crowdsec-bouncer@file

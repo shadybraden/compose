@@ -54,7 +54,7 @@
     - name: Create metrics network (Prometheus and traefik metrics, no egress)
       containers.podman.podman_network:
         name: metrics
-        subnet: 10.91.0.0/24
+        subnet: 10.96.0.0/24
         internal: true
         state: present
 

@@ -12,7 +12,7 @@ services:
       NO_PROXY: "localhost,127.0.0.1,traefik"
       no_proxy: "localhost,127.0.0.1,traefik"
     networks:
-      - metrics  # only traefik's metrics entrypoint (10.91.0.2:8080) is reachable from here
+      - metrics  # only traefik's metrics entrypoint (10.96.0.2:8080) is reachable from here
     command:
       - --config.file=/etc/prometheus/prometheus.yml
       - --storage.tsdb.path=/prometheus
@@ -84,5 +84,5 @@ services:
 networks:
   intranet-backend:  # docker network create --internal intranet-backend (no egress)
     external: true
-  metrics:  # created by playbooks/maul.yaml, 10.91.0.0/24 (no egress)
+  metrics:  # created by playbooks/maul.yaml, 10.96.0.0/24 (no egress)
     external: true
