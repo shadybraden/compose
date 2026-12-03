@@ -8,7 +8,7 @@ entryPoints:
     address: ":8443"
     proxyProtocol:
       trustedIPs:
-        - "CHANGE_ME"  # the peer address Traefik sees from haproxy. Traefik won't start until this is a real IP
+        - "127.0.0.1"  # the peer address Traefik sees from haproxy. Traefik won't start until this is a real IP
     http:
       middlewares:
         - default-security-headers@file
