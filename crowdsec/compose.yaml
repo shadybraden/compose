@@ -7,8 +7,8 @@ services:
       TZ: America/New_York
       COLLECTIONS: "crowdsecurity/traefik"
       BOUNCER_KEY_traefik: ${BOUNCER_KEY_traefik}  # the traefik-podman bouncer plugin uses this key to read decisions from LAPI
-      NO_PROXY: "localhost,127.0.0.1"
-      no_proxy: "localhost,127.0.0.1"
+      NO_PROXY: "localhost,127.0.0.1,0.0.0.0,crowdsec"  # 0.0.0.0 is LAPI's default bind, which the local agent logs in to
+      no_proxy: "localhost,127.0.0.1,0.0.0.0,crowdsec"
     volumes:
       - ./acquis.yaml:/etc/crowdsec/acquis.yaml:ro,Z
       - ${HOME}/config_storage/traefik-podman/logs:/var/log/traefik:ro,z  # read-only. traefik is the only writer. :z shares the label with traefik-podman
