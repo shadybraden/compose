@@ -545,7 +545,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "{job=\"traefik-access\"} !~ `${hide_local}` | regexp `^(?P<client_ip>\\S+) \\S+ \\S+ \\[[^\\]]+\\] \"(?P<request>[^\"]*)\" \\d{3} (?P<size>\\S+) \"[^\"]*\" \"(?P<user_agent>[^\"]*)\" \\d+ \"[^\"]*\" \"(?P<destination>[^\"]*)\" (?P<duration>\\S+)\\s*$` | label_format router=`{{ regexReplaceAll \"(-secure)?@.*$\" .router \"\" }}`",
+          "expr": "{job=\"traefik-access\"} !~ `${hide_local}` | regexp `^(?P<client_ip>\\S+) \\S+ \\S+ \\[[^\\]]+\\] \"(?P<request>[^\"]*)\" \\d{3} (?P<size>\\S+) \"(?P<referer>[^\"]*)\" \"(?P<user_agent>[^\"]*)\" \\d+ \"[^\"]*\" \"(?P<destination>[^\"]*)\" (?P<duration>\\S+)\\s*$` | label_format router=`{{ regexReplaceAll \"(-secure)?@.*$\" .router \"\" }}`",
           "queryType": "range",
           "editorMode": "code"
         }
@@ -571,12 +571,14 @@
               "user_agent": 5,
               "router": 6,
               "destination": 7,
-              "duration": 8
+              "duration": 8,
+              "referer": 9
             },
             "renameByName": {
               "client_ip": "client IP",
               "request": "request",
               "size": "bytes",
+              "referer": "referer",
               "user_agent": "user agent",
               "destination": "destination",
               "duration": "time"
