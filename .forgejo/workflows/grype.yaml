@@ -63,6 +63,10 @@ jobs:
               done
               case "$old" in scratch) old= ;; esac
               case "$old" in *'$'*) old= ;; esac
+              if ! allowed "$old" || ! allowed "$new"; then
+                echo "Skipping $file: $old -> $new (not on git.holmlab.org)" >&2
+                continue
+              fi
               printf '%s|%s|%s\n' "$file" "$old" "$new" >> "$PAIRS"
             done
           done
@@ -82,22 +86,20 @@ jobs:
           RANK='BEGIN { r["Critical"]=0; r["High"]=1; r["Medium"]=2; r["Low"]=3 }
             { print ((($3 in r) ? r[$3] : 9) "\t" $0) }'
 
+          if [ ! -s "$PAIRS" ]; then
+            echo "No scannable container image changes found. Skipping comment."
+            exit 0
+          fi
+
           {
             echo "## Grype CVE diff"
             echo
-            if [ ! -s "$PAIRS" ]; then
-              echo "No container image changes found in compose files."
-            fi
           } > "$BODY"
 
           KEV_FOUND=0
           n=0
           while IFS='|' read -r file old new; do
             n=$((n + 1))
-            if ! allowed "$old" || ! allowed "$new"; then
-              echo "Skipping $file: $old -> $new (not on git.holmlab.org)" >&2
-              continue
-            fi
             scan "$old" "$WORK/old$n.tsv"
             scan "$new" "$WORK/new$n.tsv"
 
