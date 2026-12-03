@@ -8,11 +8,11 @@ services:
   haproxy:
     image: docker.io/library/haproxy:3.5-alpine3.24
     container_name: haproxy
-    network_mode: host
     volumes:
       - ./haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro,Z
     environment:
       TZ: America/New_York
+    network_mode: host
     restart: unless-stopped
     cap_drop:
       - ALL
