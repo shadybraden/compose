@@ -14,7 +14,7 @@ entryPoints:
       insecure: true  # trust any peer. Safe only because :8443 is published on 127.0.0.1, so only host processes can reach it
     http:
       middlewares:
-        # - crowdsec-bouncer@docker  # disabled: the plugin didn't load ("middleware does not exist"), which broke every https router. Re-enable once traefik.log shows the plugin loaded
+        - crowdsec-bouncer@docker  # defined in traefik-podman/compose.yaml labels. Runs first, so blocked IPs never reach the other middlewares
         - default-security-headers@file
     forwardedHeaders:
       insecure: false
