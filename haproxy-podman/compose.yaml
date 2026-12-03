@@ -6,13 +6,13 @@ services:
   # Host networking is needed to bind :443 on the host. Port 443 is allowed by
   # net.ipv4.ip_unprivileged_port_start (playbooks/core.yaml).
   haproxy:
-    image: docker.io/library/haproxy:3.4-alpine3.24
+    image: docker.io/library/haproxy:3.5-alpine3.24
     container_name: haproxy
-    network_mode: host
     volumes:
       - ./haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro,Z
     environment:
       TZ: America/New_York
+    network_mode: host
     restart: unless-stopped
     cap_drop:
       - ALL
