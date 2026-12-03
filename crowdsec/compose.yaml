@@ -16,7 +16,7 @@ services:
       - ./config:/etc/crowdsec:Z  # credentials from cscli console enroll and capi register live here. Seed once from the image, see AGENTS.md
     networks:
       - intranet  # egress through squid for CAPI and the hub. traefik-podman reaches LAPI on this network
-    restart: unless-stopped
+    restart: "no"
     healthcheck:
       test: ["CMD", "cscli", "lapi", "status"]  # not "cscli capi status": it logs in to CAPI on every check and can hit the rate limit
       interval: 30s
