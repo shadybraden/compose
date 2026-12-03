@@ -17,6 +17,8 @@ entryPoints:
         - default-security-headers@file
     forwardedHeaders:
       insecure: false
+  traefik:
+    address: ":8081"  # ping only. Not :8080, because the metrics entrypoint binds 10.96.0.9:8080 and a wildcard bind on the same port fails
   metrics:
     address: "10.96.0.9:8080"  # traefik's static address on the metrics network. Not reachable from intranet or intranet-backend
     # http:
