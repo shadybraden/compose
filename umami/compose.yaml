@@ -2,7 +2,7 @@
 name: umami
 services:
   umami:
-    image: ghcr.io/umami-software/umami:3.5.0
+    image: ghcr.io/umami-software/umami:3.5.1
     container_name: umami
     depends_on:
       umami_db:
@@ -39,10 +39,10 @@ services:
       - ALL
     init: true
     read_only: true
-    tmpfs:
-      - /tmp:size=64m,mode=1777
     security_opt:
       - no-new-privileges:true  # helps to increase security
+    tmpfs:
+      - /tmp:size=64m,mode=1777
 
   umami_db:
     image: docker.io/postgres:15.20-alpine3.24  #15.17-alpine3.23  # pinned to 15-alpine https://github.com/umami-software/umami/blob/master/docker-compose.yml
