@@ -228,9 +228,6 @@ services:
   nextcloud-aio-notify-push:
     image: ghcr.io/nextcloud-releases/aio-notify-push:20261202_125732
     container_name: nextcloud-aio-notify-push
-    depends_on:
-      nextcloud-aio-nextcloud:
-        condition: service_started
     volumes:
       - ${HOME}/config_storage/nextcloud-mcc/nextcloud:/var/www/html:ro,z
     environment:
