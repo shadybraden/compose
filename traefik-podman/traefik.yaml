@@ -5,7 +5,10 @@ api:
 ping: {}  # healthcheck endpoint on the internal traefik entrypoint (not published)
 entryPoints:
   https:
-    address: ":443"
+    address: ":8443"
+    proxyProtocol:
+      trustedIPs:
+        - "CHANGE_ME"  # the peer address Traefik sees from haproxy. Traefik won't start until this is a real IP
     http:
       middlewares:
         - default-security-headers@file
