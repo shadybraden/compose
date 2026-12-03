@@ -560,9 +560,9 @@
         {
           "id": "extractFields",
           "options": {
-            "source": "NewField",
+            "source": "Line",
             "format": "regexp",
-            "regExp": "^(?<client_ip>\\S+) \\S+ \\S+ \\[[^\\]]+\\] \"(?<request>[^\"]*)\" \\d{3} (?<size>\\S+) \"(?<referer>[^\"]*)\" \"(?<user_agent>[^\"]*)\" \\d+ \"(?<router>[^\"@]+?)(?:-secure)?@[^\"]*\" \"(?<destination>[^\"]*)\" (?<duration>\\S+)\\s*$",
+            "regExp": "^(?<client_ip>\\S+) \\S+ \\S+ \\[[^\\]]+\\] \"(?<request>[^\"]*)\" (?<status>\\d{3}) (?<size>\\S+) \"(?<referer>[^\"]*)\" \"(?<user_agent>[^\"]*)\" \\d+ \"(?<router>[^\"@]+?)(?:-secure)?@[^\"]*\" \"(?<destination>[^\"]*)\" (?<duration>\\S+)\\s*$",
             "replace": false,
             "keepTime": false
           }
