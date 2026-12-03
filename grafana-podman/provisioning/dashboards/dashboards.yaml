@@ -1,0 +1,10 @@
+apiVersion: 1
+
+providers:
+  - name: traefik
+    folder: Traefik
+    type: file
+    disableDeletion: true
+    allowUiUpdates: false  # change dashboards in git, not in the UI
+    options:
+      path: /etc/grafana/dashboards

@@ -51,6 +51,13 @@
         internal: true
         state: present
 
+    - name: Create metrics network (Prometheus and traefik metrics, no egress)
+      containers.podman.podman_network:
+        name: metrics
+        subnet: 10.91.0.0/24
+        internal: true
+        state: present
+
     - name: Refresh shared repos
       ansible.builtin.include_tasks: tasks/maul_repo.yaml
       loop: "{{ shared_repos }}"
