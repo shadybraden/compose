@@ -551,17 +551,20 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "{job=\"traefik-access\"} !~ `${hide_local}` | regexp `^(?P<client_ip>\\S+) \\S+ \\S+ \\[[^\\]]+\\] \"(?P<request>[^\"]*)\" \\d{3} (?P<size>\\S+) \"(?P<referer>[^\"]*)\" \"(?P<user_agent>[^\"]*)\" \\d+ \"[^\"]*\" \"(?P<destination>[^\"]*)\" (?P<duration>\\S+)\\s*$` | label_format router=`{{ regexReplaceAll \"(-secure)?@.*$\" .router \"\" }}`",
+          "expr": "{job=\"traefik-access\"} !~ `${hide_local}`",
           "queryType": "range",
           "editorMode": "code"
         }
       ],
       "transformations": [
         {
-          "id": "labelsToFields",
+          "id": "extractFields",
           "options": {
-            "mode": "columns",
-            "keepLabels": []
+            "source": "Line",
+            "format": "regexp",
+            "regExp": "^(?<client_ip>\\S+) \\S+ \\S+ \\[[^\\]]+\\] \"(?<request>[^\"]*)\" (?<status>\\d{3}) (?<size>\\S+) \"(?<referer>[^\"]*)\" \"(?<user_agent>[^\"]*)\" \\d+ \"(?<router>[^\"@]+?)(?:-secure)?@[^\"]*\" \"(?<destination>[^\"]*)\" (?<duration>\\S+)\\s*$",
+            "replace": false,
+            "keepTime": false
           }
         },
         {
@@ -570,11 +573,9 @@
             "excludeByName": {
               "Line": true,
               "tsNs": true,
-              "job": true,
-              "filename": true,
-              "service_name": true,
-              "detected_level": true,
-              "labels": true
+              "labels": true,
+              "labelTypes": true,
+              "id": true
             },
             "indexByName": {
               "Time": 0,
