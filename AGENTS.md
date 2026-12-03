@@ -232,6 +232,7 @@ When you add or review a maul service, check for these and report anything that 
 
 - A bind mount to a path that doesn't exist yet is created as a **directory** by podman. Create files like `acme.json` before the container starts.
 - Repos cloned on the runner must be copied, not moved. `.git` is stripped before copying.
+- Shared repos (`~/icons`) are updated in place: new files overwrite, removed files are deleted, and the folder is relabelled `container_file_t` (`chcon`). Don't empty the folder first. Containers that mount it with `:z` still read the files after a refresh, with no `compose down`/`up` needed.
 - Running `podman restart` doesn't pick up a changed compose file. Redeploy through the workflow or `podman compose up -d`.
 - Traefik's docker provider can miss containers that start after it's running. If a router doesn't appear in the dashboard, restart the affected container, then check `/api/http/routers`.
 - Never try to SSH into any of these machines (maul, core, or any other host). Access is not available to agents. Ask the user to run commands on the host instead.

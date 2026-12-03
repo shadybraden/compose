@@ -16,7 +16,7 @@ services:
       - ./custom.css:/app/config/custom.css:ro,Z
       - ./custom.js:/app/config/custom.js:ro,Z
       - ./logs:/app/config/logs:Z  # homepage writes its logs here
-      - ${HOME}/icons:/app/public/images:ro,Z  # shady/icons, refreshed by playbooks/maul.yaml
+      - ${HOME}/icons:/app/public/images:ro,z  # shady/icons, refreshed by playbooks/tasks/maul_repo.yaml (labelled container_file_t)
     environment:
       HOMEPAGE_ALLOWED_HOSTS: services.${DOMAIN}
       HOMEPAGE_VAR_DOMAIN: ${DOMAIN}
