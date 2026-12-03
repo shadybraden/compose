@@ -85,7 +85,7 @@ services:
     userns_mode: keep-id:uid=473,gid=473  # the image runs as alloy (473), and the data dir stays owned by maul
 
   grafana:
-    image: grafana/grafana:13.0.14
+    image: grafana/grafana:13.3.2
     container_name: grafana
     depends_on:
       - prometheus
