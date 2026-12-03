@@ -23,8 +23,8 @@ services:
       - EUROOFFICE_HOST=nextcloud-aio-eurooffice
       - AIO_LOG_LEVEL=warn
       - TZ=America/New_York
-      - NO_PROXY=localhost,127.0.0.1,nextcloud-aio-apache,nextcloud-aio-nextcloud,nextcloud-aio-notify-push,nextcloud-aio-redis,nextcloud-aio-database
-      - no_proxy=localhost,127.0.0.1,nextcloud-aio-apache,nextcloud-aio-nextcloud,nextcloud-aio-notify-push,nextcloud-aio-redis,nextcloud-aio-database
+      - NO_PROXY=localhost,127.0.0.1,nextcloud-aio-apache,nextcloud-aio-nextcloud,nextcloud-aio-notify-push,nextcloud-aio-redis,nextcloud-aio-database,nextcloud-aio-eurooffice
+      - no_proxy=localhost,127.0.0.1,nextcloud-aio-apache,nextcloud-aio-nextcloud,nextcloud-aio-notify-push,nextcloud-aio-redis,nextcloud-aio-database,nextcloud-aio-eurooffice
     networks:
       - intranet-backend
       - nextcloud-aio
@@ -115,6 +115,7 @@ services:
       - no_proxy=localhost,127.0.0.1,nextcloud-aio-apache,nextcloud-aio-nextcloud,nextcloud-aio-notify-push,nextcloud-aio-redis,nextcloud-aio-database,nextcloud-aio-eurooffice
     networks:
       - nextcloud-aio
+      - intranet-backend
     restart: "unless-stopped"
     healthcheck:
       test: /healthcheck.sh
@@ -134,6 +135,14 @@ services:
       - ALL
     expose:
       - '80'
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.eurooffice-secure.entrypoints=https"
+      - "traefik.http.routers.eurooffice-secure.rule=Host(`office.${DOMAIN}`)"
+      - "traefik.http.routers.eurooffice-secure.tls=true"
+      - "traefik.http.routers.eurooffice-secure.service=eurooffice"
+      - "traefik.http.services.eurooffice.loadbalancer.server.port=80"
+      - "traefik.docker.network=intranet-backend"
     init: true
     security_opt:
       - no-new-privileges:true  # helps to increase security
@@ -180,8 +189,8 @@ services:
       - EUROOFFICE_ENABLED=yes
       - EUROOFFICE_HOST=nextcloud-aio-eurooffice
       - EUROOFFICE_SECRET=${EUROOFFICE_SECRET}
-      - NO_PROXY=localhost,127.0.0.1,nextcloud-aio-apache,nextcloud-aio-nextcloud,nextcloud-aio-notify-push,nextcloud-aio-redis,nextcloud-aio-database
-      - no_proxy=localhost,127.0.0.1,nextcloud-aio-apache,nextcloud-aio-nextcloud,nextcloud-aio-notify-push,nextcloud-aio-redis,nextcloud-aio-database
+      - NO_PROXY=localhost,127.0.0.1,nextcloud-aio-apache,nextcloud-aio-nextcloud,nextcloud-aio-notify-push,nextcloud-aio-redis,nextcloud-aio-database,nextcloud-aio-eurooffice
+      - no_proxy=localhost,127.0.0.1,nextcloud-aio-apache,nextcloud-aio-nextcloud,nextcloud-aio-notify-push,nextcloud-aio-redis,nextcloud-aio-database,nextcloud-aio-eurooffice
     networks:
       - nextcloud-aio
     restart: "unless-stopped"
