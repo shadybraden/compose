@@ -123,6 +123,50 @@
         { "refId": "A", "datasource": { "type": "loki", "uid": "loki" }, "expr": "{job=\"traefik-access\"} | regexp `^(?P<client_ip>\\S+) `", "queryType": "range", "editorMode": "code" }
       ],
       "options": { "showTime": true, "wrapLogMessage": false, "sortOrder": "Descending", "enableLogDetails": true }
+    },
+    {
+      "id": 10,
+      "type": "table",
+      "title": "Top paths by router (selected time range)",
+      "datasource": { "type": "loki", "uid": "loki" },
+      "gridPos": { "h": 10, "w": 12, "x": 0, "y": 32 },
+      "targets": [
+        { "refId": "A", "datasource": { "type": "loki", "uid": "loki" }, "expr": "topk(50, sum by (router, path) (count_over_time({job=\"traefik-access\"} | regexp `\"[A-Z]+ (?P<path>[^ ?\"]+)` [$__range])))", "queryType": "instant", "editorMode": "code" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "short", "decimals": 0 }, "overrides": [] },
+      "transformations": [
+        { "id": "organize", "options": { "excludeByName": { "Time": true }, "renameByName": { "Value": "requests", "router": "router", "path": "path" } } },
+        { "id": "sortBy", "options": { "fields": {}, "sort": [{ "field": "requests", "desc": true }] } }
+      ],
+      "options": { "showHeader": true, "cellHeight": "sm" }
+    },
+    {
+      "id": 11,
+      "type": "table",
+      "title": "Top paths getting 4xx / 5xx (selected time range)",
+      "datasource": { "type": "loki", "uid": "loki" },
+      "gridPos": { "h": 10, "w": 12, "x": 12, "y": 32 },
+      "targets": [
+        { "refId": "A", "datasource": { "type": "loki", "uid": "loki" }, "expr": "topk(50, sum by (router, path, status) (count_over_time({job=\"traefik-access\", status=~\"4..|5..\"} | regexp `\"[A-Z]+ (?P<path>[^ ?\"]+)` [$__range])))", "queryType": "instant", "editorMode": "code" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "short", "decimals": 0 }, "overrides": [] },
+      "transformations": [
+        { "id": "organize", "options": { "excludeByName": { "Time": true }, "renameByName": { "Value": "errors", "router": "router", "path": "path", "status": "status" } } },
+        { "id": "sortBy", "options": { "fields": {}, "sort": [{ "field": "errors", "desc": true }] } }
+      ],
+      "options": { "showHeader": true, "cellHeight": "sm" }
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "Top 10 paths over time",
+      "datasource": { "type": "loki", "uid": "loki" },
+      "gridPos": { "h": 9, "w": 24, "x": 0, "y": 42 },
+      "targets": [
+        { "refId": "A", "datasource": { "type": "loki", "uid": "loki" }, "expr": "topk(10, sum by (path) (count_over_time({job=\"traefik-access\"} | regexp `\"[A-Z]+ (?P<path>[^ ?\"]+)` [$__interval])))", "legendFormat": "{{path}}", "queryType": "range", "editorMode": "code" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "short", "custom": { "drawStyle": "bars", "fillOpacity": 60, "stacking": { "mode": "normal" } } }, "overrides": [] },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "multi", "sort": "desc" } }
     }
   ]
 }
