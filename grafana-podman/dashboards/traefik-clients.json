@@ -559,14 +559,22 @@
       "transformations": [
         {
           "id": "labelsToFields",
-          "options": {}
+          "options": {
+            "mode": "columns",
+            "keepLabels": []
+          }
         },
         {
           "id": "organize",
           "options": {
             "excludeByName": {
               "Line": true,
-              "job": true
+              "tsNs": true,
+              "job": true,
+              "filename": true,
+              "service_name": true,
+              "detected_level": true,
+              "labels": true
             },
             "indexByName": {
               "Time": 0,
