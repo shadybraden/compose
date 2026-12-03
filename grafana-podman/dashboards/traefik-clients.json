@@ -560,7 +560,7 @@
         {
           "id": "extractFields",
           "options": {
-            "source": "Line",
+            "source": "NewField",
             "format": "regexp",
             "regExp": "^(?<client_ip>\\S+) \\S+ \\S+ \\[[^\\]]+\\] \"(?<request>[^\"]*)\" (?<status>\\d{3}) (?<size>\\S+) \"(?<referer>[^\"]*)\" \"(?<user_agent>[^\"]*)\" \\d+ \"(?<router>[^\"@]+?)(?:-secure)?@[^\"]*\" \"(?<destination>[^\"]*)\" (?<duration>\\S+)\\s*$",
             "replace": false,
@@ -572,6 +572,7 @@
           "options": {
             "excludeByName": {
               "Line": true,
+              "NewField": true,
               "tsNs": true,
               "labels": true,
               "labelTypes": true,
