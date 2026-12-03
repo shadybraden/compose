@@ -65,3 +65,6 @@ log:
   filePath: "/var/log/traefik/traefik.log"
 accessLog:
   filePath: "/var/log/traefik/access.log"
+  fields:
+    names:
+      StartUTC: drop  # access log timestamps are UTC unless this is dropped. StartLocal then uses TZ (America/New_York)

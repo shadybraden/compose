@@ -171,6 +171,7 @@ Notes:
 - TLS options (`config.yaml`, `tls.options.default`): `minVersion: VersionTLS13` and `sniStrict: true`. Clients that only support TLS 1.2 or older will fail to connect.
 - Healthcheck: `ping` is enabled in `traefik.yaml` on the internal `traefik` entrypoint (`:8081`, not published). The container runs `traefik healthcheck --ping`.
 - Metrics: `/metrics` is served only on the `metrics` entrypoint (`10.96.0.9:8080`, the `metrics` network). `grafana-podman` scrapes it through Prometheus. See the `metrics` network below.
+- Timestamps: `TZ` alone doesn't localize the access log. `traefik.yaml` drops `StartUTC` from `accessLog.fields`, so the CLF time uses `StartLocal` (America/New_York). Keep that drop if the access log format changes.
 - Access log: `traefik-podman/logs` is mounted `:z` (shared), not `:Z`, so `alloy` in `grafana-podman` can read it. Alloy mounts it `:ro`, so Traefik is the only writer. Alloy parses each line (client IP, status, router) and pushes it to `loki`, which keeps 30 days. Client IPs are stored in Loki, so keep `loki` on `intranet-backend` with no published ports.
 - TLS: Let's Encrypt via Cloudflare DNS challenge. `CF_DNS_API_TOKEN`, `CF_API_EMAIL` come from `.env`. The ACME email is set with `TRAEFIK_CERTIFICATESRESOLVERS_CLOUDFLARE_ACME_EMAIL` (no email in `traefik.yaml`).
 - `exposedByDefault: false`: every routed container needs `traefik.enable=true`.
