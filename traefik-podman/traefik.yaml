@@ -7,8 +7,7 @@ entryPoints:
   https:
     address: ":8443"
     proxyProtocol:
-      trustedIPs:
-        - "127.0.0.1"  # the peer address Traefik sees from haproxy. Traefik won't start until this is a real IP
+      insecure: true  # trust any peer. Safe only because :8443 is published on 127.0.0.1, so only host processes can reach it
     http:
       middlewares:
         - default-security-headers@file
