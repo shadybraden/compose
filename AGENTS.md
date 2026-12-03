@@ -169,7 +169,9 @@ Notes:
 - Routers come from container labels via the docker provider (the podman socket). `config.yaml` (file provider) holds the `default-security-headers` middleware and the TLS options. The dashboard is `api@internal`, behind tinyauth ForwardAuth (`traefik-tinyauth`) and basic auth (`traefik-auth`).
 - Security headers: `default-security-headers@file` is applied at the `https` entrypoint (`traefik.yaml`), so every router gets it. Don't add a global CSP. Add one per service after testing. `frameDeny` is off and `customFrameOptionsValue` is `SAMEORIGIN`.
 - TLS options (`config.yaml`, `tls.options.default`): `minVersion: VersionTLS13` and `sniStrict: true`. Clients that only support TLS 1.2 or older will fail to connect.
-- Healthcheck: `ping` is enabled in `traefik.yaml` on the internal `traefik` entrypoint (not published). The container runs `traefik healthcheck --ping`.
+- Healthcheck: `ping` is enabled in `traefik.yaml` on the internal `traefik` entrypoint (`:8081`, not published). The container runs `traefik healthcheck --ping`.
+- Metrics: `/metrics` is served only on the `metrics` entrypoint (`10.96.0.9:8080`, the `metrics` network). `grafana-podman` scrapes it through Prometheus. See the `metrics` network below.
+- Access log: `traefik-podman/logs` is mounted `:z` (shared), not `:Z`, so `alloy` in `grafana-podman` can read it. Alloy mounts it `:ro`, so Traefik is the only writer. Alloy parses each line (client IP, status, router) and pushes it to `loki`, which keeps 30 days. Client IPs are stored in Loki, so keep `loki` on `intranet-backend` with no published ports.
 - TLS: Let's Encrypt via Cloudflare DNS challenge. `CF_DNS_API_TOKEN`, `CF_API_EMAIL` come from `.env`. The ACME email is set with `TRAEFIK_CERTIFICATESRESOLVERS_CLOUDFLARE_ACME_EMAIL` (no email in `traefik.yaml`).
 - `exposedByDefault: false`: every routed container needs `traefik.enable=true`.
 - Backend TLS verification is on. `crafty` is the only transport with `insecureSkipVerify`.

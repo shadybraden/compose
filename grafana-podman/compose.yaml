@@ -30,11 +30,65 @@ services:
       - no-new-privileges:true  # helps to increase security
     userns_mode: keep-id:uid=65534,gid=65534  # the image runs as nobody, and the data dir stays owned by maul
 
+  loki:
+    image: grafana/loki:3.5.0
+    container_name: loki
+    volumes:
+      - ./loki.yaml:/etc/loki/loki.yaml:ro,Z
+      - ./loki-data:/loki:Z
+    environment:
+      TZ: America/New_York
+      NO_PROXY: "localhost,127.0.0.1"
+      no_proxy: "localhost,127.0.0.1"
+    networks:
+      - intranet-backend  # no egress. receives logs from alloy and answers grafana
+    command:
+      - -config.file=/etc/loki/loki.yaml
+    restart: unless-stopped
+    cap_drop:
+      - ALL
+    read_only: true
+    security_opt:
+      - no-new-privileges:true  # helps to increase security
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+    userns_mode: keep-id:uid=10001,gid=10001  # the image runs as 10001, and the data dir stays owned by maul
+
+  alloy:
+    image: grafana/alloy:v1.11.0
+    container_name: alloy
+    depends_on:
+      - loki
+    volumes:
+      - ./config.alloy:/etc/alloy/config.alloy:ro,Z
+      - ./alloy-data:/var/lib/alloy/data:Z
+      - ${HOME}/config_storage/traefik-podman/logs:/var/log/traefik:ro,z  # read-only. traefik is the only writer
+    environment:
+      TZ: America/New_York
+      NO_PROXY: "localhost,127.0.0.1,loki"
+      no_proxy: "localhost,127.0.0.1,loki"
+    networks:
+      - intranet-backend  # no egress. pushes parsed access log lines to loki
+    command:
+      - run
+      - /etc/alloy/config.alloy
+      - --storage.path=/var/lib/alloy/data
+      - --server.http.listen-addr=0.0.0.0:12345
+    restart: unless-stopped
+    cap_drop:
+      - ALL
+    read_only: true
+    security_opt:
+      - no-new-privileges:true  # helps to increase security
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+
   grafana:
     image: grafana/grafana:13.0.14
     container_name: grafana
     depends_on:
       - prometheus
+      - loki
     volumes:
       - ./grafana-data:/var/lib/grafana:Z
       - ./provisioning:/etc/grafana/provisioning:ro,Z  # datasource and dashboard provider, from git
@@ -49,8 +103,8 @@ services:
       GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
       GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
       GF_NEWS_NEWS_FEED_ENABLED: "false"
-      NO_PROXY: "localhost,127.0.0.1,prometheus,10.96.0.0/24"
-      no_proxy: "localhost,127.0.0.1,prometheus,10.96.0.0/24"
+      NO_PROXY: "localhost,127.0.0.1,prometheus,loki,10.96.0.0/24"
+      no_proxy: "localhost,127.0.0.1,prometheus,loki,10.96.0.0/24"
     networks:
       - intranet-backend  # no egress, the dashboard only needs prometheus
       - metrics  # reaches prometheus
