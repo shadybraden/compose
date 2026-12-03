@@ -9,10 +9,11 @@ services:
       - ./acme.json:/acme.json:Z
       - ./traefik.yaml:/etc/traefik/traefik.yaml:ro,Z  # "static" config
       - ./config.yaml:/etc/traefik/config.yaml:ro,Z  # "dynamic" config
+      - ./plugins-storage:/plugins-storage:Z  # the CrowdSec bouncer plugin is downloaded here at startup (read_only root filesystem)
     environment:
       TZ: America/New_York
-      NO_PROXY: "localhost,127.0.0.1,tinyauth,socket-proxy,10.89.0.0/24,10.90.0.0/24,10.96.0.0/24,.shadybraden.com,shadybraden.com"
-      no_proxy: "localhost,127.0.0.1,tinyauth,socket-proxy,10.89.0.0/24,10.90.0.0/24,10.96.0.0/24,.shadybraden.com,shadybraden.com"
+      NO_PROXY: "localhost,127.0.0.1,tinyauth,socket-proxy,crowdsec,10.89.0.0/24,10.90.0.0/24,10.96.0.0/24,.shadybraden.com,shadybraden.com"
+      no_proxy: "localhost,127.0.0.1,tinyauth,socket-proxy,crowdsec,10.89.0.0/24,10.90.0.0/24,10.96.0.0/24,.shadybraden.com,shadybraden.com"
       TRAEFIK_DASHBOARD_CREDENTIALS: ${TRAEFIK_DASHBOARD_CREDENTIALS}
       CF_DNS_API_TOKEN: ${CF_DNS_API_TOKEN}
       TRAEFIK_CERTIFICATESRESOLVERS_CLOUDFLARE_ACME_EMAIL: ${CF_API_EMAIL}
@@ -34,6 +35,8 @@ services:
     labels:
       - "traefik.enable=true"
       - "traefik.http.middlewares.traefik-auth.basicauth.users=${TRAEFIK_DASHBOARD_CREDENTIALS}"
+      - "traefik.http.middlewares.crowdsec-bouncer.plugin.bouncer.enabled=true"  # crowdsec-bouncer@docker, applied at the https entrypoint in traefik.yaml
+      - "traefik.http.middlewares.crowdsec-bouncer.plugin.bouncer.crowdseclapikey=${BOUNCER_KEY_traefik}"  # must match BOUNCER_KEY_traefik in crowdsec/compose.yaml
       - "traefik.http.middlewares.sslheader.headers.customrequestheaders.X-Forwarded-Proto=https"
       - "traefik.http.routers.traefik-secure.entrypoints=https"
       - "traefik.http.routers.traefik-secure.rule=Host(`traefik.${DOMAIN}`)"

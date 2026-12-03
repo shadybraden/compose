@@ -14,6 +14,7 @@ entryPoints:
       insecure: true  # trust any peer. Safe only because :8443 is published on 127.0.0.1, so only host processes can reach it
     http:
       middlewares:
+        - crowdsec-bouncer@docker  # defined in traefik-podman/compose.yaml labels. Runs first, so blocked IPs never reach the other middlewares
         - default-security-headers@file
     forwardedHeaders:
       insecure: false
@@ -21,9 +22,6 @@ entryPoints:
     address: ":8081"  # ping only. Not :8080, because the metrics entrypoint binds 10.96.0.9:8080 and a wildcard bind on the same port fails
   metrics:
     address: "10.96.0.9:8080"  # traefik's static address on the metrics network. Not reachable from intranet or intranet-backend
-    # http:
-    #  middlewares: # uncomment if using CrowdSec - see my video
-    #    - crowdsec-bouncer@file
   # tcp:
    # address: ":10000"
   # apis:
@@ -42,6 +40,11 @@ providers:
     exposedByDefault: false
   file:
     filename: /etc/traefik/config.yaml # example provided gives A+ rating https://www.ssllabs.com/ssltest/
+experimental:
+  plugins:
+    bouncer:  # CrowdSec bouncer. Traefik downloads it at startup from plugins.traefik.io (allowed through squid)
+      moduleName: github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin
+      version: v1.8.1
 certificatesResolvers:
   cloudflare:
     acme:

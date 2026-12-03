@@ -151,7 +151,18 @@
       loop:
         - { path: acme.json, state: touch, mode: "0600" }
         - { path: logs, state: directory, mode: "0755" }
+        - { path: plugins-storage, state: directory, mode: "0755" }
       when: service == 'traefik-podman'
+
+    - name: Prepare crowdsec state directories
+      ansible.builtin.file:
+        path: "{{ remote_dir }}/{{ item }}"
+        state: directory
+        mode: "0755"
+      loop:
+        - data
+        - config
+      when: service == 'crowdsec'
 
     - name: Prepare homepage log directory
       ansible.builtin.file:
@@ -204,6 +215,15 @@
         path: "{{ remote_images_dir }}/{{ item | regex_replace('[/:]', '_') }}.tar"
         state: absent
       loop: "{{ missing_images }}"
+
+    - name: Seed crowdsec config from the image on first deploy
+      ansible.builtin.shell: >-
+        test -f {{ remote_dir }}/config/config.yaml ||
+        { cid=$(podman create {{ compose.services.crowdsec.image }}) &&
+        podman cp "$cid:/etc/crowdsec/." {{ remote_dir }}/config/ &&
+        podman rm "$cid"; }
+      changed_when: false
+      when: service == 'crowdsec'
 
     - name: Copy blue/green deploy script
       ansible.builtin.copy:
