@@ -193,6 +193,7 @@ services:
       - no_proxy=localhost,127.0.0.1,nextcloud-aio-apache,nextcloud-aio-nextcloud,nextcloud-aio-notify-push,nextcloud-aio-redis,nextcloud-aio-database,nextcloud-aio-eurooffice
     networks:
       - nextcloud-aio
+      - intranet
     restart: "unless-stopped"
     healthcheck:
       test: /healthcheck.sh
@@ -287,6 +288,8 @@ services:
     userns_mode: keep-id:uid=999,gid=999 # redis runs as 999, maps maul to it so the bind mount is writable
 
 networks:
+  intranet:
+    external: true
   intranet-backend:
     external: true
   nextcloud-aio:
