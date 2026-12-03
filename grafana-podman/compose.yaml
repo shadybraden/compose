@@ -62,7 +62,7 @@ services:
     volumes:
       - ./config.alloy:/etc/alloy/config.alloy:ro,Z
       - ./alloy-data:/var/lib/alloy/data:Z
-      - ${HOME}/config_storage/traefik-podman/logs:/var/log/traefik:ro,Z  # read-only. traefik is the only writer
+      - ${HOME}/config_storage/traefik-podman/logs:/var/log/traefik:ro,z  # read-only. traefik is the only writer. :z shares the label with traefik-podman
     environment:
       TZ: America/New_York
       NO_PROXY: "localhost,127.0.0.1,loki"
@@ -82,6 +82,7 @@ services:
       - no-new-privileges:true  # helps to increase security
     tmpfs:
       - /tmp:size=16m,mode=1777
+    userns_mode: keep-id:uid=473,gid=473  # the image runs as alloy (473), and the data dir stays owned by maul
 
   grafana:
     image: grafana/grafana:13.0.14
