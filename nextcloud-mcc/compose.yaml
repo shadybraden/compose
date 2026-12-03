@@ -111,8 +111,8 @@ services:
       - JWT_ENABLED=true
       - JWT_HEADER=AuthorizationJwt
       - JWT_SECRET=${EUROOFFICE_SECRET}
-      - NO_PROXY=localhost,127.0.0.1,nextcloud-aio-apache,nextcloud-aio-nextcloud,nextcloud-aio-notify-push,nextcloud-aio-redis,nextcloud-aio-database,nextcloud-aio-eurooffice
-      - no_proxy=localhost,127.0.0.1,nextcloud-aio-apache,nextcloud-aio-nextcloud,nextcloud-aio-notify-push,nextcloud-aio-redis,nextcloud-aio-database,nextcloud-aio-eurooffice
+      - NO_PROXY=localhost,127.0.0.1,nextcloud-aio-apache,nextcloud-aio-nextcloud,nextcloud-aio-notify-push,nextcloud-aio-redis,nextcloud-aio-database,nextcloud-aio-eurooffice,.shadybraden.com,shadybraden.com
+      - no_proxy=localhost,127.0.0.1,nextcloud-aio-apache,nextcloud-aio-nextcloud,nextcloud-aio-notify-push,nextcloud-aio-redis,nextcloud-aio-database,nextcloud-aio-eurooffice,.shadybraden.com,shadybraden.com
     networks:
       - nextcloud-aio
       - intranet-backend
