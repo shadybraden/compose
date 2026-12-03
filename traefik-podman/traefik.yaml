@@ -3,6 +3,10 @@ api:
   dashboard: true
   debug: false
 ping: {}  # healthcheck endpoint on the internal traefik entrypoint (not published)
+metrics:
+  prometheus:
+    entryPoint: metrics  # the metrics entrypoint below, bound to traefik's address on the metrics network only
+    addRoutersLabels: true  # per-router series for the grafana-podman dashboard
 entryPoints:
   https:
     address: ":8443"
@@ -13,6 +17,8 @@ entryPoints:
         - default-security-headers@file
     forwardedHeaders:
       insecure: false
+  metrics:
+    address: "10.91.0.2:8080"  # traefik's static address on the metrics network. Not reachable from intranet or intranet-backend
     # http:
     #  middlewares: # uncomment if using CrowdSec - see my video
     #    - crowdsec-bouncer@file

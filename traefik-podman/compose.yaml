@@ -22,6 +22,8 @@ services:
       intranet:
       intranet-backend:  # shared with no-egress services
       docker-socket-read:  # socket-proxy-podman, read-only container API
+      metrics:
+        ipv4_address: 10.91.0.2  # fixed, because the metrics entrypoint in traefik.yaml binds to it
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "traefik", "healthcheck", "--ping"]
@@ -60,4 +62,6 @@ networks:
   intranet-backend:  # docker network create --internal intranet-backend (no egress)
     external: true
   docker-socket-read:  # docker network create --internal docker-socket-read (no egress)
+    external: true
+  metrics:  # created by playbooks/maul.yaml, 10.91.0.0/24 (no egress)
     external: true
