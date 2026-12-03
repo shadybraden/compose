@@ -9,10 +9,10 @@ services:
       - ./prometheus-data:/prometheus:Z
     environment:
       TZ: America/New_York
-      NO_PROXY: "localhost,127.0.0.1,traefik"
-      no_proxy: "localhost,127.0.0.1,traefik"
+      NO_PROXY: "localhost,127.0.0.1,traefik,10.96.0.0/24"
+      no_proxy: "localhost,127.0.0.1,traefik,10.96.0.0/24"
     networks:
-      - metrics  # only traefik's metrics entrypoint (10.96.0.2:8080) is reachable from here
+      - metrics  # only traefik's metrics entrypoint (10.96.0.9:8080) is reachable from here
     command:
       - --config.file=/etc/prometheus/prometheus.yml
       - --storage.tsdb.path=/prometheus
@@ -49,8 +49,8 @@ services:
       GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
       GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
       GF_NEWS_NEWS_FEED_ENABLED: "false"
-      NO_PROXY: "localhost,127.0.0.1,prometheus"
-      no_proxy: "localhost,127.0.0.1,prometheus"
+      NO_PROXY: "localhost,127.0.0.1,prometheus,10.96.0.0/24"
+      no_proxy: "localhost,127.0.0.1,prometheus,10.96.0.0/24"
     networks:
       - intranet-backend  # no egress, the dashboard only needs prometheus
       - metrics  # reaches prometheus
