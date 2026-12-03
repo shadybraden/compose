@@ -5,7 +5,7 @@ services:
     image: docker.io/traefik:v3.8.0
     container_name: traefik
     volumes:
-      - ./logs:/var/log/traefik:Z  # there are no podman logs, so they will be in this folder
+      - ./logs:/var/log/traefik:z  # there are no podman logs, so they will be in this folder. :z (shared) so alloy in grafana-podman can read it
       - ./acme.json:/acme.json:Z
       - ./traefik.yaml:/etc/traefik/traefik.yaml:ro,Z  # "static" config
       - ./config.yaml:/etc/traefik/config.yaml:ro,Z  # "dynamic" config
