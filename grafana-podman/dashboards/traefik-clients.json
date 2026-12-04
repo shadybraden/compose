@@ -564,6 +564,16 @@
           "expr": "avg by (client_ip, router, path, status) (avg_over_time({job=\"traefik-access\"} !~ `${hide_local}` | regexp `^(?P<client_ip>\\S+) \\S+ \\S+ \\[[^\\]]+\\] \"[A-Z]+ (?P<path>[^ ?\"]+)[^\"]*\" \\d{3} \\S+ \"[^\"]*\" \"[^\"]*\" \\d+ \"[^\"]*\" \"[^\"]*\" (?P<response_time>\\S+)\\s*$` | client_ip=~\"$client_ip\" | label_format router=`{{ regexReplaceAll \"-secure@docker$\" .router \"\" }}` | unwrap duration(response_time) [$__interval])) * 1000",
           "queryType": "range",
           "editorMode": "code"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "avg by (client_ip, router, path, status) (avg_over_time({job=\"traefik-access\"} !~ `${hide_local}` | regexp `^(?P<client_ip>\\S+) \\S+ \\S+ \\[[^\\]]+\\] \"[A-Z]+ (?P<path>[^ ?\"]+)[^\"]*\" \\d{3} (?P<size>\\S+) \"[^\"]*\" \"[^\"]*\" \\d+ \"[^\"]*\" \"[^\"]*\" \\S+\\s*$` | client_ip=~\"$client_ip\" | label_format router=`{{ regexReplaceAll \"-secure@docker$\" .router \"\" }}` | unwrap bytes(size) [$__interval]))",
+          "queryType": "range",
+          "editorMode": "code"
         }
       ],
       "fieldConfig": {
@@ -726,6 +736,26 @@
                 "value": 280
               }
             ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "size"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 110
+              },
+              {
+                "id": "unit",
+                "value": "decbytes"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
           }
         ]
       },
@@ -761,6 +791,49 @@
           }
         },
         {
+          "id": "groupBy",
+          "options": {
+            "fields": {
+              "Time": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "since request": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "client_ip": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "router": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "path": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "status": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "Value #A": {
+                "operation": "aggregate",
+                "aggregations": [
+                  "lastNotNull"
+                ]
+              },
+              "Value #B": {
+                "operation": "aggregate",
+                "aggregations": [
+                  "lastNotNull"
+                ]
+              }
+            }
+          }
+        },
+        {
           "id": "organize",
           "options": {
             "excludeByName": {},
@@ -771,12 +844,14 @@
               "path": 3,
               "router": 4,
               "status": 5,
-              "Value": 6
+              "Value #B (lastNotNull)": 6,
+              "Value #A (lastNotNull)": 7
             },
             "renameByName": {
               "Time": "time",
               "client_ip": "client IP",
-              "Value": "response time",
+              "Value #A (lastNotNull)": "response time",
+              "Value #B (lastNotNull)": "size",
               "router": "router",
               "path": "path",
               "status": "status code"
