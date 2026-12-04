@@ -669,12 +669,20 @@
         {
           "id": "calculateField",
           "options": {
-            "mode": "unaryOp",
+            "mode": "binary",
             "alias": "since request",
             "replaceFields": false,
-            "unary": {
-              "operator": "abs",
-              "fieldName": "Time"
+            "binary": {
+              "left": {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Time"
+                }
+              },
+              "operator": "+",
+              "right": {
+                "fixed": "0"
+              }
             }
           }
         },
