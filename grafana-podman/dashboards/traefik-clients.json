@@ -528,6 +528,12 @@
       },
       "transformations": [
         {
+          "id": "labelsToFields",
+          "options": {
+            "mode": "columns"
+          }
+        },
+        {
           "id": "filterFieldsByName",
           "options": {
             "include": {
