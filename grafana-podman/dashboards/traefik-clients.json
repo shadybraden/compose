@@ -515,10 +515,7 @@
         }
       ],
       "fieldConfig": {
-        "defaults": {
-          "unit": "ms",
-          "decimals": 1
-        },
+        "defaults": {},
         "overrides": [
           {
             "matcher": {
@@ -565,6 +562,14 @@
               {
                 "id": "custom.width",
                 "value": 110
+              },
+              {
+                "id": "unit",
+                "value": "ms"
+              },
+              {
+                "id": "decimals",
+                "value": 1
               }
             ]
           }
