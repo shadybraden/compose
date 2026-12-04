@@ -124,7 +124,7 @@ Jobs, in order:
    - Push: every service directory in `MAUL_SERVICES` that has any changed file under it (for example, a change to `socket-proxy-podman/dozzle-haproxy.cfg.template` deploys `socket-proxy-podman`). Root-level files are ignored.
 4. **Maul-Services**: needs Detect, runs only when Detect found something. Runs `playbooks/maul_service.yaml -e service=<name>` for each.
 
-**`MAUL_SERVICES` is the list of main podman containers.** Currently: `socket-proxy-podman chhoto-url crowdsec traefik-podman tinyauth-podman homepage-podman dozzle-podman shadybradencom sistersnsonscom mealie-podman jetlag immich-podman umami crafty-podman jellyfin-podman trek-podman weather filebrowser-mcc nextcloud-mcc fluxer grafana-podman haproxy-podman ntfy-podman beszel-podman beszel-agent-podman`. Adding a service means adding its directory name to `MAUL_SERVICES` and to the `options` list of the `service` input. Both places must match.
+**`MAUL_SERVICES` is the list of main podman containers.** Currently: `socket-proxy-podman chhoto-url crowdsec traefik-podman tinyauth-podman homepage-podman dozzle-podman s8dicom shadybradencom sistersnsonscom mealie-podman jetlag immich-podman umami crafty-podman jellyfin-podman trek-podman weather filebrowser-mcc nextcloud-mcc fluxer grafana-podman haproxy-podman ntfy-podman beszel-podman beszel-agent-podman`. Adding a service means adding its directory name to `MAUL_SERVICES` and to the `options` list of the `service` input. Both places must match.
 
 Failure notifications go to ntfy via `NTFY_TOPIC`. `playbooks/maul.yaml` also compares maul's `VERSION` from `/etc/os-release` with the `metal` release in the Fedora CoreOS stable stream (`builds.coreos.fedoraproject.org/streams/stable.json`, x86_64) and posts to ntfy when they differ. The check runs on the runner, not maul.
 
@@ -139,7 +139,7 @@ For each service name, the runner:
 5. Creates per-service state directories where needed (`traefik-podman`: `acme.json` `0600`, `logs`, and `plugins-storage`; `crowdsec`: `data` and `config` (the image fills `config` on first start); `homepage-podman`: `logs` `0777`; `dozzle-podman`: `data` `0777`; `nextcloud-mcc`: its bind-mount folders under `~/config_storage/nextcloud-mcc/` are created only if missing, `apache` at `0777`. Existing folders are never re-moded, because the nextcloud container chowns its folders to subuids, and maul can't chmod them).
 6. Runs `XDG_RUNTIME_DIR=/run/user/$(id -u) podman compose -f ~/config_storage/<service>/compose.yaml up -d`. A service with a `live.yaml` is blue/green instead (see below).
 
-Blue/green services are any service folder that has a `live.yaml`. The runner copies `playbooks/files/bluegreen-deploy.sh` to `~/config_storage/bluegreen-deploy.sh` and runs `bash ~/config_storage/bluegreen-deploy.sh ~/config_storage/<service>`. The script is shared by all of them. Services currently on it: `shadybradencom`, `sistersnsonscom`.
+Blue/green services are any service folder that has a `live.yaml`. The runner copies `playbooks/files/bluegreen-deploy.sh` to `~/config_storage/bluegreen-deploy.sh` and runs `bash ~/config_storage/bluegreen-deploy.sh ~/config_storage/<service>`. The script is shared by all of them. Services currently on it: `shadybradencom`, `sistersnsonscom`, `s8dicom`.
 
 - `compose.yaml` defines one service with `container_name: <name>-${COLOR}` and a `healthcheck`. It has no Traefik or homepage labels.
 - `live.yaml` holds the Traefik and homepage labels. Only the live color gets it, so Traefik routes to one container. Its router and service names should be unique across services.
@@ -161,6 +161,7 @@ Notes:
 
 - No sites are built by Ansible anymore. Site content ships in versioned images, and `shadybradencom` and `jetlag` deploy like any other service through `MAUL_SERVICES`.
 - `shadybradencom/compose.yaml` runs the `git.holmlab.org/shady/shadybradencom` image on `intranet-backend` (listening on 8088).
+- `s8dicom/` is a copy of `shadybradencom/` served on `${SHORT_DOMAIN}` (a `/` level Infisical var, a second domain on the same Traefik and haproxy). Its `live.yaml` requests its own certificate (`tls.certresolver=cloudflare`, `tls.domains[0]`), because the `*.${DOMAIN}` cert on `traefik-secure` doesn't cover it.
 - `hugo-builder/` is a leftover from the Komodo setup. Not used on maul.
 
 ## Traefik on maul (`traefik-podman/`)

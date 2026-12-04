@@ -34,6 +34,7 @@ on:
           - mealie-podman
           - nextcloud-mcc
           - ntfy-podman
+          - s8dicom
           - shadybradencom
           - sistersnsonscom
           - socket-proxy-podman
@@ -54,7 +55,7 @@ jobs:
       services: ${{ steps.services.outputs.services }}
     env:
       # Service directories that deploy to maul. Add a name here to enable it.
-      MAUL_SERVICES: "socket-proxy-podman chhoto-url crowdsec traefik-podman tinyauth-podman homepage-podman dozzle-podman shadybradencom sistersnsonscom jared-the-mechanic mealie-podman jetlag immich-podman umami crafty-podman jellyfin-podman trek-podman weather filebrowser-podman nextcloud-mcc fluxer grafana-podman haproxy-podman ntfy-podman beszel-podman beszel-agent-podman"
+      MAUL_SERVICES: "socket-proxy-podman chhoto-url crowdsec traefik-podman tinyauth-podman homepage-podman dozzle-podman s8dicom shadybradencom sistersnsonscom jared-the-mechanic mealie-podman jetlag immich-podman umami crafty-podman jellyfin-podman trek-podman weather filebrowser-podman nextcloud-mcc fluxer grafana-podman haproxy-podman ntfy-podman beszel-podman beszel-agent-podman"
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
