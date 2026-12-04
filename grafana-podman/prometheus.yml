@@ -7,3 +7,8 @@ scrape_configs:
     metrics_path: /metrics
     static_configs:
       - targets: ["traefik:8080"]  # traefik's internal traefik entrypoint, reachable on intranet-backend only
+
+  - job_name: crowdsec
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["crowdsec:6060"]  # crowdsec's prometheus endpoint, reachable on the metrics network only

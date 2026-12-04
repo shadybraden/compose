@@ -41,6 +41,7 @@ services:
       - ./grafana-data:/var/lib/grafana:Z
       - ./provisioning:/etc/grafana/provisioning:ro,Z  # datasource and dashboard provider, from git
       - ./dashboards:/etc/grafana/dashboards:ro,Z  # dashboards are file-only (allowUiUpdates is off)
+      - ./crowdsec-dashboards:/etc/grafana/crowdsec-dashboards:ro,Z  # separate folder in Grafana, so the file provider doesn't mix them into Traefik
     environment:
       TZ: America/New_York
       GF_SECURITY_ADMIN_PASSWORD: ${GF_SECURITY_ADMIN_PASSWORD}  # set in Infisical. Grafana's default admin/admin must not be used
@@ -115,10 +116,10 @@ services:
       - ./prometheus-data:/prometheus:Z
     environment:
       TZ: America/New_York
-      NO_PROXY: "localhost,127.0.0.1,traefik,10.96.0.0/24"
-      no_proxy: "localhost,127.0.0.1,traefik,10.96.0.0/24"
+      NO_PROXY: "localhost,127.0.0.1,traefik,crowdsec,10.96.0.0/24"
+      no_proxy: "localhost,127.0.0.1,traefik,crowdsec,10.96.0.0/24"
     networks:
-      - metrics  # only traefik's metrics entrypoint (10.96.0.9:8080) is reachable from here
+      - metrics  # only traefik's metrics entrypoint (10.96.0.9:8080) and crowdsec:6060 are reachable from here
     command:
       - --config.file=/etc/prometheus/prometheus.yml
       - --storage.tsdb.path=/prometheus
