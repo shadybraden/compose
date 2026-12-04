@@ -12,7 +12,7 @@
     "to": "now"
   },
   "schemaVersion": 39,
-  "version": 3,
+  "version": 4,
   "panels": [
     {
       "id": 1,
@@ -366,7 +366,7 @@
         "h": 9,
         "w": 12,
         "x": 0,
-        "y": 13
+        "y": 25
       },
       "targets": [
         {
@@ -436,7 +436,7 @@
         "h": 9,
         "w": 12,
         "x": 12,
-        "y": 13
+        "y": 25
       },
       "targets": [
         {
@@ -489,6 +489,87 @@
       }
     },
     {
+      "id": 13,
+      "type": "table",
+      "title": "Requests by path and router (over time)",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "gridPos": {
+        "h": 12,
+        "w": 24,
+        "x": 0,
+        "y": 13
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "{job=\"traefik-access\"} !~ `${hide_local}` | regexp `\"[A-Z]+ (?P<path>[^ ?\"]+)`",
+          "queryType": "range",
+          "maxLines": 1000,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "transformations": [
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "Time",
+                "path",
+                "router",
+                "status"
+              ]
+            }
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "Time": 0,
+              "path": 1,
+              "router": 2,
+              "status": 3
+            },
+            "renameByName": {
+              "Time": "time",
+              "path": "path",
+              "router": "router",
+              "status": "status code"
+            }
+          }
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "sortBy": [
+          {
+            "displayName": "time",
+            "desc": true
+          }
+        ]
+      }
+    },
+    {
       "id": 9,
       "type": "logs",
       "title": "Access log",
@@ -500,7 +581,7 @@
         "h": 10,
         "w": 24,
         "x": 0,
-        "y": 22
+        "y": 34
       },
       "targets": [
         {
@@ -533,7 +614,7 @@
         "h": 10,
         "w": 12,
         "x": 0,
-        "y": 32
+        "y": 44
       },
       "targets": [
         {
@@ -598,7 +679,7 @@
         "h": 10,
         "w": 12,
         "x": 12,
-        "y": 32
+        "y": 44
       },
       "targets": [
         {
@@ -664,7 +745,7 @@
         "h": 9,
         "w": 24,
         "x": 0,
-        "y": 42
+        "y": 54
       },
       "targets": [
         {
