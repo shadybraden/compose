@@ -509,58 +509,53 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "{job=\"traefik-access\"} !~ `${hide_local}` | regexp `\"[A-Z]+ (?P<path>[^ ?\"]+)`",
+          "expr": "sum by (router, path, status) (count_over_time({job=\"traefik-access\"} !~ `${hide_local}` | regexp `\"[A-Z]+ (?P<path>[^ ?\"]+)` [$__interval]))",
           "queryType": "range",
-          "maxLines": 1000,
           "editorMode": "code"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "custom": {
-            "align": "auto",
-            "cellOptions": {
-              "type": "auto"
-            }
-          }
+          "unit": "short",
+          "decimals": 0
         },
         "overrides": []
       },
       "transformations": [
         {
-          "id": "labelsToFields",
-          "options": {
-            "mode": "columns"
-          }
-        },
-        {
-          "id": "filterFieldsByName",
-          "options": {
-            "include": {
-              "names": [
-                "Time",
-                "path",
-                "router",
-                "status"
-              ]
-            }
-          }
+          "id": "merge",
+          "options": {}
         },
         {
           "id": "organize",
           "options": {
+            "excludeByName": {},
             "indexByName": {
               "Time": 0,
               "path": 1,
               "router": 2,
-              "status": 3
+              "status": 3,
+              "Value": 4
             },
             "renameByName": {
               "Time": "time",
-              "path": "path",
+              "Value": "requests",
               "router": "router",
+              "path": "path",
               "status": "status code"
             }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": {},
+            "sort": [
+              {
+                "field": "time",
+                "desc": true
+              }
+            ]
           }
         }
       ],
