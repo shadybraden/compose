@@ -509,7 +509,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum by (router, path, status) (count_over_time({job=\"traefik-access\"} !~ `${hide_local}` | regexp `\"[A-Z]+ (?P<path>[^ ?\"]+)` | label_format router=`{{ regexReplaceAll \"-secure@docker$\" .router \"\" }}` [$__interval]))",
+          "expr": "sum by (client_ip, router, path, status) (count_over_time({job=\"traefik-access\"} !~ `${hide_local}` | regexp `^(?P<client_ip>\\S+) \\S+ \\S+ \\[[^\\]]+\\] \"[A-Z]+ (?P<path>[^ ?\"]+)` | label_format router=`{{ regexReplaceAll \"-secure@docker$\" .router \"\" }}` [$__interval]))",
           "queryType": "range",
           "editorMode": "code"
         }
@@ -538,13 +538,15 @@
             "excludeByName": {},
             "indexByName": {
               "Time": 0,
-              "path": 1,
-              "router": 2,
-              "status": 3,
-              "Value": 4
+              "client_ip": 1,
+              "path": 2,
+              "router": 3,
+              "status": 4,
+              "Value": 5
             },
             "renameByName": {
               "Time": "time",
+              "client_ip": "client IP",
               "Value": "requests",
               "router": "router",
               "path": "path",
