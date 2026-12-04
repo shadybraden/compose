@@ -47,7 +47,7 @@ jobs:
           # Pair each added `image:` / `FROM` line with the removed line for the same
           # repository in the same file (tag and digest ignored). Lines containing
           # shell variables are skipped.
-          mapfile -t FILES < <(git diff --name-only "$BASE_SHA...$HEAD_SHA" -- '**/compose.y*ml' '**/Dockerfile*')
+          mapfile -t FILES < <(git diff --name-only "$BASE_SHA...$HEAD_SHA" -- ':(glob)**/compose.y*ml' ':(glob)**/Dockerfile*')
           for file in "${FILES[@]}"; do
             git diff -U0 "$BASE_SHA...$HEAD_SHA" -- "$file" > "$WORK/diff.txt"
             mapfile -t OLDS < <(awk 'tolower($0) ~ /^-[[:space:]]*(image:|from[[:space:]])/' "$WORK/diff.txt" | img_value)
