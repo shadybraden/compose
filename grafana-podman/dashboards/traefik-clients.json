@@ -12,7 +12,7 @@
     "to": "now"
   },
   "schemaVersion": 39,
-  "version": 4,
+  "version": 5,
   "panels": [
     {
       "id": 1,
@@ -286,7 +286,14 @@
             "stacking": {
               "mode": "normal"
             }
-          }
+          },
+          "links": [
+            {
+              "title": "Filter requests by ${__field.labels.client_ip}",
+              "url": "/d/traefik-clients/traefik-clients?var-client_ip=${__field.labels.client_ip}&from=${__from}&to=${__to}",
+              "targetBlank": false
+            }
+          ]
         },
         "overrides": []
       },
@@ -338,7 +345,14 @@
             "stacking": {
               "mode": "normal"
             }
-          }
+          },
+          "links": [
+            {
+              "title": "Filter requests by ${__field.labels.client_ip}",
+              "url": "/d/traefik-clients/traefik-clients?var-client_ip=${__field.labels.client_ip}&from=${__from}&to=${__to}",
+              "targetBlank": false
+            }
+          ]
         },
         "overrides": []
       },
@@ -509,7 +523,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "avg by (client_ip, router, path, status) (avg_over_time({job=\"traefik-access\"} !~ `${hide_local}` | regexp `^(?P<client_ip>\\S+) \\S+ \\S+ \\[[^\\]]+\\] \"[A-Z]+ (?P<path>[^ ?\"]+)[^\"]*\" \\d{3} \\S+ \"[^\"]*\" \"[^\"]*\" \\d+ \"[^\"]*\" \"[^\"]*\" (?P<response_time>\\S+)\\s*$` | label_format router=`{{ regexReplaceAll \"-secure@docker$\" .router \"\" }}` | unwrap duration(response_time) [$__interval])) * 1000",
+          "expr": "avg by (client_ip, router, path, status) (avg_over_time({job=\"traefik-access\"} !~ `${hide_local}` | regexp `^(?P<client_ip>\\S+) \\S+ \\S+ \\[[^\\]]+\\] \"[A-Z]+ (?P<path>[^ ?\"]+)[^\"]*\" \\d{3} \\S+ \"[^\"]*\" \"[^\"]*\" \\d+ \"[^\"]*\" \"[^\"]*\" (?P<response_time>\\S+)\\s*$` | client_ip=~\"$client_ip\" | label_format router=`{{ regexReplaceAll \"-secure@docker$\" .router \"\" }}` | unwrap duration(response_time) [$__interval])) * 1000",
           "queryType": "range",
           "editorMode": "code"
         }
@@ -1000,6 +1014,18 @@
         "hide": 0,
         "includeAll": false,
         "multi": false
+      },
+      {
+        "name": "client_ip",
+        "label": "Client IP",
+        "type": "textbox",
+        "query": ".*",
+        "current": {
+          "text": ".*",
+          "value": ".*"
+        },
+        "options": [],
+        "hide": 0
       }
     ]
   }
