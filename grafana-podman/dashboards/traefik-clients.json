@@ -520,6 +520,22 @@
           {
             "matcher": {
               "id": "byName",
+              "options": "since request"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 130
+              },
+              {
+                "id": "unit",
+                "value": "dateTimeFromNow"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
               "options": "time"
             },
             "properties": [
@@ -651,16 +667,29 @@
           "options": {}
         },
         {
+          "id": "calculateField",
+          "options": {
+            "mode": "unaryOp",
+            "alias": "since request",
+            "replaceFields": false,
+            "unary": {
+              "operator": "abs",
+              "fieldName": "Time"
+            }
+          }
+        },
+        {
           "id": "organize",
           "options": {
             "excludeByName": {},
             "indexByName": {
               "Time": 0,
-              "client_ip": 1,
-              "path": 2,
-              "router": 3,
-              "status": 4,
-              "Value": 5
+              "since request": 1,
+              "client_ip": 2,
+              "path": 3,
+              "router": 4,
+              "status": 5,
+              "Value": 6
             },
             "renameByName": {
               "Time": "time",
