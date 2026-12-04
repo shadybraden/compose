@@ -276,6 +276,28 @@
       ],
       "fieldConfig": { "defaults": { "unit": "short", "custom": { "drawStyle": "bars", "fillOpacity": 60 } }, "overrides": [] },
       "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "multi", "sort": "desc" } }
+    },
+    {
+      "id": 20,
+      "type": "table",
+      "title": "Blocked IPs (403 from Traefik, selected range)",
+      "description": "Client IPs that received a 403 in the Traefik access log. Banned IPs are blocked by the crowdsec-bouncer middleware, so they show up here. Other 403s (for example tinyauth denials) are included too. The ban list itself is not in Prometheus or Loki. Check it with cscli decisions list on the host.",
+      "datasource": { "type": "loki", "uid": "loki" },
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 50 },
+      "targets": [
+        { "refId": "A", "datasource": { "type": "loki", "uid": "loki" }, "editorMode": "code", "queryType": "instant", "expr": "topk(50, sum by (client_ip) (count_over_time({job=\"traefik-access\", status=\"403\"} | regexp `^(?P<client_ip>\\S+) ` [$__range])))" }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "short", "decimals": 0 },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "client_ip" }, "properties": [{ "id": "displayName", "value": "Client IP" }] },
+          { "matcher": { "id": "byName", "options": "Value" }, "properties": [{ "id": "displayName", "value": "Blocked requests" }] }
+        ]
+      },
+      "options": { "showHeader": true, "sortBy": [{ "displayName": "Blocked requests", "desc": true }] },
+      "transformations": [
+        { "id": "organize", "options": { "excludeByName": { "Time": true }, "indexByName": {}, "renameByName": {} } }
+      ]
     }
   ]
 }
