@@ -28,7 +28,7 @@ services:
       - NET_ADMIN  # crafty shares the egress namespace, so it must not be able to change its iptables rules. The image's sudo needs the default caps.
     security_opt:
       - no-new-privileges:true  # helps to increase security
-    userns_mode: keep-id:uid=999,gid=999
+    userns_mode: keep-id:uid=1000,gid=0  # uid/gid of the image's crafty user (/crafty is owned by it)
 
   # Owns the network namespace that crafty shares. Redirects all outbound HTTPS and
   # DNS to the egress relay, which sends CONNECT to squid. Ports and Traefik labels
