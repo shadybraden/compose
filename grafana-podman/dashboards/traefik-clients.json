@@ -271,7 +271,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "topk(10, sum by (client_ip) (count_over_time({job=\"traefik-access\"} !~ `${hide_local}` | regexp `^(?P<client_ip>\\S+) ` [$__interval])))",
+          "expr": "topk(10, sum by (client_ip) (count_over_time({job=\"traefik-access\"} !~ `${hide_local}` | regexp `^(?P<client_ip>\\S+) ` | client_ip=~\"$client_ip\" [$__interval])))",
           "legendFormat": "{{client_ip}}",
           "queryType": "range",
           "editorMode": "code"
@@ -330,7 +330,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "topk(10, sum by (client_ip) (count_over_time({job=\"traefik-access\", status=~\"4..|5..\"} !~ `${hide_local}` | regexp `^(?P<client_ip>\\S+) ` [$__interval])))",
+          "expr": "topk(10, sum by (client_ip) (count_over_time({job=\"traefik-access\", status=~\"4..|5..\"} !~ `${hide_local}` | regexp `^(?P<client_ip>\\S+) ` | client_ip=~\"$client_ip\" [$__interval])))",
           "legendFormat": "{{client_ip}}",
           "queryType": "range",
           "editorMode": "code"
@@ -994,7 +994,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "topk(10, sum by (path) (count_over_time({job=\"traefik-access\"} !~ `${hide_local}` | regexp `\"[A-Z]+ (?P<path>[^ ?\"]+)` [$__interval])))",
+          "expr": "topk(10, sum by (path) (count_over_time({job=\"traefik-access\"} !~ `${hide_local}` | regexp `\"[A-Z]+ (?P<path>[^ ?\"]+)` | regexp `^(?P<client_ip>\\S+) ` | client_ip=~\"$client_ip\" [$__interval])))",
           "legendFormat": "{{path}}",
           "queryType": "range",
           "editorMode": "code"
