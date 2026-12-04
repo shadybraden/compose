@@ -34,7 +34,7 @@ services:
   # DNS to the egress relay, which sends CONNECT to squid. Ports and Traefik labels
   # live here because crafty has no network of its own.
   egress:
-    image: git.holmlab.org/shady/crafty-egress:0.0.3
+    image: git.holmlab.org/shady/crafty-egress:0.0.4
     container_name: crafty-egress
     ports:
       - '0.0.0.0:19132:19132/tcp'  # BEDROCK
