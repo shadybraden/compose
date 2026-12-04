@@ -96,10 +96,15 @@ jobs:
       - name: Run Ansible "core"
         run: |
           python3 --version
+          rm -f /tmp/ansible-ssh-debug.log
           ansible-playbook playbooks/core.yaml
         env:
           ANSIBLE_HOST_KEY_CHECKING: "False"
           ANSIBLE_FORCE_COLOR: "1"
+
+      - name: SSH debug log
+        if: always()
+        run: cat /tmp/ansible-ssh-debug.log || true
 
       - name: Notify failure
         if: failure()
@@ -128,11 +133,16 @@ jobs:
 
       - name: Run Ansible "maul"
         run: |
+          rm -f /tmp/ansible-ssh-debug.log
           ansible-playbook playbooks/maul.yaml
         env:
           ANSIBLE_HOST_KEY_CHECKING: "False"
           ANSIBLE_FORCE_COLOR: "1"
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+
+      - name: SSH debug log
+        if: always()
+        run: cat /tmp/ansible-ssh-debug.log || true
 
       - name: Notify failure
         if: failure()
@@ -162,6 +172,7 @@ jobs:
 
       - name: Deploy services to Maul via Ansible
         run: |
+          rm -f /tmp/ansible-ssh-debug.log
           for s in ${{ needs.Service-Detection.outputs.services }}; do
             ansible-playbook playbooks/maul_service.yaml -e service="$s"
           done
@@ -173,6 +184,10 @@ jobs:
           INFISICAL_MAUL_CLIENTSECRET: ${{ secrets.INFISICAL_MAUL_CLIENTSECRET }}
           INFISICAL_ENVIRONMENT: "prod"
           INFISICAL_DOMAIN: "https://infisical.holmlab.org/"
+
+      - name: SSH debug log
+        if: always()
+        run: cat /tmp/ansible-ssh-debug.log || true
 
       - name: Notify failure
         if: failure()

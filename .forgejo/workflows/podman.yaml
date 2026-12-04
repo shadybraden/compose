@@ -32,6 +32,7 @@ jobs:
 
       - name: Run Ansible "podman"
         run: |
+          rm -f /tmp/ansible-ssh-debug.log
           ansible-playbook playbooks/mck-podman.yaml \
             -e command="${{ github.event.inputs.command }}"
         env:
@@ -44,3 +45,7 @@ jobs:
           INFISICAL_ENVIRONMENT: "prod"
           INFISICAL_DOMAIN: "https://infisical.holmlab.org/"
           INFISICAL_API_URL: "${{ env.INFISICAL_DOMAIN }}api"
+
+      - name: SSH debug log
+        if: always()
+        run: cat /tmp/ansible-ssh-debug.log || true

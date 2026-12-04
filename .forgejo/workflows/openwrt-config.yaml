@@ -22,11 +22,16 @@ jobs:
 
       - name: Run Ansible "openwrt_vlan2"
         run: |
+          rm -f /tmp/ansible-ssh-debug.log
           ansible-playbook playbooks/openwrt_vlan2.yaml -v
         env:
           ANSIBLE_HOST_KEY_CHECKING: "False"
           MAUL_MAC: "${{ secrets.MAUL_MAC }}"
           ANSIBLE_FORCE_COLOR: "1"
+
+      - name: SSH debug log
+        if: always()
+        run: cat /tmp/ansible-ssh-debug.log || true
 
       - name: Notify failure
         if: failure()
