@@ -11,6 +11,7 @@ name: Grype CVE diff
 on:
   pull_request:
     types: [labeled]
+  workflow_call:
 
 jobs:
   Grype-Diff:

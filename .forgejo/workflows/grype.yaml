@@ -7,6 +7,7 @@ name: Grype scan
 
 on:
   pull_request:
+  workflow_call:
 
 jobs:
   Grype:
