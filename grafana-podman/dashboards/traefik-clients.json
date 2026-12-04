@@ -606,6 +606,16 @@
               {
                 "id": "custom.width",
                 "value": 150
+              },
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Filter by ${__value.raw}",
+                    "url": "/d/traefik-clients/traefik-clients?var-client_ip=${__value.raw}&from=${__from}&to=${__to}",
+                    "targetBlank": false
+                  }
+                ]
               }
             ]
           },
