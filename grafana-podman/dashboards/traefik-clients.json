@@ -509,15 +509,15 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum by (client_ip, router, path, status) (count_over_time({job=\"traefik-access\"} !~ `${hide_local}` | regexp `^(?P<client_ip>\\S+) \\S+ \\S+ \\[[^\\]]+\\] \"[A-Z]+ (?P<path>[^ ?\"]+)` | label_format router=`{{ regexReplaceAll \"-secure@docker$\" .router \"\" }}` [$__interval]))",
+          "expr": "avg by (client_ip, router, path, status) (avg_over_time({job=\"traefik-access\"} !~ `${hide_local}` | regexp `^(?P<client_ip>\\S+) \\S+ \\S+ \\[[^\\]]+\\] \"[A-Z]+ (?P<path>[^ ?\"]+)[^\"]*\" \\d{3} \\S+ \"[^\"]*\" \"[^\"]*\" \\d+ \"[^\"]*\" \"[^\"]*\" (?P<response_time>\\S+)\\s*$` | label_format router=`{{ regexReplaceAll \"-secure@docker$\" .router \"\" }}` | unwrap duration(response_time) [$__interval])) * 1000",
           "queryType": "range",
           "editorMode": "code"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
-          "decimals": 0
+          "unit": "ms",
+          "decimals": 1
         },
         "overrides": []
       },
@@ -547,7 +547,7 @@
             "renameByName": {
               "Time": "time",
               "client_ip": "client IP",
-              "Value": "requests",
+              "Value": "response time",
               "router": "router",
               "path": "path",
               "status": "status code"
