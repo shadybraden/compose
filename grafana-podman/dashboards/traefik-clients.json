@@ -509,7 +509,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum by (router, path, status) (count_over_time({job=\"traefik-access\"} !~ `${hide_local}` | regexp `\"[A-Z]+ (?P<path>[^ ?\"]+)` [$__interval]))",
+          "expr": "sum by (router, path, status) (count_over_time({job=\"traefik-access\"} !~ `${hide_local}` | regexp `\"[A-Z]+ (?P<path>[^ ?\"]+)` | label_format router=`{{ regexReplaceAll \"-secure@docker$\" .router \"\" }}` [$__interval]))",
           "queryType": "range",
           "editorMode": "code"
         }
