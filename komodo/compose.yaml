@@ -49,6 +49,7 @@ services:
       - env=production
     dns:
       - 10.1.1.1
+      - 10.1.1.65
     init: true
     security_opt:
       - no-new-privileges:true  # helps to increase security
@@ -111,6 +112,7 @@ services:
       - env=production
     dns:
       - 10.1.1.1
+      - 10.1.1.65
     init: true
     security_opt:
       - no-new-privileges:true  # helps to increase security
