@@ -1,4 +1,9 @@
 ---
+tls:
+  options:
+    default:
+      minVersion: VersionTLS13  # latest TLS version Traefik supports
+      sniStrict: true  # reject requests whose SNI does not match a configured cert
 http:
   middlewares:
     default-security-headers:
