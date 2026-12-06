@@ -13,8 +13,8 @@ services:
           memory: 8G
     privileged: 'true'
     dns:
-      - 10.1.1.1
-      - 10.1.1.65
+      - ${DNS_SERVER1}
+      - ${DNS_SERVER2}
 
   runner:
     image: 'data.forgejo.org/forgejo/runner:13.3.0'
@@ -39,5 +39,5 @@ services:
     links:
       - docker-in-docker
     dns:
-      - 10.1.1.1
-      - 10.1.1.65
+      - ${DNS_SERVER1}
+      - ${DNS_SERVER2}
