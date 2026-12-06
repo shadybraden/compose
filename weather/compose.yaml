@@ -2,7 +2,7 @@
 name: weather
 services:
   weather:
-    image: git.holmlab.org/shady/weather:0.6.4
+    image: git.holmlab.org/shady/weather:0.6.5
     container_name: weather
     environment:
       - NO_PROXY=127.0.0.1
@@ -46,7 +46,7 @@ services:
 
   # Opens 127.0.0.1:8443 inside weather's network namespace and tunnels it to www.onthesnow.com:443 via squid (CONNECT).
   onthesnow-tunnel:
-    image: git.holmlab.org/shady/weather:0.6.4
+    image: git.holmlab.org/shady/weather:0.6.5
     entrypoint: ["socat"]
     command: ["TCP-LISTEN:8443,bind=127.0.0.1,fork,reuseaddr", "PROXY:10.1.1.65:www.onthesnow.com:443,proxyport=3128"]
     network_mode: "service:weather"
