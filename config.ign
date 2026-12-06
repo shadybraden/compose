@@ -35,7 +35,7 @@
         "path": "/etc/zincati/config.d/55-updates-strategy.toml",
         "contents": {
           "compression": "gzip",
-          "source": "data:;base64,H4sIAAAAAAAC/zTNwQrCMAyA4XufIuQsoyJ4EHb15mmCh1JGsWELuHa0KWNvLxns9JEQ8ru2xiBUvalSgtC0Qw+4UuEc+YvGnQfdues2TjFv3psY9go9OMAhCF4Ah5aUVz54N1I+FI9pbsqzMILGQpFReCHN2evDWjQ/SpPM48KpCenn292afwAAAP//jNBSAKEAAAA="
+          "source": "data:;base64,H4sIAAAAAAAC/zTNwQqDMAyA4XufIuQ8pDDwMPC6204OdihFyho0MFtpU8S3HxE8fSSE/K5tMQhVb6qUIDQfMABuVDhH/qJx10F37bqdU8y79yaGo8IADnAMgjfAsSXllU/ejZQPxXNamvIsjKCxUGQSXklztn9Yi+ZHaZZlWjk1If187635BwAA//8KlofSoQAAAA=="
         }
       },
       {
@@ -100,7 +100,7 @@
         "path": "/etc/profile.d/proxy.sh",
         "contents": {
           "compression": "gzip",
-          "source": "data:;base64,H4sIAAAAAAAC/0qtKMgvKlHIKCkpiC8oyq+otFUCsa309Q0N9Az1DPXMTK2MDY0slLiQVBYTp9QjJCQgPiDIPyKSGJXBxCnNy4dZnpOfnJiTkV9comNoZK5noGegZ6iTm1iao1eckZhSmVSUmJKap5ecn6ujh00UbqCfP8xiSg0EBAAA///9Tt5wTAEAAA=="
+          "source": "data:;base64,H4sIAAAAAAAC/0qtKMgvKlHIKCkpiC8oyq+otFUCsa309Q0N9Az1DPXMTK2MDY0slLiQVBYTp9QjJCQgPiDIPyKSGJXBxCnNy4dZnpOfnJiTkV9comNoZK5noGegZ6hTnJGYUplUlJiSmqeXnJ+ro4cmADfGzx9mHXnGAAIAAP//Hp9b4zgBAAA="
         },
         "mode": 420
       },

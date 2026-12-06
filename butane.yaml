@@ -29,7 +29,7 @@ storage:
           strategy = "periodic"
           [[updates.periodic.window]]
           days = [ "Sat", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri" ]
-          start_time = "01:00"
+          start_time = "06:00"
           length_minutes = 360
 
     - path: /etc/ssh/sshd_config.d/10-hardening.conf
