@@ -10,7 +10,7 @@ services:
     ports:
       - '0.0.0.0:9986:8080'
     networks:
-      - intranet-backend
+      - intranet
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "env", "-u", "http_proxy", "-u", "https_proxy", "-u", "HTTP_PROXY", "-u", "HTTPS_PROXY", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
@@ -27,7 +27,7 @@ services:
       - "traefik.http.routers.weather-secure.tls=true"
       - "traefik.http.routers.weather-secure.service=weather"
       - "traefik.http.services.weather.loadbalancer.server.port=8080"  # port of the service.
-      - "traefik.docker.network=intranet-backend"
+      - "traefik.docker.network=intranet"
       - "homepage.group=Other"
       - "homepage.name=Weather"
       - "homepage.icon=/images/weather.png"
@@ -45,5 +45,5 @@ services:
       - '/tmp:size=16m'
 
 networks:
-  intranet-backend:
+  intranet:
     external: true
