@@ -1,0 +1,87 @@
+name: ClamAV scan
+
+# Runs on every PR. Pulls each git.holmlab.org image added or changed by the PR
+# and scans its saved image archive (every layer) with clamscan. Images on other
+# registries are skipped, as in grype.yaml.
+
+on:
+  pull_request:
+  workflow_call:
+
+jobs:
+  ClamAV:
+    runs-on: tools_container
+
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Scan changed compose images
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          WORK=$(mktemp -d)
+          trap 'rm -rf "$WORK"' EXIT
+          IMAGES="$WORK/images.txt"
+          : > "$IMAGES"
+
+          img_value() {
+            sed -E 's/^[+-][[:space:]]*(image:|[Ff][Rr][Oo][Mm][[:space:]])[[:space:]]*//; s/^--platform=[^[:space:]]+[[:space:]]+//; s/[[:space:]]+[Aa][Ss][[:space:]].*$//; s/[[:space:]]+#.*$//; s/[[:space:]]+$//; s/["'\'']//g'
+          }
+
+          mapfile -t FILES < <(git diff --name-only "$BASE_SHA...$HEAD_SHA" -- ':(glob)**/compose.y*ml' ':(glob)**/Dockerfile*')
+          for file in "${FILES[@]}"; do
+            git diff -U0 "$BASE_SHA...$HEAD_SHA" -- "$file" \
+              | awk 'tolower($0) ~ /^\+[[:space:]]*(image:|from[[:space:]])/' \
+              | img_value >> "$IMAGES"
+          done
+
+          # Only git.holmlab.org images. Skip lines with shell variables and scratch.
+          mapfile -t REFS < <(grep -E '^git\.holmlab\.org/' "$IMAGES" | grep -v '[$]' | sort -u)
+
+          if [ "${#REFS[@]}" -eq 0 ]; then
+            echo "No git.holmlab.org image changes found. Nothing to scan."
+            exit 0
+          fi
+
+          DB="/var/lib/clamav/daily.cvd"
+          MAX_DB_AGE_DAYS=1
+          if [ ! -f "$DB" ]; then
+            echo "No local signatures found — downloading..."
+            freshclam --quiet || echo "::warning::Signature update failed — continuing with what exists"
+          elif [ $(( ($(date +%s) - $(stat -c %Y "$DB")) / 86400 )) -ge "$MAX_DB_AGE_DAYS" ]; then
+            echo "Signatures older than ${MAX_DB_AGE_DAYS} day(s) — updating..."
+            freshclam --quiet || echo "::warning::Signature update failed — continuing with what exists"
+          else
+            echo "Signatures are fresh — skipping update"
+          fi
+
+          FAILED=0
+          for ref in "${REFS[@]}"; do
+            echo "Pulling $ref"
+            podman --storage-driver vfs pull "$ref"
+            podman --storage-driver vfs save -o "$WORK/image.tar" "$ref"
+            podman --storage-driver vfs rmi -f "$ref" > /dev/null
+
+            echo "clamscan: $ref"
+            if clamscan --infected --max-filesize=2000M --max-scansize=4000M --max-files=0 "$WORK/image.tar"; then
+              echo "✅ No malware detected in $ref"
+            else
+              status=$?
+              if [ "$status" -eq 1 ]; then
+                echo "::error::🚨 MALWARE DETECTED in $ref"
+              else
+                echo "::error::clamscan errored (exit code $status) on $ref"
+              fi
+              FAILED=1
+            fi
+            rm -f "$WORK/image.tar"
+          done
+
+          if [ "$FAILED" -ne 0 ]; then
+            exit 1
+          fi
