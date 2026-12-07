@@ -1,0 +1,50 @@
+name: Mirror dozzle image
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'mirrors/dozzle/**'
+      - '.forgejo/workflows/mirror_dozzle.yaml'
+  workflow_dispatch:
+
+jobs:
+  Mirror-dozzle:
+    runs-on: tools_container
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Read upstream image
+        id: image
+        run: |
+          IMAGE=$(sed -n -E 's/^image:[[:space:]]*([^[:space:]]+)[[:space:]]*$/\1/p' mirrors/dozzle/mirror.yaml)
+          TAG="${IMAGE##*:}"
+          if [ -z "$IMAGE" ] || [ "$TAG" = "$IMAGE" ] || [ -z "$TAG" ] || [ "$TAG" = "latest" ]; then
+            echo "mirror.yaml must pin a tag other than latest, got: '$IMAGE'"
+            exit 1
+          fi
+          echo "Upstream: $IMAGE"
+          echo "source=docker.io/$IMAGE" >> $GITHUB_OUTPUT
+          echo "tag=$TAG" >> $GITHUB_OUTPUT
+
+      - name: Pull upstream image (all platforms)
+        run: |
+          podman --storage-driver vfs pull --all-platforms docker://${{ steps.image.outputs.source }}
+
+      - name: Push image to Forgejo registry
+        run: |
+          buildah --storage-driver vfs push \
+            --all \
+            --creds "${{ secrets.REGISTRY_USERNAME }}:${{ secrets.REGISTRY_PASSWORD }}" \
+            ${{ steps.image.outputs.source }} \
+            docker://git.holmlab.org/shady/dozzle:${{ steps.image.outputs.tag }}
+
+      - name: Notify failure
+        if: failure()
+        run: |
+          curl -X POST https://ntfy.holmlab.org/${{ secrets.NTFY_TOPIC }} \
+            -H "Title: ‼️ Actions failed" \
+            -H "Priority: low" \
+            -d "Workflow '${{ github.workflow }}' failed"

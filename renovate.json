@@ -314,7 +314,8 @@
     {
       "customType": "regex",
       "managerFilePatterns": [
-        "/(^|/)compose[^/]*\\.ya?ml$/"
+        "/(^|/)compose[^/]*\\.ya?ml$/",
+        "/^mirrors\\/.+\\.ya?ml$/"
       ],
       "matchStrings": [
         "#\\s*renovate:\\s*datasource=(?<datasource>\\S+)\\s+depName=(?<depName>\\S+)(?:\\s+versioning=(?<versioning>\\S+))?\\s*\\n\\s*image:\\s*\\S+:(?<currentValue>[^\\s'\"\\n]+)"
