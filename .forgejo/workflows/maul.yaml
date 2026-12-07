@@ -47,6 +47,7 @@ on:
     branches: [main]
     paths-ignore:
       - 'forgejo_actions/compose.yaml'
+      - 'mirrors/**'
 
 jobs:
   Service-Detection:
