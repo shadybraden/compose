@@ -141,6 +141,11 @@
       "commitMessagePrefix": "✈️"
     },
     {
+      "matchPackageNames": ["crowdsecurity/crowdsec"],
+      "matchDatasources": ["docker"],
+      "sourceUrl": "https://github.com/crowdsecurity/crowdsec/releases"
+    },
+    {
       "matchPackageNames": ["nginx"],
       "matchDatasources": ["docker"],
       "sourceUrl": "https://github.com/nginx/nginx"
