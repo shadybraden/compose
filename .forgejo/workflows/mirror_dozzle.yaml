@@ -29,11 +29,24 @@ jobs:
           echo "source=docker.io/$IMAGE" >> $GITHUB_OUTPUT
           echo "tag=$TAG" >> $GITHUB_OUTPUT
 
+      - name: Check if tag already mirrored
+        id: exists
+        run: |
+          CODE=$(curl -s -o /dev/null -w "%{http_code}" \
+            "https://git.holmlab.org/api/v1/packages/shady/container/dozzle/${{ steps.image.outputs.tag }}")
+          case "$CODE" in
+            200) echo "Tag ${{ steps.image.outputs.tag }} already exists in the registry, nothing to do."; echo "found=true" >> $GITHUB_OUTPUT ;;
+            404) echo "Tag ${{ steps.image.outputs.tag }} not in the registry yet."; echo "found=false" >> $GITHUB_OUTPUT ;;
+            *) echo "Unexpected HTTP $CODE from the package API"; exit 1 ;;
+          esac
+
       - name: Pull upstream image amd64
+        if: steps.exists.outputs.found == 'false'
         run: |
           podman --storage-driver vfs pull --arch amd64 docker://${{ steps.image.outputs.source }}
 
       - name: Push image to Forgejo registry
+        if: steps.exists.outputs.found == 'false'
         run: |
           buildah --storage-driver vfs push \
             --all \
