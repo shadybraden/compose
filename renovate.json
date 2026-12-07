@@ -143,7 +143,17 @@
     {
       "matchPackageNames": ["crowdsecurity/crowdsec"],
       "matchDatasources": ["docker"],
+      "groupName": "crowdsec",
       "sourceUrl": "https://github.com/crowdsecurity/crowdsec/releases"
+    },
+    {
+      "matchPackageNames": [
+        "github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin",
+        "maxlerebourg/crowdsec-bouncer-traefik-plugin"
+      ],
+      "matchDatasources": ["github-tags", "go"],
+      "groupName": "crowdsec",
+      "sourceUrl": "https://github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin/releases"
     },
     {
       "matchPackageNames": ["nginx"],
