@@ -29,7 +29,7 @@ jobs:
           echo "source=docker.io/$IMAGE" >> $GITHUB_OUTPUT
           echo "tag=$TAG" >> $GITHUB_OUTPUT
 
-      - name: Pull upstream image (all platforms)
+      - name: Pull upstream image amd64
         run: |
           podman --storage-driver vfs pull --arch amd64 docker://${{ steps.image.outputs.source }}
 
