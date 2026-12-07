@@ -83,7 +83,7 @@ Published container ports (for example crafty's `25500-25600`) go through DNAT, 
 
 ### Squid allowlist
 
-`squid/squid.conf` allows CONNECT on port 443 only, and only to `fcos_updates` domains (Fedora, Quay, Let's Encrypt, Cloudflare API, and the Mojang/Minecraft hosts), plus `push.fluxer.com` (`fluxer_push`, the Fluxer push relay for the official mobile apps), plus `apps.nextcloud.com` and GitHub (`nextcloud_apps`, for Nextcloud app downloads), plus the CrowdSec Central API, blocklist, PAPI, and hub hosts (`crowdsec_hub`, for the `crowdsec` container), plus `plugins.traefik.io` (`traefik_plugins`, for the Traefik CrowdSec bouncer plugin download). `.github.com` and `.githubusercontent.com` are whole-domain allows, so any GitHub host is reachable through squid, not just release assets. Everything else gets `http_access deny all`. Changing the allowlist is a squid change, so verify it with the `curl` in the comment at the bottom of `squid.conf`.
+`squid/squid.conf` allows CONNECT on port 443 only, and only to `fcos_updates` domains (Fedora, Quay, Let's Encrypt, Cloudflare API, and the Mojang/Minecraft hosts), plus `push.fluxer.com` (`fluxer_push`, the Fluxer push relay for the official mobile apps), plus `.nextcloud.com` (`nextcloud_apps`, for Nextcloud app downloads), plus the CrowdSec Central API, blocklist, PAPI, and hub hosts (`crowdsec_hub`, for the `crowdsec` container), plus `plugins.traefik.io` (`traefik_plugins`, for the Traefik CrowdSec bouncer plugin download). GitHub is not allowlisted. Any request to a GitHub host gets a `403` from squid. Everything else gets `http_access deny all`. Changing the allowlist is a squid change, so verify it with the `curl` in the comment at the bottom of `squid.conf`.
 
 ### Open items
 
