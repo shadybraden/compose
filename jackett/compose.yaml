@@ -2,7 +2,7 @@
 name: jackett
 services:
   jackett:
-    image: quay.io/linuxserver.io/jackett:0.25.66
+    image: quay.io/linuxserver.io/jackett:0.25.109
     container_name: jackett
     volumes:
       - /data/config_storage/arr/jackett:/config
