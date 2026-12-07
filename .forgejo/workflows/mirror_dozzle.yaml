@@ -31,7 +31,7 @@ jobs:
 
       - name: Pull upstream image (all platforms)
         run: |
-          podman --storage-driver vfs pull --all-platforms docker://${{ steps.image.outputs.source }}
+          podman --storage-driver vfs pull --arch amd64 docker://${{ steps.image.outputs.source }}
 
       - name: Push image to Forgejo registry
         run: |
