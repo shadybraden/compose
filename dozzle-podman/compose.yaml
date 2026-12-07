@@ -2,7 +2,7 @@
 name: dozzle
 services:
   dozzle:
-    image: git.holmlab.org/shady/dozzle:v11.6.0
+    image: git.holmlab.org/shady/dozzle:v11.6.1
     container_name: dozzle
     volumes:
       - ./data:/data:Z
