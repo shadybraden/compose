@@ -1,0 +1,59 @@
+name: Verify image signatures
+
+on:
+  pull_request:
+    paths:
+      - '**/compose.y*ml'
+      - '.forgejo/workflows/cosign_verify.yaml'
+  workflow_dispatch:
+
+jobs:
+  Cosign-Verify:
+    runs-on: tools_container
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Verify signed images
+        shell: bash
+        env:
+          TARGETS: |
+            weather/compose.yaml git.holmlab.org/shady/weather https://git.holmlab.org/shady/weather/raw/branch/main/cosign.pub
+        run: |
+          set -euo pipefail
+          WORK=$(mktemp -d)
+          trap 'rm -rf "$WORK"' EXIT
+          N=0
+
+          while read -r COMPOSE PREFIX KEY_URL; do
+            case "$COMPOSE" in ''|'#'*) continue ;; esac
+            N=$((N + 1))
+
+            KEY="$WORK/key$N.pub"
+            curl -fsS "$KEY_URL" -o "$KEY"
+
+            IMAGES=$(sed -nE 's/^[[:space:]-]*image:[[:space:]]*//p' "$COMPOSE" \
+              | sed -E 's/[[:space:]]+#.*$//; s/[[:space:]]+$//' \
+              | tr -d "\"'" \
+              | awk -v p="$PREFIX" 'index($0, p ":") == 1 || index($0, p "@") == 1' \
+              | sort -u)
+
+            if [ -z "$IMAGES" ]; then
+              echo "No images starting with $PREFIX in $COMPOSE"
+              exit 1
+            fi
+
+            for IMAGE in $IMAGES; do
+              echo "Verifying $IMAGE (key: $KEY_URL)"
+              cosign verify --key "$KEY" "$IMAGE" > /dev/null
+              echo "Signature OK: $IMAGE"
+            done
+          done <<< "$TARGETS"
+
+      - name: Notify failure
+        if: failure()
+        run: |
+          curl -X POST https://ntfy.holmlab.org/${{ secrets.NTFY_TOPIC }} \
+            -H "Title: ‼️ Actions failed" \
+            -H "Priority: low" \
+            -d "Workflow '${{ github.workflow }}' failed"
