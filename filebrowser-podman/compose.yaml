@@ -6,7 +6,7 @@ services:
     volumes:
       - ./data:/home/filebrowser/data:Z
       - ./files:/files:Z
-      - ${HOME}/media:/files/media:ro,Z
+      - ${HOME}/media:/files/media:rw,Z
     environment:
       - FILEBROWSER_CONFIG=/home/filebrowser/data/config.yaml
       - NO_PROXY=localhost
