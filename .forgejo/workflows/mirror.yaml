@@ -1,0 +1,100 @@
+name: Mirror images
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'mirrors/**'
+      - '.forgejo/workflows/mirror.yaml'
+  workflow_dispatch:
+
+jobs:
+  Find-mirrors:
+    runs-on: tools_container
+    outputs:
+      mirrors: ${{ steps.find.outputs.mirrors }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: List mirror folders
+        id: find
+        run: |
+          MIRRORS="["
+          for f in mirrors/*/mirror.yaml; do
+            [ -f "$f" ] || continue
+            name=$(basename "$(dirname "$f")")
+            MIRRORS="$MIRRORS\"$name\","
+          done
+          MIRRORS="${MIRRORS%,}]"
+          echo "Mirrors: $MIRRORS"
+          echo "mirrors=$MIRRORS" >> "$GITHUB_OUTPUT"
+
+  Mirror:
+    needs: Find-mirrors
+    if: needs.Find-mirrors.outputs.mirrors != '[]'
+    runs-on: tools_container
+    strategy:
+      fail-fast: false
+      matrix:
+        mirror: ${{ fromJSON(needs.Find-mirrors.outputs.mirrors) }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Read upstream image
+        id: image
+        run: |
+          FILE="mirrors/${{ matrix.mirror }}/mirror.yaml"
+          IMAGE=$(sed -n -E 's/^image:[[:space:]]*([^[:space:]]+)[[:space:]]*$/\1/p' "$FILE")
+          LAST="${IMAGE##*/}"
+          TAG="${LAST##*:}"
+          if [ -z "$IMAGE" ] || [ "$TAG" = "$LAST" ] || [ -z "$TAG" ] || [ "$TAG" = "latest" ]; then
+            echo "$FILE must pin a tag other than latest, got: '$IMAGE'"
+            exit 1
+          fi
+          FIRST="${IMAGE%%/*}"
+          if [ "$FIRST" = "$IMAGE" ]; then
+            SOURCE="docker.io/library/$IMAGE"
+          elif [ "$FIRST" = "localhost" ] || echo "$FIRST" | grep -q '[.:]'; then
+            SOURCE="$IMAGE"
+          else
+            SOURCE="docker.io/$IMAGE"
+          fi
+          echo "Upstream: $SOURCE"
+          echo "source=$SOURCE" >> $GITHUB_OUTPUT
+          echo "tag=$TAG" >> $GITHUB_OUTPUT
+
+      - name: Check if tag already mirrored
+        id: exists
+        run: |
+          CODE=$(curl -s -o /dev/null -w "%{http_code}" \
+            "https://git.holmlab.org/api/v1/packages/shady/container/${{ matrix.mirror }}/${{ steps.image.outputs.tag }}")
+          case "$CODE" in
+            200) echo "Tag ${{ steps.image.outputs.tag }} already exists in the registry, nothing to do."; echo "found=true" >> $GITHUB_OUTPUT ;;
+            404) echo "Tag ${{ steps.image.outputs.tag }} not in the registry yet."; echo "found=false" >> $GITHUB_OUTPUT ;;
+            *) echo "Unexpected HTTP $CODE from the package API"; exit 1 ;;
+          esac
+
+      - name: Pull upstream image amd64
+        if: steps.exists.outputs.found == 'false'
+        run: |
+          podman --storage-driver vfs pull --arch amd64 docker://${{ steps.image.outputs.source }}
+
+      - name: Push image to Forgejo registry
+        if: steps.exists.outputs.found == 'false'
+        run: |
+          buildah --storage-driver vfs push \
+            --all \
+            --creds "${{ secrets.REGISTRY_USERNAME }}:${{ secrets.REGISTRY_PASSWORD }}" \
+            ${{ steps.image.outputs.source }} \
+            docker://git.holmlab.org/shady/${{ matrix.mirror }}:${{ steps.image.outputs.tag }}
+
+      - name: Notify failure
+        if: failure()
+        run: |
+          curl -X POST https://ntfy.holmlab.org/${{ secrets.NTFY_TOPIC }} \
+            -H "Title: ‼️ Actions failed" \
+            -H "Priority: low" \
+            -d "Workflow '${{ github.workflow }}' failed for mirror '${{ matrix.mirror }}'"
