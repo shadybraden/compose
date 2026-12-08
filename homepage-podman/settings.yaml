@@ -1,0 +1,17 @@
+title: Maul
+providers:
+background: /images/background.png
+fullWidth: true
+favicon: /images/favicon.ico
+headerStyle: clean
+disableUpdateCheck: true
+showStats: false
+statusStyle: "dot"
+layout:
+  Useful:
+    style: row
+    columns: 5
+  Other:
+    style: row
+    columns: 5
+    tab: main

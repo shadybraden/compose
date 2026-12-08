@@ -1,0 +1,3 @@
+my-docker:
+  host: socket-proxy  # socket-proxy-podman, read-only
+  port: 2375

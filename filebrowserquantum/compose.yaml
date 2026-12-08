@@ -2,7 +2,7 @@
 name: filebrowserquantum
 services:
   filebrowser:
-    image: gtstef/filebrowser:1.5.5-stable
+    image: gtstef/filebrowser:1.5.8-stable
     container_name: filebrowserquantum
     volumes:
       - /data:/srv/data/data
@@ -44,6 +44,7 @@ services:
       - "homepage.name=files2"
       - "homepage.icon=/images/files.png"
       - "homepage.href=https://files2.${DOMAIN}/"
+      - env=production
     user: 1000:1000
     security_opt:
       - no-new-privileges:true  # helps to increase security

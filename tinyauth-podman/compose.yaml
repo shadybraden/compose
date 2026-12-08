@@ -1,0 +1,36 @@
+---
+name: tinyauth
+services:
+  tinyauth:
+    image: ghcr.io/tinyauthapp/tinyauth:v5.2.0
+    container_name: tinyauth
+    environment:
+      - TINYAUTH_APPURL=https://tinyauth.${DOMAIN}
+      - TINYAUTH_AUTH_USERS=${TINYAUTH_AUTH_USERS}
+    networks:
+      - intranet-backend
+    restart: unless-stopped
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.tinyauth-secure.entrypoints=https"
+      - "traefik.http.routers.tinyauth-secure.rule=Host(`tinyauth.${DOMAIN}`)"
+      - "traefik.http.routers.tinyauth-secure.tls=true"
+      - "traefik.http.routers.tinyauth-secure.service=tinyauth"
+      - "traefik.http.services.tinyauth.loadbalancer.server.port=3000"  # port of the service.
+      - "traefik.docker.network=intranet-backend"
+      - "traefik.http.middlewares.tinyauth.forwardauth.address=http://tinyauth:3000/api/auth/traefik"
+      - env=production
+    cap_drop:
+      - ALL
+    cap_add:  # image runs as root, but /data is owned by the tinyauth user
+      - DAC_OVERRIDE
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+      - /data:size=16m,mode=0755
+    security_opt:
+      - no-new-privileges:true  # helps to increase security
+
+networks:
+  intranet-backend:
+    external: true

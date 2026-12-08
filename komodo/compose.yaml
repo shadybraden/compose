@@ -2,7 +2,7 @@
 name: komodo
 services:
   core:
-    image: ghcr.io/moghtech/komodo-core:2.3.3
+    image: ghcr.io/moghtech/komodo-core:2.3.4
     container_name: komodo-core
     depends_on:
       - mongo
@@ -46,14 +46,16 @@ services:
       - "homepage.name=Komodo"
       - "homepage.icon=/images/komodo.png"
       - "homepage.href=https://komodo.${DOMAIN}/"
+      - env=production
     dns:
       - 10.1.1.1
+      - 10.1.1.65
     init: true
     security_opt:
       - no-new-privileges:true  # helps to increase security
 
   mongo:
-    image: mongo:8.3.8  # use latest avalible
+    image: mongo:9.0.8  # use latest avalible
     container_name: komodo-mongo
     volumes:
       - /data/config_storage/komodo/mongo-data:/data/db
@@ -69,11 +71,12 @@ services:
       driver: local
     labels:
       komodo.skip:  # Prevent Komodo from stopping with StopAllContainers
+      env: production
     dns:
       - 10.1.1.1
 
   periphery:
-    image: git.holmlab.org/shady/periphery:2.3.3
+    image: git.holmlab.org/shady/periphery:2.3.4
     container_name: komodo-periphery
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
@@ -106,8 +109,10 @@ services:
       - "traefik.http.routers.periphery-secure.service=periphery"
       - "traefik.http.services.periphery.loadbalancer.server.port=8120"  # port of the service
       - "traefik.docker.network=intranet"
+      - env=production
     dns:
       - 10.1.1.1
+      - 10.1.1.65
     init: true
     security_opt:
       - no-new-privileges:true  # helps to increase security

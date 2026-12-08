@@ -1,0 +1,75 @@
+---
+- name: Get latest commit of {{ repo.repo }}
+  ansible.builtin.command: git ls-remote {{ repo.repo }} refs/heads/main
+  register: remote_head
+  delegate_to: localhost
+  changed_when: false
+
+- name: Read commit deployed to maul for {{ repo.name }}
+  ansible.builtin.shell: cat ~/.revisions/{{ repo.name }} 2>/dev/null || true
+  register: deployed_head
+  changed_when: false
+
+- name: Refresh {{ repo.name }} when maul is behind main
+  when: deployed_head.stdout | trim != remote_head.stdout.split()[0]
+  block:
+    - name: Clone {{ repo.repo }} on the runner
+      ansible.builtin.git:
+        repo: "{{ repo.repo }}"
+        dest: "{{ lookup('ansible.builtin.env', 'RUNNER_TEMP', default='/tmp') }}/{{ repo.name }}"
+        version: "{{ remote_head.stdout.split()[0] }}"
+        force: true
+      delegate_to: localhost
+
+    - name: Remove git metadata from {{ repo.name }}
+      ansible.builtin.file:
+        path: "{{ lookup('ansible.builtin.env', 'RUNNER_TEMP', default='/tmp') }}/{{ repo.name }}/.git"
+        state: absent
+      delegate_to: localhost
+
+    - name: List files in the new {{ repo.name }} checkout
+      ansible.builtin.find:
+        paths: "{{ lookup('ansible.builtin.env', 'RUNNER_TEMP', default='/tmp') }}/{{ repo.name }}"
+        recurse: true
+        file_type: file
+      delegate_to: localhost
+      register: new_files
+
+    - name: Make sure {{ repo.dest }} exists
+      ansible.builtin.file:
+        path: "{{ repo.dest }}"
+        state: directory
+        mode: "0755"
+
+    - name: Copy {{ repo.name }} to maul over the existing files
+      ansible.builtin.copy:
+        src: "{{ lookup('ansible.builtin.env', 'RUNNER_TEMP', default='/tmp') }}/{{ repo.name }}/"
+        dest: "{{ repo.dest }}/"
+        mode: preserve
+
+    - name: List files currently on maul in {{ repo.dest }}
+      ansible.builtin.shell: find {{ repo.dest }} -type f -printf '%P\n'
+      register: old_files
+      changed_when: false
+
+    - name: Remove files that are no longer in {{ repo.name }}
+      ansible.builtin.file:
+        path: "{{ repo.dest }}/{{ item }}"
+        state: absent
+      loop: "{{ old_files.stdout_lines | difference(new_files.files | map(attribute='path') | map('replace', lookup('ansible.builtin.env', 'RUNNER_TEMP', default='/tmp') ~ '/' ~ repo.name ~ '/', '') | list) }}"
+
+    - name: Label {{ repo.dest }} so containers can read it
+      ansible.builtin.shell: chcon -R -t container_file_t -l s0 {{ repo.dest }}
+      changed_when: false
+
+    - name: Create revision directory on maul
+      ansible.builtin.file:
+        path: ~/.revisions
+        state: directory
+        mode: "0755"
+
+    - name: Record deployed commit for {{ repo.name }}
+      ansible.builtin.copy:
+        content: "{{ remote_head.stdout.split()[0] }}\n"
+        dest: ~/.revisions/{{ repo.name }}
+        mode: "0644"

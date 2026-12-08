@@ -1,0 +1,70 @@
+---
+name: traefik
+services:
+  traefik:
+    image: docker.io/traefik:v3.8.1
+    container_name: traefik
+    volumes:
+      - ./logs:/var/log/traefik:z  # there are no podman logs, so they will be in this folder. :z (shared) so alloy in grafana-podman can read it
+      - ./acme.json:/acme.json:Z
+      - ./traefik.yaml:/etc/traefik/traefik.yaml:ro,Z  # "static" config
+      - ./config.yaml:/etc/traefik/config.yaml:ro,Z  # "dynamic" config
+      - ./plugins-storage:/plugins-storage:Z  # the CrowdSec bouncer plugin is downloaded here at startup (read_only root filesystem)
+    environment:
+      TZ: America/New_York
+      NO_PROXY: "localhost,127.0.0.1,tinyauth,socket-proxy,crowdsec,10.89.0.0/24,10.90.0.0/24,10.96.0.0/24,.shadybraden.com,shadybraden.com"
+      no_proxy: "localhost,127.0.0.1,tinyauth,socket-proxy,crowdsec,10.89.0.0/24,10.90.0.0/24,10.96.0.0/24,.shadybraden.com,shadybraden.com"
+      TRAEFIK_DASHBOARD_CREDENTIALS: ${TRAEFIK_DASHBOARD_CREDENTIALS}
+      CF_DNS_API_TOKEN: ${CF_DNS_API_TOKEN}
+      TRAEFIK_CERTIFICATESRESOLVERS_CLOUDFLARE_ACME_EMAIL: ${CF_API_EMAIL}
+    ports:
+      - '127.0.0.1:8443:8443'  # haproxy-podman forwards host :443 here with PROXY protocol
+    networks:
+      intranet:
+      intranet-backend:  # shared with no-egress services
+      docker-socket-read:  # socket-proxy-podman, read-only container API
+      metrics:
+        ipv4_address: 10.96.0.9  # fixed, because the metrics entrypoint in traefik.yaml binds to it
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "traefik", "healthcheck", "--ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 3
+      start_period: 2s
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.middlewares.traefik-auth.basicauth.users=${TRAEFIK_DASHBOARD_CREDENTIALS}"
+      - "traefik.http.middlewares.crowdsec-bouncer.plugin.bouncer.enabled=true"  # crowdsec-bouncer@docker, applied at the https entrypoint in traefik.yaml
+      - "traefik.http.middlewares.crowdsec-bouncer.plugin.bouncer.crowdseclapikey=${BOUNCER_KEY_traefik}"  # must match BOUNCER_KEY_traefik in crowdsec/compose.yaml
+      - "traefik.http.middlewares.sslheader.headers.customrequestheaders.X-Forwarded-Proto=https"
+      - "traefik.http.routers.traefik-secure.entrypoints=https"
+      - "traefik.http.routers.traefik-secure.rule=Host(`traefik.${DOMAIN}`)"
+      - "traefik.http.middlewares.traefik-tinyauth.forwardauth.address=http://tinyauth:3000/api/auth/traefik"
+      - "traefik.http.middlewares.traefik-tinyauth.forwardauth.trustforwardheader=false"
+      - "traefik.http.middlewares.traefik-tinyauth.forwardauth.maxresponsebodysize=1048576"  # 1 MiB
+      - "traefik.http.routers.traefik-secure.middlewares=traefik-tinyauth,traefik-auth"
+      - "traefik.http.routers.traefik-secure.tls=true"
+      - "traefik.http.routers.traefik-secure.tls.certresolver=cloudflare"
+      - "traefik.http.routers.traefik-secure.tls.domains[0].main=${DOMAIN}"
+      - "traefik.http.routers.traefik-secure.tls.domains[0].sans=*.${DOMAIN}"
+      - "traefik.http.routers.traefik-secure.service=api@internal"
+    cap_drop:
+      - ALL
+    mem_limit: 512m
+    pids_limit: 100
+    read_only: true
+    security_opt:
+      - no-new-privileges:true  # helps to increase security
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+
+networks:
+  intranet:  # docker network create intranet
+    external: true  # or comment this line to auto create the network
+  intranet-backend:  # docker network create --internal intranet-backend (no egress)
+    external: true
+  docker-socket-read:  # docker network create --internal docker-socket-read (no egress)
+    external: true
+  metrics:  # created by playbooks/maul.yaml, 10.96.0.0/24 (no egress)
+    external: true

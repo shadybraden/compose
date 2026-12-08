@@ -120,7 +120,7 @@ for ac in data.get('aircraft', []):
     # print("alt:", alt_baro, priority)
     alt_baro = str(alt_baro)
 
-    if short_type_value in ["HAWK", "EUFI", "RFAL", "A124", "A140", "A148", "A158", "A225", "A225", "BLCF", "CL2T", "AN12", "AN24", "AN26", "AN28", "AN30", "AN32", "AN72", "B52", "PRTS", "F35", "U2", "HRON", "SLCH", "WB57", "Q9", "Q4", "C2", "B70", "W135", "B1", "B742", "R135", "E2", "3B4", "E6", "F16", "E3TF"]: # https://en.wikipedia.org/wiki/List_of_aircraft_type_designators
+    if short_type_value in ["DRON", "HAWK", "EUFI", "RFAL", "A124", "A140", "A148", "A158", "A225", "A225", "BLCF", "CL2T", "AN12", "AN24", "AN26", "AN28", "AN30", "AN32", "AN72", "B52", "PRTS", "F35", "U2", "HRON", "SLCH", "WB57", "Q9", "Q4", "C2", "B70", "W135", "B1", "B742", "R135", "E2", "3B4", "E6", "F16", "E3TF"]: # https://en.wikipedia.org/wiki/List_of_aircraft_type_designators
         send_message = 1
         priority = 'default'
     
@@ -155,11 +155,9 @@ for ac in data.get('aircraft', []):
         priority = 'default'
         title = "maybe taker with fighters | " + short_type_value + " | " + desc_value
 
-    if callsign.startswith("CAP"):
+    if callsign.startswith("PAT"):
         print(callsign)
-        send_message = 1
-        priority = 'low'
-        title = "Civil Air Patrol | " + short_type_value + " | " + desc_value
+        title = "Mill - Private Air Transport | " + short_type_value + " | " + desc_value
 
     if callsign.startswith("SAM"):
         print(callsign)
@@ -168,6 +166,12 @@ for ac in data.get('aircraft', []):
         title = "Mill Exec Jet | " + short_type_value + " | " + desc_value
 
     if callsign.startswith("SNTRY"):
+        print(callsign)
+        send_message = 1
+        priority = 'high'
+        title = "AWACS | " + short_type_value + " | " + desc_value
+
+    if callsign.startswith("SHUCK"):
         print(callsign)
         send_message = 1
         priority = 'high'

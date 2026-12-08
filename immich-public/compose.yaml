@@ -18,9 +18,11 @@ services:
     networks:
       - intranet
     restart: no
+    labels:
+      - env=production
 
   immich-machine-learning-public:
-    image: ghcr.io/immich-app/immich-machine-learning:v3.1.0
+    image: ghcr.io/immich-app/immich-machine-learning:v3.4.2
     container_name: immich_machine_learning-public
     volumes:
       - model-cache-public:/cache
@@ -36,9 +38,11 @@ services:
     restart: no
     healthcheck:
       disable: false
+    labels:
+      - env=production
 
   immich-server-public:
-    image: ghcr.io/immich-app/immich-server:v3.1.0
+    image: ghcr.io/immich-app/immich-server:v3.4.2
     container_name: immich_server-public
     depends_on:
       - database-public
@@ -77,11 +81,12 @@ services:
       - "homepage.name=immich-public"
       - "homepage.icon=/images/immich.png"
       - "homepage.href=https://immich-public.${DOMAIN}/"
+      - env=production
     security_opt:
       - no-new-privileges:true  # helps to increase security
 
   redis-public:
-    image: docker.io/valkey/valkey:8.1.10  # check: https://github.com/immich-app/immich/releases/latest/download/docker-compose.yml
+    image: docker.io/valkey/valkey:9.2.1  # check: https://github.com/immich-app/immich/releases/latest/download/docker-compose.yml
     container_name: immich_redis-public
     environment:
       - DB_HOSTNAME=database-public  # this is the key for multiple immichs on one host
@@ -93,6 +98,8 @@ services:
     restart: no
     healthcheck:
       test: redis-cli ping || exit 1
+    labels:
+      - env=production
 
 networks:
   intranet:

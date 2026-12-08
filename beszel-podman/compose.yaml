@@ -1,0 +1,49 @@
+---
+name: beszel
+services:
+  beszel:
+    image: henrygd/beszel:0.21.2
+    container_name: beszel
+    volumes:
+      - ${HOME}/config_storage/beszel-podman/beszel_data:/beszel_data:Z
+    environment:
+      TZ: America/New_York
+      APP_URL: https://beszel.${DOMAIN}
+      NO_PROXY: "localhost,127.0.0.1,beszel-agent"
+      no_proxy: "localhost,127.0.0.1,beszel-agent"
+    networks:
+      - intranet-backend  # no egress; reaches beszel-agent-podman over SSH
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "/beszel", "health", "--url", "http://localhost:8090"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.beszel-secure.entrypoints=https"
+      - "traefik.http.routers.beszel-secure.rule=Host(`beszel.${DOMAIN}`)"
+      - "traefik.http.routers.beszel-secure.tls=true"
+      - "traefik.http.routers.beszel-secure.service=beszel"
+      - "traefik.http.services.beszel.loadbalancer.server.port=8090"  # port of the service.
+      - "traefik.http.middlewares.beszel-tinyauth.forwardauth.address=http://tinyauth:3000/api/auth/traefik"
+      - "traefik.http.middlewares.beszel-tinyauth.forwardauth.trustforwardheader=false"
+      - "traefik.http.middlewares.beszel-tinyauth.forwardauth.maxresponsebodysize=1048576"  # 1 MiB
+      - "traefik.http.routers.beszel-secure.middlewares=beszel-tinyauth"
+      - "traefik.docker.network=intranet-backend"
+      - "homepage.group=Other"
+      - "homepage.name=beszel"
+      - "homepage.icon=/images/beszel.png"
+      - "homepage.href=https://beszel.${DOMAIN}/"
+      - env=production
+    cap_drop:
+      - ALL
+    read_only: true
+    security_opt:
+      - no-new-privileges:true  # helps to increase security
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+
+networks:
+  intranet-backend:
+    external: true

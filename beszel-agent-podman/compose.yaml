@@ -1,0 +1,32 @@
+---
+name: beszel-agent
+services:
+  beszel-agent:
+    image: henrygd/beszel-agent:0.21.2
+    container_name: beszel-agent
+    volumes:
+      - ${HOME}/config_storage/beszel-agent-podman/data:/var/lib/beszel-agent:Z  # fingerprint
+    environment:
+      TZ: America/New_York
+      LISTEN: 45876  # hub connects over SSH, so no HUB_URL or TOKEN
+      KEY: ${KEY}  # hub's public key (ssh-ed25519 ...), from Infisical
+      DOCKER_HOST: tcp://socket-proxy:2375  # socket-proxy-podman, read-only container API
+      NO_PROXY: "localhost,127.0.0.1,socket-proxy"
+      no_proxy: "localhost,127.0.0.1,socket-proxy"
+    networks:
+      - intranet-backend  # hub reaches the agent by container name
+      - docker-socket-read  # socket-proxy-podman, read-only container API
+    restart: unless-stopped
+    cap_drop:
+      - ALL
+    read_only: true
+    security_opt:
+      - no-new-privileges:true  # helps to increase security
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+
+networks:
+  intranet-backend:
+    external: true
+  docker-socket-read:  # docker network create --internal docker-socket-read (no egress)
+    external: true

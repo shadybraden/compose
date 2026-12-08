@@ -1,0 +1,181 @@
+name: Grype CVE diff
+
+# Optional, on-demand. Compares the CVEs of each container image changed by a
+# PR against the image it replaces (e.g. a Renovate bump) and posts the result
+# as a PR comment.
+#
+# Runs only when the `grype-diff` label is added to a pull request. Adding the
+# label from the PR sidebar is the on-demand button. To re-run, remove and
+# re-add the label.
+
+on:
+  pull_request:
+    types: [labeled]
+  workflow_call:
+
+jobs:
+  Grype-Diff:
+    if: github.event.label.name == 'grype-diff'
+    runs-on: tools_container
+    env:
+      GRYPE_DB_UPDATE_URL: https://grype.holmlab.org/databases/v6/latest.json
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Diff CVEs for changed compose images
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+          TOKEN: ${{ secrets.MR_COMMENT_TOKEN }}
+        run: |
+          set -euo pipefail
+          WORK=$(mktemp -d)
+          trap 'rm -rf "$WORK"' EXIT
+          PAIRS="$WORK/pairs.txt"
+          BODY="$WORK/body.md"
+          : > "$PAIRS"
+
+          img_value() {
+            sed -E 's/^[+-][[:space:]]*(image:|[Ff][Rr][Oo][Mm][[:space:]])[[:space:]]*//; s/^--platform=[^[:space:]]+[[:space:]]+//; s/[[:space:]]+[Aa][Ss][[:space:]].*$//; s/[[:space:]]+#.*$//; s/[[:space:]]+$//; s/["'\'']//g'
+          }
+
+          # Pair each removed `image:` / `FROM` line with the added line at the same
+          # position in the same file. Lines containing shell variables are skipped.
+          mapfile -t FILES < <(git diff --name-only "$BASE_SHA...$HEAD_SHA" -- ':(glob)**/compose.y*ml' ':(glob)**/Dockerfile*')
+          for file in "${FILES[@]}"; do
+            git diff -U0 "$BASE_SHA...$HEAD_SHA" -- "$file" > "$WORK/diff.txt"
+            mapfile -t OLDS < <(awk 'tolower($0) ~ /^-[[:space:]]*(image:|from[[:space:]])/' "$WORK/diff.txt" | img_value)
+            mapfile -t NEWS < <(awk 'tolower($0) ~ /^\+[[:space:]]*(image:|from[[:space:]])/' "$WORK/diff.txt" | img_value)
+            for i in "${!NEWS[@]}"; do
+              new=${NEWS[$i]}
+              old=${OLDS[$i]:-}
+              case "$new" in ''|scratch|*'$'*) continue ;; esac
+              case "$old" in scratch) old= ;; esac
+              case "$old" in *'$'*) old= ;; esac
+              printf '%s|%s|%s\n' "$file" "$old" "$new" >> "$PAIRS"
+            done
+          done
+
+          # One line per CVE: id, package, severity, KEV flag. Empty ref means no baseline.
+          scan() {
+            if [ -z "$1" ]; then
+              : > "$2"
+              return 0
+            fi
+            echo "Scanning $1"
+            grype "registry:$1" --only-fixed -o table -o "json=$2.json"
+            jq -r '.matches[] | [.vulnerability.id, .artifact.name, .vulnerability.severity, (if ((.vulnerability.knownExploited // []) | length > 0) then "KEV" else "" end)] | @tsv' \
+              "$2.json" | sort -u > "$2"
+          }
+
+          RANK='BEGIN { r["Critical"]=0; r["High"]=1; r["Medium"]=2; r["Low"]=3 }
+            { print ((($3 in r) ? r[$3] : 9) "\t" $0) }'
+
+          {
+            echo "## Grype CVE diff"
+            echo
+            if [ ! -s "$PAIRS" ]; then
+              echo "No container image changes found in compose files."
+            fi
+          } > "$BODY"
+
+          KEV_FOUND=0
+          n=0
+          while IFS='|' read -r file old new; do
+            n=$((n + 1))
+            scan "$old" "$WORK/old$n.tsv"
+            scan "$new" "$WORK/new$n.tsv"
+
+            added=$(comm -13 "$WORK/old$n.tsv" "$WORK/new$n.tsv")
+            resolved=$(comm -23 "$WORK/old$n.tsv" "$WORK/new$n.tsv")
+            added_count=$(comm -13 "$WORK/old$n.tsv" "$WORK/new$n.tsv" | wc -l)
+            resolved_count=$(comm -23 "$WORK/old$n.tsv" "$WORK/new$n.tsv" | wc -l)
+            same_count=$(comm -12 "$WORK/old$n.tsv" "$WORK/new$n.tsv" | wc -l)
+
+            {
+              echo "### \`${old:-none}\` → \`$new\`"
+              echo
+              echo "\`$file\`"
+              echo
+              echo "**Added:** $added_count · **Resolved:** $resolved_count · **Unchanged:** $same_count"
+              echo
+            } >> "$BODY"
+
+            kev_count=$(awk -F'\t' '$4 == "KEV"' "$WORK/new$n.tsv" | wc -l)
+            if [ "$kev_count" -gt 0 ]; then
+              KEV_FOUND=$((KEV_FOUND + kev_count))
+              {
+                echo "> ⛔ **$kev_count KEV vulnerabilit$([ "$kev_count" -eq 1 ] && echo y || echo ies) in \`$new\`**"
+                echo
+                echo "| CVE | Severity | Package |"
+                echo "|---|---|---|"
+                awk -F'\t' '$4 == "KEV" { printf "| %s | %s | %s |\n", $1, $3, $2 }' "$WORK/new$n.tsv"
+                echo
+              } >> "$BODY"
+            fi
+
+            fixed_kev=$(comm -23 "$WORK/old$n.tsv" "$WORK/new$n.tsv" | awk -F'\t' '$4 == "KEV"')
+            if [ -n "$fixed_kev" ]; then
+              fixed_kev_count=$(printf '%s\n' "$fixed_kev" | wc -l)
+              {
+                echo "> ✅ **Fixed $fixed_kev_count KEV vulnerabilit$([ "$fixed_kev_count" -eq 1 ] && echo y || echo ies) from \`${old}\`**"
+                echo
+                echo "| CVE | Severity | Package |"
+                echo "|---|---|---|"
+                printf '%s\n' "$fixed_kev" | awk -F'\t' '{ printf "| %s | %s | %s |\n", $1, $3, $2 }'
+                echo
+              } >> "$BODY"
+            fi
+
+            if [ -n "$added" ]; then
+              {
+                echo "| CVE | Severity | Package |"
+                echo "|---|---|---|"
+                printf '%s\n' "$added" \
+                  | awk -F'\t' "$RANK" | sort -t$'\t' -k1,1n | cut -f2- \
+                  | head -n 50 \
+                  | awk -F'\t' '{ printf "| %s | %s%s | %s |\n", $1, $3, ($4 == "KEV" ? " **KEV**" : ""), $2 }'
+                echo
+              } >> "$BODY"
+            fi
+
+            if [ -n "$resolved" ]; then
+              {
+                echo "<details><summary>Resolved CVEs ($resolved_count)</summary>"
+                echo
+                printf '%s\n' "$resolved" | cut -f1 | sort -u | sed 's/^/- /'
+                echo
+                echo "</details>"
+                echo
+              } >> "$BODY"
+            fi
+          done < "$PAIRS"
+
+          if [ "$KEV_FOUND" -gt 0 ]; then
+            {
+              head -n 2 "$BODY"
+              echo "> ❌ **Job failed: $KEV_FOUND KEV vulnerabilit$([ "$KEV_FOUND" -eq 1 ] && echo y || echo ies) in the new image(s).**"
+              echo
+              tail -n +3 "$BODY"
+            } > "$WORK/body2.md"
+            mv "$WORK/body2.md" "$BODY"
+          fi
+
+          cat "$BODY"
+
+          jq -Rs '{body: .}' "$BODY" > "$WORK/payload.json"
+          curl -fsS -X POST \
+            "https://git.holmlab.org/api/v1/repos/$REPO/issues/$PR_NUMBER/comments" \
+            -H "Authorization: token $TOKEN" \
+            -H "Content-Type: application/json" \
+            --data-binary @"$WORK/payload.json" > /dev/null
+
+          if [ "$KEV_FOUND" -gt 0 ]; then
+            echo "KEV vulnerabilities found in new image(s): $KEV_FOUND"
+            exit 1
+          fi

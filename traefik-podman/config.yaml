@@ -1,0 +1,24 @@
+---
+tls:
+  options:
+    default:
+      minVersion: VersionTLS13  # latest TLS version Traefik supports
+      sniStrict: true  # reject requests whose SNI does not match a configured cert
+
+http:
+  serversTransports:
+    crafty-transport:
+      insecureSkipVerify: true
+  middlewares:
+    default-security-headers:
+      headers:
+        customBrowserXSSValue: 0                            # X-XSS-Protection=1; mode=block
+        contentTypeNosniff: true                          # X-Content-Type-Options=nosniff
+        forceSTSHeader: true                              # Add the Strict-Transport-Security header even whe>
+        customFrameOptionsValue: SAMEORIGIN                                   # X-Frame-Options=SAMEORIGIN
+        referrerPolicy: "strict-origin-when-cross-origin"
+        stsIncludeSubdomains: true                        # Add includeSubdomains to the Strict-Transport-Sec>
+        stsPreload: true                                  # Add preload flag appended to the Strict-Transport>
+        stsSeconds: 31536000                              # Set the max-age of the Strict-Transport-Security h>
+        customRequestHeaders:
+          X-Forwarded-Proto: https

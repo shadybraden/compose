@@ -2,7 +2,7 @@
 name: immich
 services:
   database:
-    image: ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0
+    image: ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0@sha256:bcf63357191b76a916ae5eb93464d65c07511da41e3bf7a8416db519b40b1c23
     container_name: immich_postgres
     volumes:
       - /data/config_storage/immich/postgres:/var/lib/postgresql/data
@@ -14,9 +14,11 @@ services:
     networks:
       - intranet
     restart: unless-stopped
+    labels:
+      - env=production
 
   immich-machine-learning:
-    image: ghcr.io/immich-app/immich-machine-learning:v3.1.0
+    image: ghcr.io/immich-app/immich-machine-learning:v3.4.2
     container_name: immich_machine_learning
     volumes:
       - model-cache:/cache
@@ -27,9 +29,11 @@ services:
     restart: unless-stopped
     healthcheck:
       disable: false
+    labels:
+      - env=production
 
   immich-server:
-    image: ghcr.io/immich-app/immich-server:v3.1.0
+    image: ghcr.io/immich-app/immich-server:v3.4.2
     container_name: immich_server
     depends_on:
       - database
@@ -50,6 +54,7 @@ services:
     healthcheck:
       disable: false
     labels:
+      - env=production
       - "traefik.enable=true"
       - "traefik.http.routers.immich.entrypoints=http"
       - "traefik.http.routers.immich.rule=Host(`immich.${DOMAIN}`)"
@@ -69,13 +74,15 @@ services:
       - no-new-privileges:true  # helps to increase security
 
   redis:
-    image: docker.io/valkey/valkey:8.1.10  # check: https://github.com/immich-app/immich/releases/latest/download/docker-compose.yml
+    image: docker.io/valkey/valkey:9.2.1  # check: https://github.com/immich-app/immich/releases/latest/download/docker-compose.yml
     container_name: immich_redis
     networks:
       - intranet
     restart: unless-stopped
     healthcheck:
       test: redis-cli ping || exit 1
+    labels:
+      - env=production
 
 networks:
   intranet:

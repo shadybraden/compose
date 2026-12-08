@@ -1,0 +1,131 @@
+- name: Prepare maul
+  hosts: maul
+  vars:
+    shared_repos:
+      - name: icons
+        repo: https://git.holmlab.org/shady/icons
+        dest: ~/icons
+  tasks:
+    - name: Create intranet network
+      containers.podman.podman_network:
+        name: intranet
+        subnet: 10.89.0.0/24
+        state: present
+
+    - name: Enable podman.socket for the rootless API
+      ansible.builtin.systemd:
+        name: podman.socket
+        enabled: true
+        state: started
+        scope: user
+
+    - name: Enable podman-restart so containers start at boot
+      ansible.builtin.systemd:
+        name: podman-restart.service
+        enabled: true
+        state: started
+        scope: user
+
+    - name: Create intranet-backend network (no egress)
+      containers.podman.podman_network:
+        name: intranet-backend
+        subnet: 10.90.0.0/24
+        internal: true
+        state: present
+
+    - name: Create docker-socket-read network (socket proxy read-only API, no egress)
+      containers.podman.podman_network:
+        name: docker-socket-read
+        internal: true
+        state: present
+
+    - name: Create docker-socket-control network (socket proxy with start/stop/restart, no egress)
+      containers.podman.podman_network:
+        name: docker-socket-control
+        internal: true
+        state: present
+
+    - name: Create nextcloud-aio network (nextcloud-mcc backend, no egress)
+      containers.podman.podman_network:
+        name: nextcloud-aio
+        internal: true
+        state: present
+
+    - name: Create metrics network (Prometheus and traefik metrics, no egress)
+      containers.podman.podman_network:
+        name: metrics
+        subnet: 10.96.0.0/24
+        internal: true
+        state: present
+
+    - name: Refresh shared repos
+      ansible.builtin.include_tasks: tasks/maul_repo.yaml
+      loop: "{{ shared_repos }}"
+      loop_control:
+        loop_var: repo
+
+    - name: Set maul login banner
+      ansible.builtin.blockinfile:
+        path: ~/.bash_profile
+        create: true
+        mode: "0644"
+        marker: "# {mark} MAUL LOGIN BANNER"
+        block: |
+          if [ -t 1 ]; then cat <<'BANNER'
+          _______  _______           _
+          (       )(  ___  )|\     /|( \
+          | () () || (   ) || )   ( || (
+          | || || || (___) || |   | || |
+          | |(_)| ||  ___  || |   | || |
+          | |   | || (   ) || |   | || |
+          | )   ( || )   ( || (___) || (____/\
+          |/     \||/     \|(_______)(_______/
+          BANNER
+          fi
+
+- name: Show maul OS version
+  hosts: maul
+  gather_facts: false
+  tasks:
+    - name: Read VERSION from os-release
+      ansible.builtin.command: grep '^VERSION=' /etc/os-release
+      register: os_version
+      changed_when: false
+
+    - name: Print Maul VERSION
+      ansible.builtin.debug:
+        msg: "{{ os_version.stdout }}"
+
+    - name: Fetch latest stable CoreOS stream
+      ansible.builtin.command: curl -fsSL https://builds.coreos.fedoraproject.org/streams/stable.json
+      register: coreos_stable
+      delegate_to: localhost
+      changed_when: false
+
+    - name: Compare maul VERSION to latest stable
+      ansible.builtin.set_fact:
+        maul_version: '{{ os_version.stdout.split(''"'')[1].split('' '')[0] }}'
+        latest_stable_version: "{{ (coreos_stable.stdout | from_json).architectures['x86_64'].artifacts.metal.release }}"
+
+    - name: Print Latest Stable VERSION
+      ansible.builtin.debug:
+        msg: "{{ latest_stable_version }}"
+
+    - name: Notify if maul is not on the latest stable release
+      ansible.builtin.command:
+        argv:
+          - curl
+          - -fsS
+          - -X
+          - POST
+          - "https://ntfy.holmlab.org/{{ lookup('ansible.builtin.env', 'NTFY_TOPIC') }}"
+          - -H
+          - "Title: maul is not on the latest stable CoreOS"
+          - -H
+          - "Priority: low"
+          - -H
+          - "Tags: warning"
+          - -d
+          - "maul is on {{ maul_version }}, latest stable metal is {{ latest_stable_version }}"
+      delegate_to: localhost
+      when: maul_version != latest_stable_version

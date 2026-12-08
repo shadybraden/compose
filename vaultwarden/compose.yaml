@@ -2,7 +2,7 @@
 name: vaultwarden
 services:
   server:
-    image: vaultwarden/server:1.37.2
+    image: vaultwarden/server:1.37.5
     container_name: vaultwarden
     volumes:
       - /data/config_storage/vaultwarden:/data
@@ -28,6 +28,7 @@ services:
       - "homepage.name=vaultwarden"
       - "homepage.icon=/images/vaultwarden.png"
       - "homepage.href=https://bitwarden.${DOMAIN}/"
+      - env=production
     security_opt:
       - no-new-privileges:true  # helps to increase security
 

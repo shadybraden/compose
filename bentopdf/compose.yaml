@@ -2,7 +2,7 @@
 name: bentopdf
 services:
   bentopdf:
-    image: ghcr.io/alam00000/bentopdf-simple:2.8.8
+    image: ghcr.io/alam00000/bentopdf-simple:2.8.12
     container_name: bentopdf
     networks:
       - intranet
@@ -23,6 +23,7 @@ services:
       - "homepage.name=pdf"
       - "homepage.icon=/images/bentopdf.png"
       - "homepage.href=https://pdf.${DOMAIN}/"
+      - env=production
     cap_add:
       - NET_BIND_SERVICE
     cap_drop:

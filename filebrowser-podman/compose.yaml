@@ -1,0 +1,41 @@
+name: filebrowser
+services:
+  filebrowser:
+    image: ghcr.io/gtsteffaniak/filebrowser:2.1.0-stable
+    container_name: filebrowser
+    volumes:
+      - ./data:/home/filebrowser/data:Z
+      - ./files:/files:Z
+      - ${HOME}/media:/files/media:rw,Z
+    environment:
+      - FILEBROWSER_CONFIG=/home/filebrowser/data/config.yaml
+      - NO_PROXY=localhost
+      - no_proxy=localhost
+    networks:
+      - intranet-backend
+    restart: "unless-stopped"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 3s
+      start_period: 3s
+      retries: 3
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.files-secure.entrypoints=https"
+      - "traefik.http.routers.files-secure.rule=Host(`files.${DOMAIN}`)"
+      - "traefik.http.routers.files-secure.tls=true"
+      - "traefik.http.routers.files-secure.service=files"
+      - "traefik.http.services.files.loadbalancer.server.port=8080"  # port of the service.
+      - "traefik.docker.network=intranet-backend"
+      - "homepage.group=Other"
+      - "homepage.name=Files"
+      - "homepage.icon=/images/files.png"
+      - "homepage.href=https://files.${DOMAIN}/"
+    security_opt:
+      - no-new-privileges:true  # helps to increase security
+    userns_mode: keep-id:uid=1000,gid=1000
+
+networks:
+  intranet-backend:
+    external: true

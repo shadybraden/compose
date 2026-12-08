@@ -2,7 +2,7 @@
 name: ultrafeeder
 services:
   ultrafeeder:
-    image: ghcr.io/sdr-enthusiasts/docker-adsb-ultrafeeder:latest-build-958  # https://github.com/sdr-enthusiasts/docker-adsb-ultrafeeder/pkgs/container/docker-adsb-ultrafeeder
+    image: ghcr.io/sdr-enthusiasts/docker-adsb-ultrafeeder:latest-build-1001  # https://github.com/sdr-enthusiasts/docker-adsb-ultrafeeder/pkgs/container/docker-adsb-ultrafeeder
     container_name: ultrafeeder
     volumes:
       - /data/config_storage/adsb/globe_history:/var/globe_history
@@ -73,6 +73,9 @@ services:
       - NET_BIND_SERVICE
     device_cgroup_rules:
       - "c 189:* rwm"
+    dns:
+      - ${DNS_SERVER1}
+      - ${DNS_SERVER2}
     hostname: ultrafeeder
     security_opt:
       - no-new-privileges:true  # helps to increase security

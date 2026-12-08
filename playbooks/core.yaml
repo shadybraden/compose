@@ -1,0 +1,313 @@
+- name: Bootstrap Core (no Python yet)
+  hosts: core
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Check for python3 and dbus bindings
+      ansible.builtin.raw: test -x /usr/bin/python3 && /usr/bin/python3 -c 'import dbus'
+      register: python_check
+      changed_when: false
+      failed_when: false
+
+    - name: Layer python3, dbus bindings and podman-compose
+      ansible.builtin.raw: rpm-ostree install --idempotent python3 python3-dbus podman-compose
+      when: python_check.rc != 0
+      register: layer_install
+
+    - name: Reboot to apply layered packages
+      ansible.builtin.raw: systemctl reboot
+      become: true
+      when: python_check.rc != 0
+      failed_when: false
+
+    - name: Give the host time to go down
+      ansible.builtin.pause:
+        seconds: 60
+      when: python_check.rc != 0
+
+    - name: Wait for host to come back
+      ansible.builtin.raw: echo up
+      register: host_up
+      until: host_up is success
+      retries: 30
+      delay: 20
+      changed_when: false
+      when: python_check.rc != 0
+
+- name: Prepare Core
+  hosts: core
+  become: true
+  vars:
+    ratelimit_ports: "443, 25565"
+    ratelimit_rate: "30/minute"
+    ratelimit_burst: 20
+    ratelimit_ban: 10m
+    ratelimit_loose_ip: "10.2.1.1"
+    ratelimit_loose_rate: "60/minute"
+    ratelimit_loose_burst: 40
+  handlers:
+    - name: Restart maul-ratelimit
+      ansible.builtin.systemd:
+        name: maul-ratelimit
+        state: restarted
+
+    - name: Load audit rules
+      ansible.builtin.command: augenrules --load
+  tasks:
+    - name: Check if podman-compose is installed
+      ansible.builtin.command: rpm -q podman-compose
+      register: podman_compose_check
+      changed_when: false
+      failed_when: false
+
+    - name: Install podman-compose
+      ansible.builtin.command: rpm-ostree install podman-compose
+      when: podman_compose_check.rc != 0
+      register: podman_compose_install
+
+    - name: Check if sysbench is installed
+      ansible.builtin.command: rpm -q sysbench
+      register: sysbench_check
+      changed_when: false
+      failed_when: false
+
+    - name: Install sysbench
+      ansible.builtin.command: rpm-ostree install sysbench
+      when: sysbench_check.rc != 0
+      register: sysbench_install
+
+    - name: Check if btop is installed
+      ansible.builtin.command: rpm -q btop
+      register: btop_check
+      changed_when: false
+      failed_when: false
+
+    - name: Install btop
+      ansible.builtin.command: rpm-ostree install btop
+      when: btop_check.rc != 0
+      register: btop_install
+
+    - name: Check if firewalld is installed
+      ansible.builtin.command: rpm -q firewalld
+      register: firewalld_check
+      changed_when: false
+      failed_when: false
+
+    - name: Install firewalld
+      ansible.builtin.command: rpm-ostree install firewalld
+      when: firewalld_check.rc != 0
+      register: firewalld_install
+
+    - name: Check if audit is installed
+      ansible.builtin.command: rpm -q audit
+      register: audit_check
+      changed_when: false
+      failed_when: false
+
+    - name: Install audit
+      ansible.builtin.command: rpm-ostree install audit
+      when: audit_check.rc != 0
+      register: audit_install
+
+    - name: Reboot if needed
+      ansible.builtin.reboot:
+      when: podman_compose_install is changed or sysbench_install is changed or btop_install is changed or firewalld_install is changed or audit_install is changed
+
+    - name: Enable and start firewalld
+      ansible.builtin.systemd:
+        name: firewalld
+        enabled: true
+        state: started
+
+    - name: Allow Minecraft (TCP 25565) through the public zone
+      ansible.posix.firewalld:
+        zone: public
+        port: 25565/tcp
+        permanent: true
+        immediate: true
+        state: enabled
+
+    - name: Allow Minecraft Bedrock (TCP and UDP 19132) through the public zone
+      ansible.posix.firewalld:
+        zone: public
+        port: "{{ item }}"
+        permanent: true
+        immediate: true
+        state: enabled
+      loop:
+        - 19132/tcp
+        - 19132/udp
+
+    - name: Allow Fluxer voice and video (TCP 7881, UDP 7882) through the public zone
+      ansible.posix.firewalld:
+        zone: public
+        port: "{{ item }}"
+        permanent: true
+        immediate: true
+        state: enabled
+      loop:
+        - 7881/tcp
+        - 7882/udp
+
+    - name: Allow rootless containers to bind ports 443 and up
+      ansible.builtin.copy:
+        dest: /etc/sysctl.d/90-unprivileged-ports.conf
+        content: "net.ipv4.ip_unprivileged_port_start=443\n"
+        mode: "0644"
+      register: unprivileged_ports
+
+    - name: Apply sysctl settings
+      ansible.builtin.command: sysctl --system
+      when: unprivileged_ports is changed
+
+    - name: Enable memory overcommit for redis (nextcloud-mcc)
+      ansible.builtin.copy:
+        dest: /etc/sysctl.d/91-overcommit.conf
+        content: "vm.overcommit_memory=1\n"
+        mode: "0644"
+      register: overcommit
+
+    - name: Apply overcommit sysctl
+      ansible.builtin.command: sysctl --system
+      when: overcommit is changed
+
+    - name: Ensure nftables config directory exists
+      ansible.builtin.file:
+        path: /etc/nftables
+        state: directory
+        mode: "0755"
+
+    - name: Install per-source rate limit ruleset
+      ansible.builtin.copy:
+        dest: /etc/nftables/maul-ratelimit.nft
+        mode: "0644"
+        content: |
+          # Managed by playbooks/core.yaml. Separate table, so firewalld reloads don't touch it.
+          # Runs before firewalld (priority -10 vs 0). Sources over the rate are banned for ratelimit_ban.
+          table inet maul_ratelimit {
+            set banned {
+              type ipv4_addr
+              flags dynamic, timeout
+            }
+            chain input {
+              type filter hook input priority -10; policy accept;
+              ip saddr @banned tcp dport { {{ ratelimit_ports }} } drop
+              ip saddr {{ ratelimit_loose_ip }} tcp dport { {{ ratelimit_ports }} } ct state new meter looseconn { ip saddr limit rate over {{ ratelimit_loose_rate }} burst {{ ratelimit_loose_burst }} packets } add @banned { ip saddr timeout {{ ratelimit_ban }} } drop
+              ip saddr != {{ ratelimit_loose_ip }} tcp dport { {{ ratelimit_ports }} } ct state new meter newconn { ip saddr limit rate over {{ ratelimit_rate }} burst {{ ratelimit_burst }} packets } add @banned { ip saddr timeout {{ ratelimit_ban }} } drop
+            }
+          }
+      register: ratelimit_rules
+      notify: Restart maul-ratelimit
+
+    - name: Install maul-ratelimit systemd unit
+      ansible.builtin.copy:
+        dest: /etc/systemd/system/maul-ratelimit.service
+        mode: "0644"
+        content: |
+          [Unit]
+          Description=Per-source rate limit for maul HTTPS and Minecraft
+          After=network-pre.target
+          Before=firewalld.service
+
+          [Service]
+          Type=oneshot
+          RemainAfterExit=yes
+          ExecStartPre=-/usr/sbin/nft delete table inet maul_ratelimit
+          ExecStart=/usr/sbin/nft -f /etc/nftables/maul-ratelimit.nft
+          ExecStop=/usr/sbin/nft delete table inet maul_ratelimit
+
+          [Install]
+          WantedBy=multi-user.target
+      register: ratelimit_unit
+      notify: Restart maul-ratelimit
+
+    - name: Reload systemd after unit change
+      ansible.builtin.systemd:
+        daemon_reload: true
+      when: ratelimit_unit is changed
+
+    - name: Enable and start maul-ratelimit
+      ansible.builtin.systemd:
+        name: maul-ratelimit
+        enabled: true
+        state: started
+
+    - name: Install audit rules
+      ansible.builtin.copy:
+        dest: /etc/audit/rules.d/90-maul.rules
+        mode: "0640"
+        content: |
+          # Managed by playbooks/core.yaml. Loaded with augenrules.
+          -D
+          -b 8192
+          -f 1
+
+          # Identity and authentication
+          -w /etc/passwd -p wa -k identity
+          -w /etc/shadow -p wa -k identity
+          -w /etc/group -p wa -k identity
+          -w /etc/gshadow -p wa -k identity
+          -w /etc/sudoers -p wa -k privilege
+          -w /etc/sudoers.d/ -p wa -k privilege
+          -w /var/log/lastlog -p wa -k logins
+          -w /var/log/wtmp -p wa -k logins
+          -w /var/run/utmp -p wa -k logins
+          -w /var/run/faillock/ -p wa -k logins
+
+          # SSH, firewall, network, and kernel config
+          -w /etc/ssh/sshd_config -p wa -k sshd
+          -w /etc/ssh/sshd_config.d/ -p wa -k sshd
+          -w /etc/firewalld/ -p wa -k firewall
+          -w /etc/nftables/ -p wa -k firewall
+          -w /etc/NetworkManager/system-connections/ -p wa -k network
+          -w /etc/sysctl.conf -p wa -k sysctl
+          -w /etc/sysctl.d/ -p wa -k sysctl
+          -w /etc/selinux/ -p wa -k selinux
+          -w /etc/systemd/system/ -p wa -k systemd
+          -w /etc/audit/ -p wa -k auditconfig
+
+          # Kernel modules and clock changes
+          -a always,exit -F arch=b64 -S init_module -S finit_module -S delete_module -k modules
+          -a always,exit -F arch=b64 -S adjtimex -S settimeofday -S clock_settime -k time-change
+
+          # Commands run as root by an interactive user (sudo, su, or a root shell)
+          -a always,exit -F arch=b64 -S execve -F euid=0 -F auid>=1000 -F auid!=unset -k root-exec
+
+          # Lock the rules until reboot once they are known good (uncomment to enable)
+          # -e 2
+          -e 1
+      register: audit_rules
+      notify: Load audit rules
+
+    - name: Enable and start auditd
+      ansible.builtin.systemd:
+        name: auditd
+        enabled: true
+        state: started
+
+    - name: Set host timezone to America/New_York
+      ansible.builtin.file:
+        src: /usr/share/zoneinfo/America/New_York
+        dest: /etc/localtime
+        state: link
+        force: true
+
+    - name: Set core login banner
+      ansible.builtin.blockinfile:
+        path: ~/.bash_profile
+        create: true
+        mode: "0644"
+        marker: "# {mark} CORE LOGIN BANNER"
+        block: |
+          if [ -t 1 ]; then cat <<'BANNER'
+          _______  _______  _______  _______
+          (  ____ \(  ___  )(  ____ )(  ____ \
+          | (    \/| (   ) || (    )|| (    \/
+          | |      | |   | || (____)|| (__
+          | |      | |   | ||     __)|  __)
+          | |      | |   | || (\ (   | (
+          | (____/\| (___) || ) \ \__| (____/\
+          (_______/(_______)|/   \__/(_______/
+          BANNER
+          fi
+      become: false

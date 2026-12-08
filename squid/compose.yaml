@@ -1,0 +1,22 @@
+---
+name: squid
+services:
+  squid:
+    image: git.holmlab.org/shady/squid:7.2-26.04_stable
+    container_name: squid
+    volumes:
+      - /data/config_storage/komodo/etc_komodo/repos/compose_main/squid/squid.conf:/etc/squid/squid.conf:ro
+    environment:
+      - TZ=America/New_York
+    ports:
+      - '0.0.0.0:3128:3128/tcp'
+    networks:
+      - squid
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+
+networks:
+  squid:  # dedicated network, not shared with intranet/intranet-backend
+    driver: bridge
+    name: squid

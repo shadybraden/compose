@@ -5,7 +5,6 @@ on:
     branches: [main]
     paths:
       - 'periphery/compose.yaml'
-      - 'openwrt/periphery/compose.yaml'
   workflow_dispatch:
 
 jobs:
@@ -23,11 +22,16 @@ jobs:
 
       - name: Run Ansible "periphery"
         run: |
+          rm -f /tmp/ansible-ssh-debug.log
           ansible-playbook playbooks/periphery.yaml
         env:
           ANSIBLE_HOST_KEY_CHECKING: "False"
           ANSIBLE_BECOME_PASS: ${{ secrets.SUDO_PASSWORD }}
           ANSIBLE_FORCE_COLOR: "1"
+
+      - name: SSH debug log
+        if: always()
+        run: cat /tmp/ansible-ssh-debug.log || true
 
       - name: Notify failure
         if: failure()

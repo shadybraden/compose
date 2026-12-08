@@ -10,8 +10,7 @@ As the guide says, installing OS's, using Git and using Docker are prerequisites
 ### todo:
 
 - Buddy backup system
-- [anubis + traefik](https://anubis.techaro.lol/docs/admin/environments/traefik) --> [wait for middlewares](https://git.holmlab.org/shady/compose/src/branch/main/anubis/README.md) 
-- Orchestrate Talos
+- Podman on same host
 
 ---
 
@@ -129,3 +128,9 @@ networks:
 
 ```
 </details>
+
+# Podman usage
+
+Podman is used here for rootless deployments. They do not use Komodo for deployments, but stay here in Forgejo.
+
+See the podman workflow and playbook for more.

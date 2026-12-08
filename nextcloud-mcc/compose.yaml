@@ -1,0 +1,302 @@
+---
+name: nextcloud-mcc
+services:
+  nextcloud-aio-apache:
+    image: ghcr.io/nextcloud-releases/aio-apache:20261202_125732
+    container_name: nextcloud-aio-apache
+    depends_on:
+      nextcloud-aio-eurooffice:
+        condition: service_started
+      nextcloud-aio-nextcloud:
+        condition: service_started
+    volumes:
+      - ${HOME}/config_storage/nextcloud-mcc/nextcloud:/var/www/html:ro,z
+      - ${HOME}/config_storage/nextcloud-mcc/apache:/mnt/data:Z
+    environment:
+      - NEXTCLOUD_HOST=nextcloud-aio-nextcloud
+      - APACHE_HOST=nextcloud-aio-apache
+      - APACHE_PORT=11000 # non-443 makes apache serve plain HTTP for traefik
+      - APACHE_MAX_SIZE=1073741824 # keep in sync with PHP_UPLOAD_LIMIT
+      - APACHE_MAX_TIME=3600
+      - NC_DOMAIN=nextcloud.${DOMAIN}
+      - NOTIFY_PUSH_HOST=nextcloud-aio-notify-push
+      - EUROOFFICE_HOST=nextcloud-aio-eurooffice
+      - AIO_LOG_LEVEL=warn
+      - TZ=America/New_York
+      - NO_PROXY=localhost,127.0.0.1,nextcloud-aio-apache,nextcloud-aio-nextcloud,nextcloud-aio-notify-push,nextcloud-aio-redis,nextcloud-aio-database,nextcloud-aio-eurooffice,.shadybraden.com,shadybraden.com
+      - no_proxy=localhost,127.0.0.1,nextcloud-aio-apache,nextcloud-aio-nextcloud,nextcloud-aio-notify-push,nextcloud-aio-redis,nextcloud-aio-database,nextcloud-aio-eurooffice,.shadybraden.com,shadybraden.com
+    networks:
+      - intranet-backend
+      - nextcloud-aio
+    restart: "unless-stopped"
+    healthcheck:
+      test: /healthcheck.sh
+      interval: 30s
+      timeout: 30s
+      start_period: 0s
+      start_interval: 5s
+      retries: 3
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.nextcloud-secure.entrypoints=https"
+      - "traefik.http.routers.nextcloud-secure.rule=Host(`nextcloud.${DOMAIN}`)"
+      - "traefik.http.routers.nextcloud-secure.tls=true"
+      - "traefik.http.routers.nextcloud-secure.service=nextcloud"
+      - "traefik.http.services.nextcloud.loadbalancer.server.port=11000" # APACHE_PORT
+      - "traefik.docker.network=intranet-backend"
+      - "homepage.group=Useful"
+      - "homepage.name=Nextcloud"
+      - "homepage.icon=/images/nextcloud.png"
+      - "homepage.href=https://nextcloud.${DOMAIN}/"
+    user: "33"
+    cap_drop:
+      - ALL
+    init: true
+    read_only: true
+    security_opt:
+      - no-new-privileges:true # helps to increase security
+    tmpfs:
+      - /run:size=16m,mode=1777
+      - /usr/local/apache2/logs:size=16m,mode=1777
+      - /tmp:size=64m,mode=1777
+      - /home/www-data:size=16m,mode=1777
+
+  nextcloud-aio-database:
+    image: ghcr.io/nextcloud-releases/aio-postgresql:20261202_125732
+    container_name: nextcloud-aio-database
+    volumes:
+      - ${HOME}/config_storage/nextcloud-mcc/database:/var/lib/postgresql/data:Z
+      - ${HOME}/config_storage/nextcloud-mcc/database-dump:/mnt/data:Z # AIO dumps the database here on stop
+    environment:
+      - POSTGRES_PASSWORD=${DATABASE_PASSWORD}
+      - POSTGRES_DB=nextcloud_database
+      - POSTGRES_USER=nextcloud
+      - AIO_LOG_LEVEL=warn
+      - TZ=America/New_York
+      - PGTZ=America/New_York
+    networks:
+      - nextcloud-aio
+    restart: "unless-stopped"
+    healthcheck:
+      test: /healthcheck.sh
+      interval: 30s
+      timeout: 30s
+      start_period: 0s
+      start_interval: 5s
+      retries: 3
+    user: "999"
+    cap_drop:
+      - ALL
+    init: true
+    read_only: true
+    security_opt:
+      - no-new-privileges:true # helps to increase security
+    shm_size: 268435456
+    stop_grace_period: 1800s
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+      - /var/run/postgresql:size=16m,mode=1777
+    userns_mode: keep-id:uid=999,gid=999 # postgres runs as 999, maps maul to it so the bind mount is writable
+
+  nextcloud-aio-eurooffice:
+    image: ghcr.io/nextcloud-releases/aio-eurooffice:20261202_125732
+    container_name: nextcloud-aio-eurooffice
+    volumes:
+      - ${HOME}/config_storage/nextcloud-mcc/eurooffice:/var/lib/euro-office:Z
+      - ${HOME}/config_storage/nextcloud-mcc/eurooffice-data:/var/www/euro-office/Data:Z
+    environment:
+      - AIO_LOG_LEVEL=warn
+      - LOG_LEVEL=warn
+      - TZ=America/New_York
+      - JWT_ENABLED=true
+      - JWT_HEADER=AuthorizationJwt
+      - JWT_SECRET=${EUROOFFICE_SECRET}
+      - NO_PROXY=localhost,127.0.0.1,nextcloud-aio-apache,nextcloud-aio-nextcloud,nextcloud-aio-notify-push,nextcloud-aio-redis,nextcloud-aio-database,nextcloud-aio-eurooffice,.shadybraden.com,shadybraden.com
+      - no_proxy=localhost,127.0.0.1,nextcloud-aio-apache,nextcloud-aio-nextcloud,nextcloud-aio-notify-push,nextcloud-aio-redis,nextcloud-aio-database,nextcloud-aio-eurooffice,.shadybraden.com,shadybraden.com
+    networks:
+      - nextcloud-aio
+      - intranet-backend
+    restart: "unless-stopped"
+    healthcheck:
+      test: /healthcheck.sh
+      interval: 30s
+      timeout: 30s
+      start_period: 60s
+      start_interval: 5s
+      retries: 9
+    cap_add:  # document server entrypoint chowns its dirs and drops to its service users; nginx binds port 80
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+      - NET_BIND_SERVICE
+      - SETGID
+      - SETUID
+    cap_drop:
+      - ALL
+    expose:
+      - '80'
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.eurooffice-secure.entrypoints=https"
+      - "traefik.http.routers.eurooffice-secure.rule=Host(`office.${DOMAIN}`)"
+      - "traefik.http.routers.eurooffice-secure.tls=true"
+      - "traefik.http.routers.eurooffice-secure.service=eurooffice"
+      - "traefik.http.services.eurooffice.loadbalancer.server.port=80"
+      - "traefik.docker.network=intranet-backend"
+    init: true
+    security_opt:
+      - no-new-privileges:true  # helps to increase security
+
+  nextcloud-aio-nextcloud:
+    image: ghcr.io/nextcloud-releases/aio-nextcloud:20261202_125732
+    container_name: nextcloud-aio-nextcloud
+    depends_on:
+      nextcloud-aio-database:
+        condition: service_started
+      nextcloud-aio-redis:
+        condition: service_started
+    volumes:
+      - ${HOME}/config_storage/nextcloud-mcc/nextcloud:/var/www/html:rw,z
+      - ${HOME}/config_storage/nextcloud-mcc/data:/mnt/ncdata:rw,Z
+    environment:
+      - NEXTCLOUD_HOST=nextcloud-aio-nextcloud
+      - POSTGRES_HOST=nextcloud-aio-database
+      - POSTGRES_PORT=5432
+      - POSTGRES_PASSWORD=${DATABASE_PASSWORD}
+      - POSTGRES_DB=nextcloud_database
+      - POSTGRES_USER=nextcloud
+      - REDIS_HOST=nextcloud-aio-redis
+      - REDIS_PORT=6379
+      - REDIS_HOST_PASSWORD=${REDIS_PASSWORD}
+      - APACHE_HOST=nextcloud-aio-apache
+      - APACHE_PORT=11000
+      - NC_DOMAIN=nextcloud.${DOMAIN}
+      - ADMIN_USER=admin
+      - ADMIN_PASSWORD=${NEXTCLOUD_PASSWORD} # only read on first install
+      - NEXTCLOUD_DATA_DIR=/mnt/ncdata
+      - OVERWRITEHOST=nextcloud.${DOMAIN}
+      - OVERWRITEPROTOCOL=https
+      - AIO_LOG_LEVEL=warn
+      - TZ=America/New_York
+      - PHP_UPLOAD_LIMIT=1G
+      - PHP_MEMORY_LIMIT=512M
+      - PHP_MAX_TIME=3600
+      - ADDITIONAL_APKS= # empty: maul has no egress to Alpine mirrors
+      - ADDITIONAL_PHP_EXTENSIONS= # empty: maul has no egress to Alpine mirrors
+      - STARTUP_APPS= # empty: maul has no egress to the Nextcloud app store
+      - UPDATE_NEXTCLOUD_APPS=no
+      - INSTALL_LATEST_MAJOR=no
+      - EUROOFFICE_ENABLED=yes
+      - EUROOFFICE_HOST=nextcloud-aio-eurooffice
+      - EUROOFFICE_SECRET=${EUROOFFICE_SECRET}
+      - HTTP_PROXY=http://10.1.1.65:3128 # app store downloads (apps.nextcloud.com) go through squid
+      - HTTPS_PROXY=http://10.1.1.65:3128
+      - http_proxy=http://10.1.1.65:3128
+      - https_proxy=http://10.1.1.65:3128
+      - NO_PROXY=localhost,127.0.0.1,nextcloud-aio-apache,nextcloud-aio-nextcloud,nextcloud-aio-notify-push,nextcloud-aio-redis,nextcloud-aio-database,nextcloud-aio-eurooffice,.shadybraden.com,shadybraden.com
+      - no_proxy=localhost,127.0.0.1,nextcloud-aio-apache,nextcloud-aio-nextcloud,nextcloud-aio-notify-push,nextcloud-aio-redis,nextcloud-aio-database,nextcloud-aio-eurooffice,.shadybraden.com,shadybraden.com
+    networks:
+      - nextcloud-aio
+      - intranet
+    restart: "unless-stopped"
+    healthcheck:
+      test: /healthcheck.sh
+      interval: 30s
+      timeout: 30s
+      start_period: 0s
+      start_interval: 5s
+      retries: 3
+    cap_add:
+      # entrypoint chowns the data dirs and drops to www-data
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+      - SETGID
+      - SETUID
+    cap_drop:
+      - ALL
+    expose:
+      - '9000'
+      - '9001'
+    init: true
+    security_opt:
+      - no-new-privileges:true # helps to increase security
+    shm_size: 134217728
+    stop_grace_period: 120s
+    userns_mode: keep-id:uid=33,gid=33 # the installer writes as uid 33, maps maul to it so the bind mounts are writable
+
+  nextcloud-aio-notify-push:
+    image: ghcr.io/nextcloud-releases/aio-notify-push:20261202_125732
+    container_name: nextcloud-aio-notify-push
+    volumes:
+      - ${HOME}/config_storage/nextcloud-mcc/nextcloud:/var/www/html:ro,z
+    environment:
+      - NEXTCLOUD_HOST=nextcloud-aio-nextcloud
+      - AIO_LOG_LEVEL=warn
+      - TZ=America/New_York
+      - HTTP_PROXY=http://10.1.1.65:3128 # binary download from github goes through squid
+      - HTTPS_PROXY=http://10.1.1.65:3128
+      - http_proxy=http://10.1.1.65:3128
+      - https_proxy=http://10.1.1.65:3128
+      - NO_PROXY=localhost,127.0.0.1,nextcloud-aio-apache,nextcloud-aio-nextcloud,nextcloud-aio-notify-push,nextcloud-aio-redis,nextcloud-aio-database,.shadybraden.com,shadybraden.com
+      - no_proxy=localhost,127.0.0.1,nextcloud-aio-apache,nextcloud-aio-nextcloud,nextcloud-aio-notify-push,nextcloud-aio-redis,nextcloud-aio-database,.shadybraden.com,shadybraden.com
+    networks:
+      - nextcloud-aio
+      - intranet
+    restart: "no"
+    healthcheck:
+      test: /healthcheck.sh
+      interval: 30s
+      timeout: 30s
+      start_period: 0s
+      start_interval: 5s
+      retries: 3
+    user: "33"
+    cap_drop:
+      - ALL
+    expose:
+      - '7867'
+    init: true
+    read_only: true
+    security_opt:
+      - no-new-privileges:true # helps to increase security
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+
+  nextcloud-aio-redis:
+    image: ghcr.io/nextcloud-releases/aio-redis:20261202_125732
+    container_name: nextcloud-aio-redis
+    volumes:
+      - ${HOME}/config_storage/nextcloud-mcc/redis:/data:Z
+    environment:
+      - REDIS_HOST_PASSWORD=${REDIS_PASSWORD}
+      - AIO_LOG_LEVEL=warn
+      - TZ=America/New_York
+    networks:
+      - nextcloud-aio
+    restart: "unless-stopped"
+    healthcheck:
+      test: /healthcheck.sh
+      interval: 30s
+      timeout: 30s
+      start_period: 0s
+      start_interval: 5s
+      retries: 3
+    user: "999"
+    cap_drop:
+      - ALL
+    expose:
+      - '6379'
+    init: true
+    read_only: true
+    security_opt:
+      - no-new-privileges:true # helps to increase security
+    userns_mode: keep-id:uid=999,gid=999 # redis runs as 999, maps maul to it so the bind mount is writable
+
+networks:
+  intranet:
+    external: true
+  intranet-backend:
+    external: true
+  nextcloud-aio:
+    external: true

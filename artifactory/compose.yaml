@@ -1,0 +1,63 @@
+---
+name: artifactory
+services:
+  artifactory:
+    # OSS edition, tag = current stable (7.161.26) per releases.jfrog.io index
+    image: releases-docker.jfrog.io/jfrog/artifactory-oss:7.161.26
+    container_name: artifactory
+    depends_on:
+      - postgres
+    # full $JFROG_HOME (config + data); must be chowned to 1030:1030 (container user)
+    volumes:
+      - /data/config_storage/artifactory:/var/opt/jfrog/artifactory
+    environment:
+      - TZ=America/New_York
+      - JF_SHARED_DATABASE_TYPE=postgresql
+      - JF_SHARED_DATABASE_DRIVER=org.postgresql.Driver
+      - JF_SHARED_DATABASE_URL=jdbc:postgresql://postgres:5432/artifactory
+      - JF_SHARED_DATABASE_USERNAME=artifactory
+      - JF_SHARED_DATABASE_PASSWORD=${ARTIFACTORY_DB_PASSWORD}
+    ports:
+      - '0.0.0.0:8081:8081'  # artifactory service (docker/maven/npm clients)
+      - '0.0.0.0:8082:8082'  # router/web UI, http://<host>:8082/ui
+    networks:
+      - intranet-backend
+    restart: no
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.artifactory.entrypoints=http"
+      - "traefik.http.routers.artifactory.rule=Host(`artifactory.${DOMAIN}`)"
+      - "traefik.http.middlewares.artifactory-https-redirect.redirectscheme.scheme=https"
+      - "traefik.http.routers.artifactory.middlewares=artifactory-https-redirect"
+      - "traefik.http.routers.artifactory-secure.entrypoints=https"
+      - "traefik.http.routers.artifactory-secure.rule=Host(`artifactory.${DOMAIN}`)"
+      - "traefik.http.routers.artifactory-secure.tls=true"
+      - "traefik.http.routers.artifactory-secure.service=artifactory"
+      - "traefik.http.services.artifactory.loadbalancer.server.port=8082"  # port of the service
+      - "traefik.docker.network=intranet-backend"
+      - "homepage.group=Other"
+      - "homepage.name=artifactory"
+      - "homepage.icon=/images/artifactory.jpg"
+      - "homepage.href=https://artifactory.${DOMAIN}/"
+    dns:
+      - ${DNS_SERVER1}
+      - ${DNS_SERVER2}
+    security_opt:
+      - no-new-privileges:true  # helps to increase security
+
+  postgres:
+    image: postgres:16.16
+    container_name: artifactory-postgres
+    volumes:
+      - /data/config_storage/artifactory-postgres:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_DB=artifactory
+      - POSTGRES_USER=artifactory
+      - POSTGRES_PASSWORD=${ARTIFACTORY_DB_PASSWORD}
+    networks:
+      - intranet-backend
+    restart: unless-stopped
+
+networks:
+  intranet-backend:
+    external: true

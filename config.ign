@@ -1,0 +1,149 @@
+{
+  "ignition": {
+    "version": "3.6.0"
+  },
+  "passwd": {
+    "users": [
+      {
+        "name": "maul",
+        "passwordHash": "$6$A6.2jISaV8jFIe6P$i/siXl/nR0fLYfjRqECqP/kGdKLmIRkBDZx63.LC8q4.VaknYjruBh.Bezy/e46V4uwwFa3TiuQMENqLgSxdu1",
+        "sshAuthorizedKeys": [
+          "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQCx5qjmmki7dLHfGd+n/XXvp/B1lG5Grbs2TCzFWTOAlXgujGuDarUapLzOkBjg88z7bNss98EkZqxA4S0Zg1JvVJeI6dI4bOe5ZZ3ofDZdIK9Q0+aYieC6QNwRqwL8SCn2F2rWldd3Nqp9Bpio3GrpTyWhDaM9KqKGOf9rvtdxE9dOxlQmp+a8UFCK54HHKh8R8rMqTOqjdWDyzNwqLfr88npwWDeHd9XHKSWy8EZbAL/IKptbB60uRQPrEjVQ9B6yJJ34Y6JeR32kc/1NNMHT7r4PG9ODFThYHQFRqBTtRG1lsNQ9MQ5bYeenH6E4qItBkaBUTwqJjL3C4unqiv5MiyZxkZZs24S1eC/G0PUY49Rlqzt0XqF7Ti9cPXCTtOv8xL8jlOhNHOvjQ0Hl9xm2t1jDYPh9Dm7WEJzd06q9u5d/vaJJVhIwkjETqzM1eSXtk0kfRBVxdO99+Z0eXABzarF9EzKycP+JRABdQcjbKNknv5YAWUNnH4f1eqHPSuywPAjzKiVe5qQ9Q6UcJNLnskU+yKuhsXLREc9BinTe4PlgtFBlzzOODZa/KmjNieqwUvci5sv5TB1kAmRLi5nQF2re+PKmv3IoniZYPGqSRa2FMuAjEqeE3OsRrDbvAfNB/5JoOZd2TRWJon6nndU5qN0m/1XJQMTWVWc71r6L9w== maul@holmmade.org",
+          "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQCZWcjJLy8RaL19dNjOTclZZD/vq+gXB3apjBfmY3c6rs6+LgnqdQstbJ44+8OuTTzRFYNeO29GpnWptLh5THyRjk5VnIJU/0rOcurIiI8Nvd3UZwXZT3peTcID4D/4ibC13mYut4QKeV5WImfLffup/Ne09VcG/hTDAC/b//dRz9DRM2ooGqEChXJbGvUa7IVkkmOXo72s2gzg94XjYIFl9Z7PPXqF1JcS2NCGfw7rqyuhMhGEmrcLPFO+1h8I//D9UZ5djpQbEmTZOZ4vMCOr6S7r/vQtdN7HIIkFXS7coypGiGYsiaWTzKv9Z1tHKniNyH7XlDpJ/f+SrprofChQu4R1HOar27jTJ9DEgDB6qb3lLgLoEq4IpkhX2jTUZVmP9OiYZrY4J4YkMGtUWSvU2os0P9HtU63/oG2CUcgQSGwBmIeZX2+2l9/T2QeK2MAVtr7l3dtX9YAF++Y859gVDpno3HrlQPmyuUnt+XyUxuNpbv9hMFzpfehut08k8NtA6Fgm/SpdBUhxok9799Y2kL8JDDcW/c/07nFyN/Tq2Vi9jX/9L+V87FIpMnSvInCJz+yJaAwe2aLQyNfY9eoyf+GzBgLy2ZcwrCe3GXwLVP+7dPcqkeayu+JriJKd429jj91UOKFHrJGHsP8mTgOTGdudPxqU9uAmYkOEJmH7VQ== haven@shady.icu"
+        ]
+      },
+      {
+        "name": "core",
+        "passwordHash": "$6$QGQWCQV/IUHz7VCP$qrOKvWOjiqmJAMwFbCIZKewQX6liQdAX0VkCKVDnmCFV/VijbG7Zc23mv2Zbb6QcRzqzyhPKqpqDRla4xnx36.",
+        "sshAuthorizedKeys": [
+          "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQCVkfz/BB6kngmv81mCGrt1Q1cB2j3PmTKkv4MAbInK2e4dBzMLvdHpuxY/R9JoreWtrRDBppyLH+e33rizp/fbTgj8Z12iyqfKymmQcYPrwcLa5+BBsRVEIFxVYmmpz6EC4WVc+N9m5u4IlULaNKv7POscAIMK9JU2kbCHrfvO6gLWAoV8kKUx3KPxYgESroDM8IezmiX3jC+rINNez/IS6J6aAyxyCTElwCre/xhdO9vBiglahxYJ91btadU1+BN71UNgHp493l0D0NQepeauwbBVM3wRFHOmTgXVYEpG4jo09YlIS3Nrju6c91ZFr3diZo0Q3y4u9VdsFaHWorH0eBGkzS28FwjqgjbigyFDIySBCSjM/OrVX+7V8lVyEcGxRgk17kuh/2g021/d7+ns4e6EWVYnTiovf2GWo8zl/Rd0N+bYhLHkATQDCW9BL5PpdHb7ulpwGfsZL/Pw+s42UVXuPhuIavfGQ5mgZveA8SqEzojqzmNUxn51Mvg+czSK4sI7BOpDweD7Gyjp4IWqZ9OlZnbtIf/x50iQfqTvVHC99DPI9PFqdw2e38++BXMjqJCIMLf7BAW8QHsYsa5ntMEJ04xXZhxccf8EFqtlqlKtLy5A5EHDY3Rzlm2cDmVnVay0b0l4PC8iFiuB3gMNkyJ6RExLV2F3EBTFbtNRSQ== admin@holmmade.org",
+          "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQCZWcjJLy8RaL19dNjOTclZZD/vq+gXB3apjBfmY3c6rs6+LgnqdQstbJ44+8OuTTzRFYNeO29GpnWptLh5THyRjk5VnIJU/0rOcurIiI8Nvd3UZwXZT3peTcID4D/4ibC13mYut4QKeV5WImfLffup/Ne09VcG/hTDAC/b//dRz9DRM2ooGqEChXJbGvUa7IVkkmOXo72s2gzg94XjYIFl9Z7PPXqF1JcS2NCGfw7rqyuhMhGEmrcLPFO+1h8I//D9UZ5djpQbEmTZOZ4vMCOr6S7r/vQtdN7HIIkFXS7coypGiGYsiaWTzKv9Z1tHKniNyH7XlDpJ/f+SrprofChQu4R1HOar27jTJ9DEgDB6qb3lLgLoEq4IpkhX2jTUZVmP9OiYZrY4J4YkMGtUWSvU2os0P9HtU63/oG2CUcgQSGwBmIeZX2+2l9/T2QeK2MAVtr7l3dtX9YAF++Y859gVDpno3HrlQPmyuUnt+XyUxuNpbv9hMFzpfehut08k8NtA6Fgm/SpdBUhxok9799Y2kL8JDDcW/c/07nFyN/Tq2Vi9jX/9L+V87FIpMnSvInCJz+yJaAwe2aLQyNfY9eoyf+GzBgLy2ZcwrCe3GXwLVP+7dPcqkeayu+JriJKd429jj91UOKFHrJGHsP8mTgOTGdudPxqU9uAmYkOEJmH7VQ== haven@shady.icu"
+        ]
+      }
+    ]
+  },
+  "storage": {
+    "files": [
+      {
+        "path": "/etc/zincati/config.d/51-rollout-wariness.toml",
+        "contents": {
+          "compression": "",
+          "source": "data:,%5Bidentity%5D%0Arollout_wariness%20%3D%200.001%0A"
+        }
+      },
+      {
+        "path": "/etc/zincati/config.d/55-updates-strategy.toml",
+        "contents": {
+          "compression": "gzip",
+          "source": "data:;base64,H4sIAAAAAAAC/zTNwQqDMAyA4XufIuQ8pDDwMPC6204OdihFyho0MFtpU8S3HxE8fSSE/K5tMQhVb6qUIDQfMABuVDhH/qJx10F37bqdU8y79yaGo8IADnAMgjfAsSXllU/ejZQPxXNamvIsjKCxUGQSXklztn9Yi+ZHaZZlWjk1If187635BwAA//8KlofSoQAAAA=="
+        }
+      },
+      {
+        "path": "/etc/ssh/sshd_config.d/10-hardening.conf",
+        "contents": {
+          "compression": "gzip",
+          "source": "data:;base64,H4sIAAAAAAAC/2yP3UrEQAyF7/MU8wi79gnKoiK6UKSCt9lpqMFpsmQy7fbtpSNeVL39zsnP15FN7K+q/qIjSxCFDnNe1Ia2+AeJc0RnrcnzZXgSJ8PoPNPfvCuXT1p/8ZUyfF+5n66+/mzP2wC0KenylslyiGoUJiwJ4P14fFBb0AaWcevVWjuS+D+8j9c9PeNt+6E3phwaqGKPhpF6nig0BzglJvE28UzVZ8YUmsOOn7SIn/EW7uArAAD//6YLddcjAQAA"
+        },
+        "mode": 420
+      },
+      {
+        "overwrite": true,
+        "path": "/etc/selinux/config",
+        "contents": {
+          "compression": "",
+          "source": "data:,SELINUX%3Denforcing%0ASELINUXTYPE%3Dtargeted%0A"
+        },
+        "mode": 420
+      },
+      {
+        "overwrite": true,
+        "path": "/etc/hostname",
+        "contents": {
+          "compression": "",
+          "source": "data:,maul"
+        },
+        "mode": 420
+      },
+      {
+        "path": "/var/lib/systemd/linger/maul",
+        "contents": {
+          "compression": "",
+          "source": "data:,"
+        },
+        "mode": 420
+      },
+      {
+        "path": "/etc/systemd/system/zincati.service.d/proxy.conf",
+        "contents": {
+          "compression": "gzip",
+          "source": "data:;base64,H4sIAAAAAAAC/4oOTi0qy0xOjeVyzSvLLMrPy03NK7FVyigpKYgvKMqvqLQFMa309Q0N9Az1DPXMTK2MDY0slDCVF5Og3iMkJCA+IMg/IpJo5cH41QMCAAD//4zzpafIAAAA"
+        },
+        "mode": 420
+      },
+      {
+        "path": "/etc/systemd/system/rpm-ostreed.service.d/proxy.conf",
+        "contents": {
+          "compression": "gzip",
+          "source": "data:;base64,H4sIAAAAAAAC/4oOTi0qy0xOjeVyzSvLLMrPy03NK7FVyigpKYgvKMqvqLQFMa309Q0N9Az1DPXMTK2MDY0slDCVF5Og3iMkJCA+IMg/IpJo5cH41QMCAAD//4zzpafIAAAA"
+        },
+        "mode": 420
+      },
+      {
+        "path": "/etc/systemd/system/fedora-coreos-pinger.service.d/proxy.conf",
+        "contents": {
+          "compression": "gzip",
+          "source": "data:;base64,H4sIAAAAAAAC/4oOTi0qy0xOjeVyzSvLLMrPy03NK7FVyigpKYgvKMqvqLQFMa309Q0N9Az1DPXMTK2MDY0slDCVF5Og3iMkJCA+IMg/IpJo5cH41QMCAAD//4zzpafIAAAA"
+        },
+        "mode": 420
+      },
+      {
+        "path": "/etc/profile.d/proxy.sh",
+        "contents": {
+          "compression": "gzip",
+          "source": "data:;base64,H4sIAAAAAAAC/0qtKMgvKlHIKCkpiC8oyq+otFUCsa309Q0N9Az1DPXMTK2MDY0slLiQVBYTp9QjJCQgPiDIPyKSGJXBxCnNy4dZnpOfnJiTkV9comNoZK5noGegZ6hTnJGYUplUlJiSmqeXnJ+ro4cmADfGzx9mHXnGAAIAAP//Hp9b4zgBAAA="
+        },
+        "mode": 420
+      },
+      {
+        "path": "/etc/NetworkManager/system-connections/wired-dhcp.nmconnection",
+        "contents": {
+          "compression": "gzip",
+          "source": "data:;base64,H4sIAAAAAAAC/0zLzQrCQAxF4f19l0IFcZcnKbOokwsT0MkQU6VvL+IPbj/OWar3zprmvcBUHhbUSVsdyH1QmI3RmVi39E8rGRv/YRphHpa7HOYZWL5TARYb92PBldlc5fW87fQztdt6vlDxDAAA//+72OAYiwAAAA=="
+        },
+        "mode": 384
+      },
+      {
+        "path": "/etc/NetworkManager/system-connections/wired-static.nmconnection",
+        "contents": {
+          "compression": "gzip",
+          "source": "data:;base64,H4sIAAAAAAAC/0zLwaqDQAyF4X2e5eo1IkIXeRJxkZqAAZ2RTKbFt++itnR5Dv83LTklXcJymsGEnuYqTQkOWyDOQ0ljVU8awDXyVVN41d+jOdyyW5yEHQJMHzQDTHY8hhl2jTUL7Zwqb8AirqUgYddi27fj7b8f/q6BbzR+kVjh+6YCrwAAAP//KoNJ3q4AAAA="
+        },
+        "mode": 384
+      },
+      {
+        "overwrite": true,
+        "path": "/etc/firewalld/zones/public.xml",
+        "contents": {
+          "compression": "gzip",
+          "source": "data:;base64,H4sIAAAAAAAC/6SRwU7zMBCE732K1Z7/P26qFnGwU3HrAVCl9gWMsyGWHK+1dgrl6ZGJQHCF48x+O7PS6v3rFOBCkj1Hg22zRqDouPfx2eBchv+3uO9W+o0jdSsAnUeW0h3np+CdVouqfk/ZiU/Fc+xOpwMMwhPc3z0Cx3D9B4fz+XgCG3t48JGc2KEsiI3Xl5GEGq2+R9RImQPBYCcfrgZ9umyx2vUGnsUR2L4Xytlgu27apm3WarNF9cmQXLwjiHYigzmPXxPrHKXyobSqHb8o2/yt7Cc/lpLysqETS4EkXNhxMFhcQqiewc1ud7OrlFbLM94DAAD//6egZG27AQAA"
+        },
+        "mode": 420
+      },
+      {
+        "overwrite": true,
+        "path": "/etc/firewalld/direct.xml",
+        "contents": {
+          "compression": "gzip",
+          "source": "data:;base64,H4sIAAAAAAAC/7yT0WrCMBiF732Kn/96f9tUJwpNpLMdGwhKrey6S+MWV5MQo2xvPxyMMfFmzO0FzvdxDiebvG47OCi/09ZwZFGCoIy0rTZPHPdhTSOciF7Waq9kED2AzO87BdodOGp3GCCE5rFTHNe6C8ojyOdGG47zVb1Y1QjOa+t1eOOYoCALnQXaQD6dlos6i49ZvwplKGgL0hoTfCNfgEiGXWiCgnJZ5zez++VdWVxV5Syvy+Ki5BQFtcCSiEUsGl7H/RTIQZAOiFpnfYA+S0cXRQ5RkIN9+4Vgaf+ihPEYBW2gqOaLH6fdzquHvCpOJ98dOxqNoyRK4nQA/7LWGRV2RuVP5zvj8NHuqcT3trP482nvAQAA///tQbX0mgMAAA=="
+        },
+        "mode": 420
+      }
+    ],
+    "links": [
+      {
+        "path": "/etc/localtime",
+        "target": "../usr/share/zoneinfo/America/New_York"
+      }
+    ]
+  }
+}

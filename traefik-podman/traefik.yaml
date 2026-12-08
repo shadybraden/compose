@@ -1,0 +1,74 @@
+# the ACME email comes from CF_API_EMAIL in .env (TRAEFIK_CERTIFICATESRESOLVERS_CLOUDFLARE_ACME_EMAIL)
+api:
+  dashboard: true
+  debug: false
+ping: {}  # healthcheck endpoint on the internal traefik entrypoint (not published)
+metrics:
+  prometheus:
+    entryPoint: metrics  # the metrics entrypoint below, bound to traefik's address on the metrics network only
+    addRoutersLabels: true  # per-router series for the grafana-podman dashboard
+entryPoints:
+  https:
+    address: ":8443"
+    proxyProtocol:
+      insecure: true  # trust any peer. Safe only because :8443 is published on 127.0.0.1, so only host processes can reach it
+    http:
+      middlewares:
+        - crowdsec-bouncer@docker  # defined in traefik-podman/compose.yaml labels. Runs first, so blocked IPs never reach the other middlewares
+        - default-security-headers@file
+    forwardedHeaders:
+      insecure: false
+  traefik:
+    address: ":8081"  # ping only. Not :8080, because the metrics entrypoint binds 10.96.0.9:8080 and a wildcard bind on the same port fails
+  metrics:
+    address: "10.96.0.9:8080"  # traefik's static address on the metrics network. Not reachable from intranet or intranet-backend
+  # tcp:
+   # address: ":10000"
+  # apis:
+   # address: ":33073"
+#  websecure: # for immich. see immich's readme.md
+#    address: :443
+    # this section needs to be added
+#    transport:
+#      respondingTimeouts:
+#        readTimeout: 600s
+#        idleTimeout: 600s
+#        writeTimeout: 600s
+providers:
+  docker:
+    endpoint: "tcp://socket-proxy:2375"  # socket-proxy-podman, read-only
+    exposedByDefault: false
+  file:
+    filename: /etc/traefik/config.yaml # example provided gives A+ rating https://www.ssllabs.com/ssltest/
+experimental:
+  plugins:
+    bouncer:  # CrowdSec bouncer. Traefik downloads it at startup from plugins.traefik.io (allowed through squid)
+      # renovate: datasource=github-tags depName=maxlerebourg/crowdsec-bouncer-traefik-plugin
+      moduleName: github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin
+      version: v1.8.2
+certificatesResolvers:
+  cloudflare:
+    acme:
+      # caServer: https://acme-v02.api.letsencrypt.org/directory # production (default)
+      # caServer: https://acme-staging-v02.api.letsencrypt.org/directory # staging (testing)
+      storage: acme.json
+      dnsChallenge:
+        provider: cloudflare # change as required
+        disablePropagationCheck: true  # lego would query Cloudflare's authoritative NS directly, which maul can't reach
+        delayBeforeCheck: 60s  # wait for the TXT record to propagate instead
+        resolvers:
+          - "10.1.2.1:53"
+
+global:
+  checkNewVersion: false
+  sendAnonymousUsage: false
+  aliasHeadersStrategy: delete  # drop headers like X_Auth_User that backends would read as X-Auth-User (applies to https and traefik entrypoints)
+
+log:
+  level: "INFO"
+  filePath: "/var/log/traefik/traefik.log"
+accessLog:
+  filePath: "/var/log/traefik/access.log"
+  fields:
+    names:
+      StartUTC: drop  # access log timestamps are UTC unless this is dropped. StartLocal then uses TZ (America/New_York)

@@ -1,0 +1,144 @@
+---
+name: grafana
+services:
+  alloy:
+    image: grafana/alloy:v1.22.0
+    container_name: alloy
+    depends_on:
+      - loki
+    volumes:
+      - ./config.alloy:/etc/alloy/config.alloy:ro,Z
+      - ./alloy-data:/var/lib/alloy/data:Z
+      - ${HOME}/config_storage/traefik-podman/logs:/var/log/traefik:ro,z  # read-only. traefik is the only writer. :z shares the label with traefik-podman
+    environment:
+      TZ: America/New_York
+      NO_PROXY: "localhost,127.0.0.1,loki"
+      no_proxy: "localhost,127.0.0.1,loki"
+    networks:
+      - intranet-backend  # no egress. pushes parsed access log lines to loki
+    command:
+      - run
+      - /etc/alloy/config.alloy
+      - --storage.path=/var/lib/alloy/data
+      - --server.http.listen-addr=0.0.0.0:12345
+    restart: unless-stopped
+    cap_drop:
+      - ALL
+    read_only: true
+    security_opt:
+      - no-new-privileges:true  # helps to increase security
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+    userns_mode: keep-id:uid=473,gid=473  # the image runs as alloy (473), and the data dir stays owned by maul
+
+  grafana:
+    image: grafana/grafana:13.4.0
+    container_name: grafana
+    depends_on:
+      - loki
+      - prometheus
+    volumes:
+      - ./grafana-data:/var/lib/grafana:Z
+      - ./provisioning:/etc/grafana/provisioning:ro,Z  # datasource and dashboard provider, from git
+      - ./dashboards:/etc/grafana/dashboards:ro,Z  # dashboards are file-only (allowUiUpdates is off)
+      - ./crowdsec-dashboards:/etc/grafana/crowdsec-dashboards:ro,Z  # separate folder in Grafana, so the file provider doesn't mix them into Traefik
+    environment:
+      TZ: America/New_York
+      GF_SECURITY_ADMIN_PASSWORD: ${GF_SECURITY_ADMIN_PASSWORD}  # set in Infisical. Grafana's default admin/admin must not be used
+      GF_SERVER_ROOT_URL: https://grafana.${DOMAIN}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/dashboards/traefik-clients.json
+      GF_ANALYTICS_REPORTING_ENABLED: "false"  # maul can't reach the internet
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+      NO_PROXY: "localhost,127.0.0.1,prometheus,loki,10.96.0.0/24"
+      no_proxy: "localhost,127.0.0.1,prometheus,loki,10.96.0.0/24"
+    networks:
+      - intranet-backend  # no egress, the dashboard only needs prometheus
+      - metrics  # reaches prometheus
+    restart: unless-stopped
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.grafana-secure.entrypoints=https"
+      - "traefik.http.routers.grafana-secure.rule=Host(`grafana.${DOMAIN}`)"
+      - "traefik.http.routers.grafana-secure.tls=true"
+      - "traefik.http.routers.grafana-secure.service=grafana"
+      - "traefik.http.services.grafana.loadbalancer.server.port=3000"  # port of the service.
+      - "traefik.http.middlewares.grafana-tinyauth.forwardauth.address=http://tinyauth:3000/api/auth/traefik"
+      - "traefik.http.middlewares.grafana-tinyauth.forwardauth.trustforwardheader=false"
+      - "traefik.http.middlewares.grafana-tinyauth.forwardauth.maxresponsebodysize=1048576"  # 1 MiB
+      - "traefik.http.routers.grafana-secure.middlewares=grafana-tinyauth"
+      - "traefik.docker.network=intranet-backend"
+      - "homepage.group=Other"
+      - "homepage.name=grafana"
+      - "homepage.icon=/images/grafana.png"
+      - "homepage.href=https://grafana.${DOMAIN}/"
+    cap_drop:
+      - ALL
+    read_only: true
+    security_opt:
+      - no-new-privileges:true  # helps to increase security
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+      - /var/log/grafana:size=16m,mode=1777
+    userns_mode: keep-id:uid=472,gid=472  # the image runs as grafana (472), and the data dir stays owned by maul
+
+  loki:
+    image: grafana/loki:3.7.11
+    container_name: loki
+    volumes:
+      - ./loki.yaml:/etc/loki/loki.yaml:ro,Z
+      - ./loki-data:/loki:Z
+    environment:
+      TZ: America/New_York
+      NO_PROXY: "localhost,127.0.0.1"
+      no_proxy: "localhost,127.0.0.1"
+    networks:
+      - intranet-backend  # no egress. receives logs from alloy and answers grafana
+    command:
+      - -config.file=/etc/loki/loki.yaml
+    restart: unless-stopped
+    cap_drop:
+      - ALL
+    read_only: true
+    security_opt:
+      - no-new-privileges:true  # helps to increase security
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+    userns_mode: keep-id:uid=10001,gid=10001  # the image runs as 10001, and the data dir stays owned by maul
+
+  prometheus:
+    image: prom/prometheus:v3.16.0
+    container_name: prometheus
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro,Z  # scrapes traefik:8080 /metrics
+      - ./prometheus-data:/prometheus:Z
+    environment:
+      TZ: America/New_York
+      NO_PROXY: "localhost,127.0.0.1,traefik,crowdsec,10.96.0.0/24"
+      no_proxy: "localhost,127.0.0.1,traefik,crowdsec,10.96.0.0/24"
+    networks:
+      - metrics  # only traefik's metrics entrypoint (10.96.0.9:8080) and crowdsec:6060 are reachable from here
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=60d
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "env", "-u", "http_proxy", "-u", "https_proxy", "-u", "HTTP_PROXY", "-u", "HTTPS_PROXY", "wget", "-q", "-O", "/dev/null", "http://localhost:9090/-/healthy"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    cap_drop:
+      - ALL
+    read_only: true
+    security_opt:
+      - no-new-privileges:true  # helps to increase security
+    userns_mode: keep-id:uid=65534,gid=65534  # the image runs as nobody, and the data dir stays owned by maul
+
+networks:
+  intranet-backend:  # docker network create --internal intranet-backend (no egress)
+    external: true
+  metrics:  # created by playbooks/maul.yaml, 10.96.0.0/24 (no egress)
+    external: true

@@ -1,0 +1,18 @@
+---
+# Applied only to the live color by bluegreen-deploy.sh (compose.yaml -f live.yaml).
+services:
+  s8dicom:
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: intranet-backend
+      traefik.http.routers.s8dicom-secure.entrypoints: https
+      traefik.http.routers.s8dicom-secure.rule: "Host(`${SHORT_DOMAIN}`)"
+      traefik.http.routers.s8dicom-secure.tls: "true"
+      traefik.http.routers.s8dicom-secure.tls.certresolver: cloudflare
+      traefik.http.routers.s8dicom-secure.tls.domains[0].main: "${SHORT_DOMAIN}"
+      traefik.http.routers.s8dicom-secure.service: s8dicom
+      traefik.http.services.s8dicom.loadbalancer.server.port: "8088"
+      homepage.group: Other
+      homepage.name: "${SHORT_DOMAIN}"
+      homepage.icon: /images/ResizedImage_2025-06-24_13-01-15_185.png
+      homepage.href: "https://${SHORT_DOMAIN}/"
