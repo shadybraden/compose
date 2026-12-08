@@ -42,6 +42,9 @@
     ratelimit_rate: "30/minute"
     ratelimit_burst: 20
     ratelimit_ban: 10m
+    ratelimit_loose_ip: "10.2.1.1"
+    ratelimit_loose_rate: "60/minute"
+    ratelimit_loose_burst: 40
   handlers:
     - name: Restart maul-ratelimit
       ansible.builtin.systemd:
@@ -189,7 +192,8 @@
             chain input {
               type filter hook input priority -10; policy accept;
               ip saddr @banned tcp dport { {{ ratelimit_ports }} } drop
-              tcp dport { {{ ratelimit_ports }} } ct state new meter newconn { ip saddr limit rate over {{ ratelimit_rate }} burst {{ ratelimit_burst }} packets } add @banned { ip saddr timeout {{ ratelimit_ban }} } drop
+              ip saddr {{ ratelimit_loose_ip }} tcp dport { {{ ratelimit_ports }} } ct state new meter looseconn { ip saddr limit rate over {{ ratelimit_loose_rate }} burst {{ ratelimit_loose_burst }} packets } add @banned { ip saddr timeout {{ ratelimit_ban }} } drop
+              ip saddr != {{ ratelimit_loose_ip }} tcp dport { {{ ratelimit_ports }} } ct state new meter newconn { ip saddr limit rate over {{ ratelimit_rate }} burst {{ ratelimit_burst }} packets } add @banned { ip saddr timeout {{ ratelimit_ban }} } drop
             }
           }
       register: ratelimit_rules

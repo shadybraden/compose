@@ -43,8 +43,9 @@ providers:
 experimental:
   plugins:
     bouncer:  # CrowdSec bouncer. Traefik downloads it at startup from plugins.traefik.io (allowed through squid)
+      # renovate: datasource=github-tags depName=maxlerebourg/crowdsec-bouncer-traefik-plugin
       moduleName: github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin
-      version: v1.8.2
+      version: v1.8.3
 certificatesResolvers:
   cloudflare:
     acme:

@@ -9,6 +9,7 @@ services:
       - ${HOME}/config_storage/jellyfin/cache:/cache:Z
       - ${HOME}/shows:/shows:ro,Z
       - ${HOME}/movies:/movies:ro,Z
+      - ${HOME}/media:/media:ro,Z
     environment:
       - TZ=${TZ}
     networks:

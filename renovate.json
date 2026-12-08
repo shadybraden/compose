@@ -338,6 +338,15 @@
       "matchStrings": [
         "#\\s*renovate:\\s*datasource=(?<datasource>\\S+)\\s+depName=(?<depName>\\S+)(?:\\s+versioning=(?<versioning>\\S+))?\\s*\\n\\s*image:\\s*\\S+:(?<currentValue>[^\\s'\"\\n]+)"
       ]
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^traefik-podman\\/traefik\\.ya?ml$/"
+      ],
+      "matchStrings": [
+        "#\\s*renovate:\\s*datasource=(?<datasource>\\S+)\\s+depName=(?<depName>\\S+)\\s*\\n\\s*moduleName:\\s*\\S+\\s*\\n\\s*version:\\s*(?<currentValue>\\S+)"
+      ]
     }
   ]
 }
