@@ -2,7 +2,7 @@
 name: ultrafeeder
 services:
   ultrafeeder:
-    image: ghcr.io/sdr-enthusiasts/docker-adsb-ultrafeeder:latest-build-971  # https://github.com/sdr-enthusiasts/docker-adsb-ultrafeeder/pkgs/container/docker-adsb-ultrafeeder
+    image: ghcr.io/sdr-enthusiasts/docker-adsb-ultrafeeder:latest-build-1001  # https://github.com/sdr-enthusiasts/docker-adsb-ultrafeeder/pkgs/container/docker-adsb-ultrafeeder
     container_name: ultrafeeder
     volumes:
       - /data/config_storage/adsb/globe_history:/var/globe_history
@@ -48,9 +48,6 @@ services:
         mlat,in.adsb.lol,31090,39001;
         mlat,feed.theairtraffic.com,31090,39004;
         adsb,feed1.adsbexchange.com,30004,beast_reduce_plus_out
-    dns:
-      - ${DNS_SERVER1}
-      - ${DNS_SERVER2}
     ports:
       - '0.0.0.0:8078:80'
     networks:
@@ -76,6 +73,9 @@ services:
       - NET_BIND_SERVICE
     device_cgroup_rules:
       - "c 189:* rwm"
+    dns:
+      - ${DNS_SERVER1}
+      - ${DNS_SERVER2}
     hostname: ultrafeeder
     security_opt:
       - no-new-privileges:true  # helps to increase security
