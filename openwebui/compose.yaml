@@ -26,13 +26,13 @@ services:
       - "homepage.name=AI"
       - "homepage.icon=/images/open-webui-light.png"
       - "homepage.href=https://ai.${DOMAIN}"
+    dns:
+      - ${DNS_SERVER1}
+      - ${DNS_SERVER2}
 #    environment:
 #      - OLLAMA_BASE_URL=https://ollama.${DOMAIN}
     security_opt:
       - no-new-privileges:true  # helps to increase security
-    dns:
-      - ${DNS_SERVER1}
-      - ${DNS_SERVER2}
 
 networks:
   intranet:
