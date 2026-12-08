@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  Find-mirrors:
+  find-mirrors:
     runs-on: tools_container
     outputs:
       mirrors: ${{ steps.find.outputs.mirrors }}
@@ -29,14 +29,14 @@ jobs:
           echo "Mirrors: $MIRRORS"
           echo "mirrors=$MIRRORS" >> "$GITHUB_OUTPUT"
 
-  Mirror:
-    needs: Find-mirrors
-    if: needs.Find-mirrors.outputs.mirrors != '[]'
+  mirror:
+    needs: find-mirrors
+    if: needs.find-mirrors.outputs.mirrors != '[]'
     runs-on: tools_container
     strategy:
       fail-fast: false
       matrix:
-        mirror: ${{ fromJSON(needs.Find-mirrors.outputs.mirrors) }}
+        mirror: ${{ fromJSON(needs.find-mirrors.outputs.mirrors) }}
 
     steps:
       - name: Checkout
