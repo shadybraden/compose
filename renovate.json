@@ -71,6 +71,11 @@
       "sourceUrl": "https://www.mongodb.com/docs/manual/release-notes/"
     },
     {
+      "matchPackageNames": ["docker.io/traefik", "traefik"],
+      "matchDatasources": ["docker"],
+      "sourceUrl": "https://github.com/traefik/traefik/releases"
+    },
+    {
       "matchPackageNames": ["nextcloud"],
       "matchDatasources": ["docker"],
       "sourceUrl": "https://nextcloud.com/changelog/"
