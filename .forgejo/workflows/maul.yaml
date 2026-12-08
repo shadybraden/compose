@@ -6,6 +6,8 @@ concurrency:
 
 on:
   workflow_dispatch:
+    paths-ignore:
+      - 'forgejo_actions/compose.yaml'
     inputs:
       service:
         description: 'Service to deploy'
@@ -14,22 +16,38 @@ on:
         default: none
         options:
           - none
+          - beszel-agent-podman
+          - beszel-podman
           - chhoto-url
-          - traefik-podman
-          - homepage-podman
-          - dozzle-podman
-          - shadybradencom
-          - tinyauth-podman
-          - mealie-podman
-          - jetlag
-          - immich-podman
-          - umami
           - crafty-podman
+          - crowdsec
+          - dozzle-podman
+          - filebrowser-podman
+          - fluxer
+          - grafana-podman
+          - haproxy-podman
+          - homepage-podman
+          - immich-podman
+          - jared-the-mechanic
           - jellyfin-podman
+          - jetlag
+          - mealie-podman
+          - nextcloud-mcc
+          - ntfy-podman
+          - s8dicom
+          - shadybradencom
+          - sistersnsonscom
+          - socket-proxy-podman
+          - tinyauth-podman
+          - traefik-podman
           - trek-podman
-          - weather-podman
+          - umami
+          - weather
   push:
     branches: [main]
+    paths-ignore:
+      - 'forgejo_actions/compose.yaml'
+      - 'mirrors/**'
 
 jobs:
   Service-Detection:
@@ -38,7 +56,7 @@ jobs:
       services: ${{ steps.services.outputs.services }}
     env:
       # Service directories that deploy to maul. Add a name here to enable it.
-      MAUL_SERVICES: "chhoto-url traefik-podman tinyauth-podman homepage-podman dozzle-podman shadybradencom mealie-podman jetlag immich-podman umami crafty-podman jellyfin-podman trek-podman weather-podman"
+      MAUL_SERVICES: "socket-proxy-podman chhoto-url crowdsec traefik-podman tinyauth-podman homepage-podman dozzle-podman s8dicom shadybradencom sistersnsonscom jared-the-mechanic mealie-podman jetlag immich-podman umami crafty-podman jellyfin-podman trek-podman weather filebrowser-podman nextcloud-mcc fluxer grafana-podman haproxy-podman ntfy-podman beszel-podman beszel-agent-podman"
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
@@ -52,7 +70,7 @@ jobs:
             CHANGED="${{ github.event.inputs.service }}"
             [ "$CHANGED" = "none" ] && CHANGED=""
           else
-            CHANGED=$(git diff --name-only "${{ github.event.before }}" "${{ github.sha }}" -- '*/compose.yaml' | cut -d/ -f1)
+            CHANGED=$(git diff --name-only "${{ github.event.before }}" "${{ github.sha }}" | { grep '/' || true; } | cut -d/ -f1 | sort -u)
           fi
           SELECTED=""
           for s in $CHANGED; do
@@ -78,17 +96,23 @@ jobs:
 
       - name: Run Ansible "core"
         run: |
+          python3 --version
+          rm -f /tmp/ansible-ssh-debug.log
           ansible-playbook playbooks/core.yaml
         env:
           ANSIBLE_HOST_KEY_CHECKING: "False"
           ANSIBLE_FORCE_COLOR: "1"
+
+      - name: SSH debug log
+        if: always()
+        run: cat /tmp/ansible-ssh-debug.log || true
 
       - name: Notify failure
         if: failure()
         run: |
           curl -X POST https://ntfy.holmlab.org/${{ secrets.NTFY_TOPIC }} \
             -H "Title: ‼️ Actions failed" \
-            -H "Priority: low" \
+            -H "Priority: default" \
             -d "Workflow '${{ github.workflow }}' failed"
 
   Configure-User-Maul:
@@ -110,18 +134,23 @@ jobs:
 
       - name: Run Ansible "maul"
         run: |
+          rm -f /tmp/ansible-ssh-debug.log
           ansible-playbook playbooks/maul.yaml
         env:
           ANSIBLE_HOST_KEY_CHECKING: "False"
           ANSIBLE_FORCE_COLOR: "1"
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
 
+      - name: SSH debug log
+        if: always()
+        run: cat /tmp/ansible-ssh-debug.log || true
+
       - name: Notify failure
         if: failure()
         run: |
           curl -X POST https://ntfy.holmlab.org/${{ secrets.NTFY_TOPIC }} \
             -H "Title: ‼️ Actions failed" \
-            -H "Priority: low" \
+            -H "Priority: default" \
             -d "Workflow '${{ github.workflow }}' failed"
 
   Maul-Services:
@@ -144,6 +173,7 @@ jobs:
 
       - name: Deploy services to Maul via Ansible
         run: |
+          rm -f /tmp/ansible-ssh-debug.log
           for s in ${{ needs.Service-Detection.outputs.services }}; do
             ansible-playbook playbooks/maul_service.yaml -e service="$s"
           done
@@ -156,10 +186,14 @@ jobs:
           INFISICAL_ENVIRONMENT: "prod"
           INFISICAL_DOMAIN: "https://infisical.holmlab.org/"
 
+      - name: SSH debug log
+        if: always()
+        run: cat /tmp/ansible-ssh-debug.log || true
+
       - name: Notify failure
         if: failure()
         run: |
           curl -X POST https://ntfy.holmlab.org/${{ secrets.NTFY_TOPIC }} \
             -H "Title: ‼️ Actions failed" \
-            -H "Priority: low" \
+            -H "Priority: default" \
             -d "Workflow '${{ github.workflow }}' failed"

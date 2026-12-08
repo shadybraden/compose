@@ -1,0 +1,41 @@
+name: crowdsec
+services:
+  crowdsec:
+    image: crowdsecurity/crowdsec:v1.8.2
+    container_name: crowdsec
+    environment:
+      TZ: America/New_York
+      COLLECTIONS: "crowdsecurity/traefik"
+      BOUNCER_KEY_traefik: ${BOUNCER_KEY_traefik}  # the traefik-podman bouncer plugin uses this key to read decisions from LAPI
+      NO_PROXY: "localhost,127.0.0.1,0.0.0.0,crowdsec"  # 0.0.0.0 is LAPI's default bind, which the local agent logs in to
+      no_proxy: "localhost,127.0.0.1,0.0.0.0,crowdsec"
+    volumes:
+      - ./acquis.yaml:/etc/crowdsec/acquis.yaml:ro,Z
+      - ${HOME}/config_storage/traefik-podman/logs:/var/log/traefik:ro,z  # read-only. traefik is the only writer. :z shares the label with traefik-podman
+      - ./data:/var/lib/crowdsec/data:Z  # required since 1.7.0, or the container refuses to start
+      - ./config:/etc/crowdsec:Z  # credentials from cscli console enroll and capi register live here. Seed once from the image, see AGENTS.md
+    networks:
+      - intranet  # egress through squid for CAPI and the hub. traefik-podman reaches LAPI on this network
+      - metrics  # prometheus scrapes crowdsec:6060 here. no egress
+    restart: "unless-stopped"
+    healthcheck:
+      test: ["CMD", "cscli", "lapi", "status"]  # not "cscli capi status": it logs in to CAPI on every check and can hit the rate limit
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    cap_drop:
+      - ALL
+    mem_limit: 512m
+    pids_limit: 100
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+
+networks:
+  intranet:  # docker network create intranet
+    external: true
+  metrics:  # created by playbooks/maul.yaml, 10.96.0.0/24 (no egress)
+    external: true

@@ -2,22 +2,47 @@
 name: crafty
 services:
   crafty:
-    image: registry.gitlab.com/crafty-controller/crafty-4:4.11.0
+    image: registry.gitlab.com/crafty-controller/crafty-4:4.11.1
     container_name: crafty
+    depends_on:
+      - egress
     volumes:
-      - ${HOME}/config_storage/crafty-podman/backups:/crafty/backups:z
-      - ${HOME}/config_storage/crafty-podman/logs:/crafty/logs:z
-      - ${HOME}/config_storage/crafty-podman/servers:/crafty/servers:z
-      - ${HOME}/config_storage/crafty-podman/config:/crafty/app/config:z
-      - ${HOME}/config_storage/crafty-podman/import:/crafty/import:z
+      - ${HOME}/config_storage/crafty-podman/backups:/crafty/backups:Z
+      - ${HOME}/config_storage/crafty-podman/logs:/crafty/logs:Z
+      - ${HOME}/config_storage/crafty-podman/servers:/crafty/servers:Z
+      - ${HOME}/config_storage/crafty-podman/config:/crafty/app/config:Z
+      - ${HOME}/config_storage/crafty-podman/import:/crafty/import:Z
     environment:
       - TZ=${TZ}
+      # Clear proxy settings from the host so crafty doesn't know about squid.
+      - HTTP_PROXY=
+      - HTTPS_PROXY=
+      - http_proxy=
+      - https_proxy=
+      - NO_PROXY=
+      - no_proxy=
+    # Shares egress's network namespace, so every connection goes through the relay.
+    network_mode: "service:egress"
+    restart: "unless-stopped"
+    cap_drop:
+      - NET_ADMIN  # crafty shares the egress namespace, so it must not be able to change its iptables rules. The image's sudo needs the default caps.
+    security_opt:
+      - no-new-privileges:true  # helps to increase security
+    userns_mode: keep-id:uid=1000,gid=0  # uid/gid of the image's crafty user (/crafty is owned by it)
+
+  # Owns the network namespace that crafty shares. Redirects all outbound HTTPS and
+  # DNS to the egress relay, which sends CONNECT to squid. Ports and Traefik labels
+  # live here because crafty has no network of its own.
+  egress:
+    image: git.holmlab.org/shady/crafty-egress:0.0.4
+    container_name: crafty-egress
     ports:
+      - '0.0.0.0:19132:19132/tcp'  # BEDROCK
       - '0.0.0.0:19132:19132/udp'  # BEDROCK
       - '0.0.0.0:25500-25600:25500-25600'  # MC SERV PORT RANGE
     networks:
       - intranet
-    restart: unless-stopped
+    restart: "unless-stopped"
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.crafty-secure.entrypoints=https"
@@ -29,7 +54,7 @@ services:
       - "traefik.http.services.crafty.loadbalancer.server.scheme=https"  # tell traefik to connect to Crafty via https instead of http
       - "traefik.http.services.crafty.loadbalancer.serversTransport=crafty-transport@file"
       - "homepage.group=Other"
-      - "homepage.name=Crafty-holmie"
+      - "homepage.name=Crafty"
       - "homepage.icon=/images/crafty-controller.png"
       - "homepage.href=https://crafty.${DOMAIN}/"
       - "traefik.http.routers.mcmap-secure.entrypoints=https"
@@ -43,9 +68,15 @@ services:
       - "traefik.http.routers.plan-secure.service=plan"
       - "traefik.http.services.plan.loadbalancer.server.port=25567"  # port of the service.
       - env=production
+    cap_add:
+      - NET_ADMIN  # iptables REDIRECT rules in the shared namespace
+    cap_drop:
+      - ALL
+    read_only: true
     security_opt:
       - no-new-privileges:true  # helps to increase security
-    userns_mode: keep-id:uid=999,gid=999
+    tmpfs:
+      - /run:size=1m
 
 networks:
   intranet:

@@ -1,0 +1,35 @@
+local.file_match "traefik" {
+  path_targets = [{"__path__" = "/var/log/traefik/access.log"}]
+}
+
+loki.source.file "traefik" {
+  targets    = local.file_match.traefik.targets
+  forward_to = [loki.process.traefik.receiver]
+}
+
+loki.process "traefik" {
+  stage.regex {
+    expression = `^(?P<client_ip>\S+) \S+ \S+ \[[^\]]+\] "[^"]*" (?P<status>\d{3}) \S+ "[^"]*" "[^"]*" \d+ "(?P<router>[^"]*)"`
+  }
+
+  stage.labels {
+    values = {
+      status = "",
+      router = "",
+    }
+  }
+
+  stage.static_labels {
+    values = {
+      job = "traefik-access",
+    }
+  }
+
+  forward_to = [loki.write.default.receiver]
+}
+
+loki.write "default" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}

@@ -11,11 +11,14 @@ name: Grype CVE diff
 on:
   pull_request:
     types: [labeled]
+  workflow_call:
 
 jobs:
   Grype-Diff:
     if: github.event.label.name == 'grype-diff'
     runs-on: tools_container
+    env:
+      GRYPE_DB_UPDATE_URL: https://grype.holmlab.org/databases/v6/latest.json
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -43,7 +46,7 @@ jobs:
 
           # Pair each removed `image:` / `FROM` line with the added line at the same
           # position in the same file. Lines containing shell variables are skipped.
-          mapfile -t FILES < <(git diff --name-only "$BASE_SHA...$HEAD_SHA" -- '**/compose.y*ml' '**/Dockerfile*')
+          mapfile -t FILES < <(git diff --name-only "$BASE_SHA...$HEAD_SHA" -- ':(glob)**/compose.y*ml' ':(glob)**/Dockerfile*')
           for file in "${FILES[@]}"; do
             git diff -U0 "$BASE_SHA...$HEAD_SHA" -- "$file" > "$WORK/diff.txt"
             mapfile -t OLDS < <(awk 'tolower($0) ~ /^-[[:space:]]*(image:|from[[:space:]])/' "$WORK/diff.txt" | img_value)
@@ -64,10 +67,10 @@ jobs:
               : > "$2"
               return 0
             fi
-            echo "Scanning $1" >&2
-            grype "registry:$1" --only-fixed -o json \
-              | jq -r '.matches[] | [.vulnerability.id, .artifact.name, .vulnerability.severity, (if ((.vulnerability.knownExploited // []) | length > 0) then "KEV" else "" end)] | @tsv' \
-              | sort -u > "$2"
+            echo "Scanning $1"
+            grype "registry:$1" --only-fixed -o table -o "json=$2.json"
+            jq -r '.matches[] | [.vulnerability.id, .artifact.name, .vulnerability.severity, (if ((.vulnerability.knownExploited // []) | length > 0) then "KEV" else "" end)] | @tsv' \
+              "$2.json" | sort -u > "$2"
           }
 
           RANK='BEGIN { r["Critical"]=0; r["High"]=1; r["Medium"]=2; r["Low"]=3 }

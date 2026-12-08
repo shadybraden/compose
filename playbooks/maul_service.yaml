@@ -23,6 +23,8 @@
     INFISICAL_ENVIRONMENT: "{{ lookup('ansible.builtin.env', 'INFISICAL_ENVIRONMENT', default='prod') }}"
     infisical_shared_path: "/"
     infisical_path: "/{{ service }}"
+    # A service is blue/green when its folder has a live.yaml. See files/bluegreen-deploy.sh.
+    bluegreen: "{{ lookup('ansible.builtin.fileglob', service_dir ~ '/live.yaml') | length > 0 }}"
 
   tasks:
     - name: Export service secrets from Infisical on the runner
@@ -101,6 +103,30 @@
         dest: "{{ remote_dir }}/"
         mode: preserve
 
+    - name: Look up the public IP from the runner
+      ansible.builtin.uri:
+        url: https://api.ipify.org
+        return_content: true
+      delegate_to: localhost
+      register: public_ip_lookup
+      when: service == 'fluxer'
+
+    - name: Check the public IP is an IPv4 address
+      ansible.builtin.assert:
+        that:
+          - public_ip_lookup.content | trim is match('^([0-9]{1,3}\\.){3}[0-9]{1,3}$')
+        fail_msg: "Public IP lookup returned an unexpected value"
+      when: service == 'fluxer'
+
+    - name: Set FLUXER_LIVEKIT_NODE_IP to the public IP
+      ansible.builtin.lineinfile:
+        path: "{{ local_env_file }}"
+        regexp: "^FLUXER_LIVEKIT_NODE_IP="
+        line: "FLUXER_LIVEKIT_NODE_IP={{ public_ip_lookup.content | trim }}"
+      delegate_to: localhost
+      no_log: true
+      when: service == 'fluxer'
+
     - name: Copy Infisical secrets to maul as .env
       ansible.builtin.copy:
         src: "{{ local_env_file }}"
@@ -125,7 +151,18 @@
       loop:
         - { path: acme.json, state: touch, mode: "0600" }
         - { path: logs, state: directory, mode: "0755" }
+        - { path: plugins-storage, state: directory, mode: "0755" }
       when: service == 'traefik-podman'
+
+    - name: Prepare crowdsec state directories
+      ansible.builtin.file:
+        path: "{{ remote_dir }}/{{ item }}"
+        state: directory
+        mode: "0755"
+      loop:
+        - data
+        - config
+      when: service == 'crowdsec'
 
     - name: Prepare homepage log directory
       ansible.builtin.file:
@@ -140,6 +177,20 @@
         state: directory
         mode: "0777"  # dozzle writes as its container user, which is not maul
       when: service == 'dozzle-podman'
+
+    - name: Create missing nextcloud-mcc data directories
+      ansible.builtin.shell: test -d ~/config_storage/nextcloud-mcc/{{ item.path }} || mkdir -m {{ item.mode }} ~/config_storage/nextcloud-mcc/{{ item.path }}
+      changed_when: false
+      loop:
+        - { path: nextcloud, mode: "0755" }
+        - { path: data, mode: "0755" }
+        - { path: database, mode: "0755" }
+        - { path: database-dump, mode: "0755" }
+        - { path: redis, mode: "0755" }
+        - { path: eurooffice, mode: "0755" }
+        - { path: eurooffice-data, mode: "0755" }
+        - { path: apache, mode: "0777" }  # apache writes as uid 33, which is not maul, and shares no keep-id mapping with nextcloud
+      when: service == 'nextcloud-mcc'
 
     - name: Create image archive directory
       ansible.builtin.file:
@@ -165,5 +216,17 @@
         state: absent
       loop: "{{ missing_images }}"
 
+    - name: Copy blue/green deploy script
+      ansible.builtin.copy:
+        src: bluegreen-deploy.sh
+        dest: ~/config_storage/bluegreen-deploy.sh
+        mode: "0755"
+      when: bluegreen
+
     - name: Deploy with podman compose
       ansible.builtin.shell: XDG_RUNTIME_DIR=/run/user/$(id -u) podman compose -f {{ remote_dir }}/compose.yaml up -d
+      when: not bluegreen
+
+    - name: Deploy blue/green
+      ansible.builtin.shell: bash ~/config_storage/bluegreen-deploy.sh {{ remote_dir }}
+      when: bluegreen

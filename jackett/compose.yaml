@@ -1,17 +1,18 @@
 ---
+name: jackett
 services:
   jackett:
-    image: quay.io/linuxserver.io/jackett:0.24.2475
+    image: quay.io/linuxserver.io/jackett:0.25.66
     container_name: jackett
-    restart: unless-stopped
     volumes:
       - /data/config_storage/arr/jackett:/config
-    security_opt:
-      - no-new-privileges:true  # helps to increase security
     network_mode: container:gluetun
+    restart: unless-stopped
     labels:
       - "homepage.group=Background-stuff"
       - "homepage.name=jackett"
       - "homepage.icon=/images/jackett.png"
       - "homepage.href=https://jackett.${DOMAIN}/"
       - env=production
+    security_opt:
+      - no-new-privileges:true  # helps to increase security

@@ -1,0 +1,29 @@
+---
+name: grype-mirror
+services:
+  grype-mirror:
+    image: nginx:1.31.10
+    container_name: grype-mirror
+    volumes:
+      - /data/databases:/usr/share/nginx/html/databases:ro  # written by sync.sh (cron), served as /databases/v6/latest.json
+    networks:
+      - intranet
+    restart: unless-stopped
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.grype-mirror.entrypoints=http"
+      - "traefik.http.routers.grype-mirror.rule=Host(`grype.${DOMAIN}`)"
+      - "traefik.http.middlewares.grype-mirror-https-redirect.redirectscheme.scheme=https"
+      - "traefik.http.routers.grype-mirror.middlewares=grype-mirror-https-redirect"
+      - "traefik.http.routers.grype-mirror-secure.entrypoints=https"
+      - "traefik.http.routers.grype-mirror-secure.rule=Host(`grype.${DOMAIN}`)"
+      - "traefik.http.routers.grype-mirror-secure.tls=true"
+      - "traefik.http.routers.grype-mirror-secure.service=grype-mirror"
+      - "traefik.http.services.grype-mirror.loadbalancer.server.port=80"  # port of the service
+      - "traefik.docker.network=intranet"
+    security_opt:
+      - no-new-privileges:true  # helps to increase security
+
+networks:
+  intranet:
+    external: true

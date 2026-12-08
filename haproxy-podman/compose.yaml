@@ -1,0 +1,23 @@
+---
+name: haproxy
+services:
+  # Owns host :443. Forwards TCP to traefik-podman's loopback port with a PROXY v2 header,
+  # so Traefik sees the real client address. TLS is not terminated here (Traefik still does it).
+  # Host networking is needed to bind :443 on the host. Port 443 is allowed by
+  # net.ipv4.ip_unprivileged_port_start (playbooks/core.yaml).
+  haproxy:
+    image: docker.io/library/haproxy:3.5-alpine3.24
+    container_name: haproxy
+    volumes:
+      - ./haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro,Z
+    environment:
+      TZ: America/New_York
+    network_mode: host
+    restart: unless-stopped
+    cap_drop:
+      - ALL
+    mem_limit: 128m
+    pids_limit: 100
+    read_only: true
+    security_opt:
+      - no-new-privileges:true  # helps to increase security

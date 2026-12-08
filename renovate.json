@@ -25,9 +25,21 @@
     {
       "matchDatasources": ["docker"],
       "matchPackageNames": ["searxng/searxng", "docker.io/searxng/searxng"],
-      "versioning": "regex:^(?<major>\\d{4})\\.(?<minor>\\d{1,2})\\.(?<patch>\\d{1,2})(?:-[\\w]+)?$",
-      "automerge": true,
-      "minimumReleaseAge": "3 days"
+      "versioning": "regex:^(?<major>\\d{4})\\.(?<minor>\\d{1,2})\\.(?<patch>\\d{1,2})(?:-[\\w]+)?$"
+    },
+    {
+      "matchDatasources": ["docker"],
+      "matchPackageNames": [
+        "ghcr.io/nextcloud-releases/aio-apache",
+        "ghcr.io/nextcloud-releases/aio-nextcloud",
+        "ghcr.io/nextcloud-releases/aio-postgresql",
+        "ghcr.io/nextcloud-releases/aio-redis",
+        "ghcr.io/nextcloud-releases/aio-notify-push",
+        "ghcr.io/nextcloud-releases/aio-eurooffice"
+      ],
+      "versioning": "regex:^(?<major>\\d{4})(?<minor>\\d{2})(?<patch>\\d{2})_(?<build>\\d{6})$",
+      "groupName": "nextcloud-aio",
+      "automerge": false
     },
     {
       "matchDatasources": ["docker"],
@@ -127,6 +139,21 @@
       "commitMessagePrefix": "✈️"
     },
     {
+      "matchPackageNames": ["crowdsecurity/crowdsec"],
+      "matchDatasources": ["docker"],
+      "groupName": "crowdsec",
+      "sourceUrl": "https://github.com/crowdsecurity/crowdsec/releases"
+    },
+    {
+      "matchPackageNames": [
+        "github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin",
+        "maxlerebourg/crowdsec-bouncer-traefik-plugin"
+      ],
+      "matchDatasources": ["github-tags", "go"],
+      "groupName": "crowdsec",
+      "sourceUrl": "https://github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin/releases"
+    },
+    {
       "matchPackageNames": ["nginx"],
       "matchDatasources": ["docker"],
       "sourceUrl": "https://github.com/nginx/nginx"
@@ -218,6 +245,12 @@
       "groupName": "clickhouse"
     },
     {
+      "matchPackageNames": ["gimanhead/taskview-ce-webapp", "gimanhead/taskview-ce-db-migration", "gimanhead/taskview-ce-api-server"],
+      "matchDatasources": ["docker"],
+      "groupName": "TaskView",
+      "sourceUrl": "https://github.com/Gimanh/taskview-community/releases"
+    },
+    {
       "matchPackageNames": ["ghcr.io/fbuchner/meerkat-crm-backend", "ghcr.io/fbuchner/meerkat-crm-frontend"],
       "matchDatasources": ["docker"],
       "groupName": "meerkat"
@@ -258,6 +291,12 @@
       "minimumReleaseAge": "3 days"
     },
     {
+      "matchPackageNames": ["ghcr.io/fluxerapp/fluxer"],
+      "matchDatasources": ["docker"],
+      "versioning": "regex:^(?<major>\\d{4})\\.(?<minor>\\d{4})\\.(?<patch>\\d{4,6})$",
+      "sourceUrl": "https://github.com/fluxerapp/fluxer/releases"
+    },
+    {
       "matchDatasources": ["docker"],
       "matchPackageNames": ["renovate/renovate"],
       "automerge": false
@@ -267,7 +306,7 @@
     {
       "customType": "regex",
       "managerFilePatterns": [
-        "(^|/)Dockerfile$"
+        "/(^|/)Dockerfile$/"
       ],
       "matchStrings": [
         "#\\s*renovate:\\s*datasource=(?<datasource>\\S+)\\s+depName=(?<depName>\\S+)(?:\\s+versioning=(?<versioning>\\S+))?\\s*\\n\\s*ARG\\s+\\S+=(?<currentValue>\\S+)"
@@ -288,7 +327,8 @@
     {
       "customType": "regex",
       "managerFilePatterns": [
-        "/(^|/)compose[^/]*\\.ya?ml$/"
+        "/(^|/)compose[^/]*\\.ya?ml$/",
+        "/^mirrors\\/.+\\.ya?ml$/"
       ],
       "matchStrings": [
         "#\\s*renovate:\\s*datasource=(?<datasource>\\S+)\\s+depName=(?<depName>\\S+)(?:\\s+versioning=(?<versioning>\\S+))?\\s*\\n\\s*image:\\s*\\S+:(?<currentValue>[^\\s'\"\\n]+)"

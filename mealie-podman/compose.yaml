@@ -2,10 +2,10 @@
 name: mealie
 services:
   mealie:
-    image: ghcr.io/mealie-recipes/mealie:v3.30.0
+    image: ghcr.io/mealie-recipes/mealie:v3.32.0
     container_name: mealie
     volumes:
-      - ${HOME}/config_storage/mealie-podman:/app/data/:z
+      - ${HOME}/config_storage/mealie-podman:/app/data/:Z
     environment:
       ALLOW_SIGNUP: "false"
       LOG_LEVEL: "INFO"
@@ -16,8 +16,6 @@ services:
     networks:
       - intranet-backend
     restart: unless-stopped
-    userns_mode: keep-id
-    user: 1001:1001
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.mealie-secure.entrypoints=https"
@@ -27,12 +25,19 @@ services:
       - "traefik.http.services.mealie.loadbalancer.server.port=9000"  # port of the service.
       - "traefik.docker.network=intranet-backend"
       - "homepage.group=Useful"
-      - "homepage.name=mealie"
+      - "homepage.name=Mealie"
       - "homepage.icon=/images/mealie.png"
       - "homepage.href=https://mealie.${DOMAIN}/"
       - env=production
+    user: 1001:1001
+    cap_drop:
+      - ALL
+    read_only: true
     security_opt:
       - no-new-privileges:true  # helps to increase security
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    userns_mode: keep-id
 
 networks:
   intranet-backend:

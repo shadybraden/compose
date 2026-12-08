@@ -7,6 +7,8 @@ on:
       - 'storageview/Dockerfile'
       - 'storageview/templates/index.html'
       - 'storageview/app.py'
+  schedule:
+    - cron: '15 4 1 * *'
   workflow_dispatch:
     inputs:
       version:

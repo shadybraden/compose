@@ -3,7 +3,7 @@ name: gitlab
 services:
   gitlab:
     # Pinned to latest GitLab CE release (19.5.1) per Docker Hub tags; docs use <version>-ce.0
-    image: gitlab/gitlab-ce:19.5.4-ce.0
+    image: gitlab/gitlab-ce:19.6.1-ce.0
     container_name: gitlab
     volumes:
       - /data/config_storage/gitlab/config:/etc/gitlab

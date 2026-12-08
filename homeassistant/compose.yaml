@@ -2,7 +2,7 @@
 name: home-assistant
 services:
   home-assistant:
-    image: ghcr.io/home-assistant/home-assistant:2026.11.0
+    image: ghcr.io/home-assistant/home-assistant:2026.12.0
     container_name: homeassistant
     volumes:
       - /data/config_storage/homeassistant:/config

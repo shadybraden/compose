@@ -2,7 +2,7 @@
 name: radarr
 services:
   radarr:
-    image: quay.io/linuxserver.io/radarr:6.4.4
+    image: quay.io/linuxserver.io/radarr:7.0.3
     container_name: radarr
     volumes:
       - /data/config_storage/arr/radarr:/config

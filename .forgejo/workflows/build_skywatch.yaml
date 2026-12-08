@@ -1,5 +1,9 @@
 name: Build skywatch image
 
+concurrency:
+  group: skywatch-build
+  cancel-in-progress: false
+
 on:
   push:
     branches: [main]
@@ -10,6 +14,8 @@ on:
       - 'skywatch/ignorelist.txt'
       - 'skywatch/skywatch.py'
       - '.forgejo/workflows/build_skywatch.yaml'
+  schedule:
+    - cron: '0 4 1 * *'
   workflow_dispatch:
     inputs:
       version:

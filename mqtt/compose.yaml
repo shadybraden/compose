@@ -1,17 +1,14 @@
+name: mqtt
 services:
   eclipse-mosquitto:
-    image: eclipse-mosquitto:2.1.2-alpine
+    image: eclipse-mosquitto:2.1.4-alpine
     container_name: mqtt
     volumes:
       - /data/config_storage/mqtt/config:/mosquitto/config
       - /data/config_storage/mqtt/data:/mosquitto/data
       - /data/config_storage/mqtt/log:/mosquitto/log
     ports:
-        - '1883:1883'
-    tty: true
-    stdin_open: true
-    security_opt:
-      - no-new-privileges:true  # helps to increase security
+        - '0.0.0.0:1883:1883'
     networks:
       - intranet
     labels:
@@ -26,6 +23,10 @@ services:
       - "traefik.http.routers.mqtt-secure.service=mqtt"
       - "traefik.http.services.mqtt.loadbalancer.server.port=443"  # port of the service.
       - "traefik.docker.network=intranet"
+    security_opt:
+      - no-new-privileges:true  # helps to increase security
+    stdin_open: true
+    tty: true
 
 networks:
   intranet:

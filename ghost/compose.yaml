@@ -2,7 +2,7 @@
 name: ghost
 services:
   db:
-    image: mysql:8.4.13@sha256:a81d043930e51745522bd5c430961cf8286f0a23f0a9a2a6e0108f7ea71b0902
+    image: mysql:8.4.13@sha256:dda33f32f0a2dce4cdbf3ffc3ea4db2a99d8f3fa4f22ad41986995f5b9fa46e5
     volumes:
       - /data/config_storage/ghost/mysql:/var/lib/mysql
       - /data/config_storage/ghost/mysql-init:/docker-entrypoint-initdb.d
@@ -33,7 +33,7 @@ services:
 
   ghost:
     # Do not alter this without updating the Tinybird Sync container as well
-    image: ghost:6.77.0-alpine3.23
+    image: ghost:6.80.0-alpine3.23
     depends_on:
       db:
         condition: service_healthy

@@ -1,0 +1,297 @@
+{
+  "version": 8,
+  "name": "Protomaps Basemap (no labels)",
+  "sources": {
+    "massachusetts": {
+      "type": "vector",
+      "url": "https://tiles.holmlab.org/massachusetts.json",
+      "attribution": "<a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\">&copy; OpenStreetMap</a>"
+    },
+    "puerto_rico": {
+      "type": "vector",
+      "url": "https://tiles.holmlab.org/puerto_rico.json",
+      "attribution": "<a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\">&copy; OpenStreetMap</a>"
+    },
+    "central_florida": {
+      "type": "vector",
+      "url": "https://tiles.holmlab.org/central_florida.json",
+      "attribution": "<a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\">&copy; OpenStreetMap</a>"
+    }
+  },
+  "layers": [
+    {
+      "id": "background",
+      "type": "background",
+      "paint": {
+        "background-color": "#f2efe9"
+      }
+    },
+    {
+      "id": "massachusetts-earth",
+      "type": "fill",
+      "source": "massachusetts",
+      "source-layer": "earth",
+      "paint": {
+        "fill-color": "#f2efe9"
+      }
+    },
+    {
+      "id": "massachusetts-landuse",
+      "type": "fill",
+      "source": "massachusetts",
+      "source-layer": "landuse",
+      "paint": {
+        "fill-color": "#e6e1d6",
+        "fill-opacity": 0.6
+      }
+    },
+    {
+      "id": "massachusetts-landcover",
+      "type": "fill",
+      "source": "massachusetts",
+      "source-layer": "landcover",
+      "paint": {
+        "fill-color": "#d7e3c3",
+        "fill-opacity": 0.6
+      }
+    },
+    {
+      "id": "massachusetts-water",
+      "type": "fill",
+      "source": "massachusetts",
+      "source-layer": "water",
+      "paint": {
+        "fill-color": "#a6cbe3"
+      }
+    },
+    {
+      "id": "massachusetts-buildings",
+      "type": "fill",
+      "source": "massachusetts",
+      "source-layer": "buildings",
+      "minzoom": 13,
+      "paint": {
+        "fill-color": "#d9d0c4",
+        "fill-opacity": 0.8
+      }
+    },
+    {
+      "id": "massachusetts-roads",
+      "type": "line",
+      "source": "massachusetts",
+      "source-layer": "roads",
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#ffffff",
+        "line-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          8,
+          0.5,
+          15,
+          6
+        ]
+      }
+    },
+    {
+      "id": "massachusetts-boundaries",
+      "type": "line",
+      "source": "massachusetts",
+      "source-layer": "boundaries",
+      "paint": {
+        "line-color": "#9e9cab",
+        "line-width": 1,
+        "line-dasharray": [
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "id": "puerto_rico-earth",
+      "type": "fill",
+      "source": "puerto_rico",
+      "source-layer": "earth",
+      "paint": {
+        "fill-color": "#f2efe9"
+      }
+    },
+    {
+      "id": "puerto_rico-landuse",
+      "type": "fill",
+      "source": "puerto_rico",
+      "source-layer": "landuse",
+      "paint": {
+        "fill-color": "#e6e1d6",
+        "fill-opacity": 0.6
+      }
+    },
+    {
+      "id": "puerto_rico-landcover",
+      "type": "fill",
+      "source": "puerto_rico",
+      "source-layer": "landcover",
+      "paint": {
+        "fill-color": "#d7e3c3",
+        "fill-opacity": 0.6
+      }
+    },
+    {
+      "id": "puerto_rico-water",
+      "type": "fill",
+      "source": "puerto_rico",
+      "source-layer": "water",
+      "paint": {
+        "fill-color": "#a6cbe3"
+      }
+    },
+    {
+      "id": "puerto_rico-buildings",
+      "type": "fill",
+      "source": "puerto_rico",
+      "source-layer": "buildings",
+      "minzoom": 13,
+      "paint": {
+        "fill-color": "#d9d0c4",
+        "fill-opacity": 0.8
+      }
+    },
+    {
+      "id": "puerto_rico-roads",
+      "type": "line",
+      "source": "puerto_rico",
+      "source-layer": "roads",
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#ffffff",
+        "line-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          8,
+          0.5,
+          15,
+          6
+        ]
+      }
+    },
+    {
+      "id": "puerto_rico-boundaries",
+      "type": "line",
+      "source": "puerto_rico",
+      "source-layer": "boundaries",
+      "paint": {
+        "line-color": "#9e9cab",
+        "line-width": 1,
+        "line-dasharray": [
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "id": "central_florida-earth",
+      "type": "fill",
+      "source": "central_florida",
+      "source-layer": "earth",
+      "paint": {
+        "fill-color": "#f2efe9"
+      }
+    },
+    {
+      "id": "central_florida-landuse",
+      "type": "fill",
+      "source": "central_florida",
+      "source-layer": "landuse",
+      "paint": {
+        "fill-color": "#e6e1d6",
+        "fill-opacity": 0.6
+      }
+    },
+    {
+      "id": "central_florida-landcover",
+      "type": "fill",
+      "source": "central_florida",
+      "source-layer": "landcover",
+      "paint": {
+        "fill-color": "#d7e3c3",
+        "fill-opacity": 0.6
+      }
+    },
+    {
+      "id": "central_florida-water",
+      "type": "fill",
+      "source": "central_florida",
+      "source-layer": "water",
+      "paint": {
+        "fill-color": "#a6cbe3"
+      }
+    },
+    {
+      "id": "central_florida-buildings",
+      "type": "fill",
+      "source": "central_florida",
+      "source-layer": "buildings",
+      "minzoom": 13,
+      "paint": {
+        "fill-color": "#d9d0c4",
+        "fill-opacity": 0.8
+      }
+    },
+    {
+      "id": "central_florida-roads",
+      "type": "line",
+      "source": "central_florida",
+      "source-layer": "roads",
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#ffffff",
+        "line-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          8,
+          0.5,
+          15,
+          6
+        ]
+      }
+    },
+    {
+      "id": "central_florida-boundaries",
+      "type": "line",
+      "source": "central_florida",
+      "source-layer": "boundaries",
+      "paint": {
+        "line-color": "#9e9cab",
+        "line-width": 1,
+        "line-dasharray": [
+          2,
+          2
+        ]
+      }
+    }
+  ]
+}

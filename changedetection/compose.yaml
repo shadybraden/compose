@@ -4,7 +4,7 @@ services:
 
   # Chrome-over-Playwright sidecar for fetching JavaScript-heavy pages (upstream recommended)
   browser-sockpuppet-chrome:
-    image: dgtlmoon/sockpuppetbrowser:0.0.4  # pinned to latest upstream release (upstream docs use :latest)
+    image: dgtlmoon/sockpuppetbrowser:0.0.5  # pinned to latest upstream release (upstream docs use :latest)
     container_name: browser-sockpuppet-chrome
     environment:
       - SCREEN_WIDTH=1920
@@ -22,7 +22,7 @@ services:
 
   changedetection:
     # Pinned to the latest upstream release (0.70.3) - docs compose file uses untagged image
-    image: ghcr.io/dgtlmoon/changedetection.io:0.70.3
+    image: ghcr.io/dgtlmoon/changedetection.io:0.71.1
     container_name: changedetection
     depends_on:
       - browser-sockpuppet-chrome

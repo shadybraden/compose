@@ -64,9 +64,9 @@ KEY_ORDER = [
     "privileged",
     "security_opt",
     "shm_size",
+    "stop_grace_period",
     "tmpfs",
     "stdin_open",
-    "stop_grace_period",
     "tty",
 ]
 _RANK = {k: i for i, k in enumerate(KEY_ORDER)}

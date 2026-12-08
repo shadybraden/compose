@@ -5,10 +5,10 @@ services:
     image: docker.io/jellyfin/jellyfin:12.4
     container_name: jellyfin
     volumes:
-      - ${HOME}/config_storage/jellyfin/config:/config:z
-      - ${HOME}/config_storage/jellyfin/cache:/cache:z
-      - ${HOME}/shows:/shows:ro,z
-      - ${HOME}/movies:/movies:ro,z
+      - ${HOME}/config_storage/jellyfin/config:/config:Z
+      - ${HOME}/config_storage/jellyfin/cache:/cache:Z
+      - ${HOME}/shows:/shows:ro,Z
+      - ${HOME}/movies:/movies:ro,Z
     environment:
       - TZ=${TZ}
     networks:
@@ -16,10 +16,6 @@ services:
     restart: unless-stopped
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.jellyfin.entrypoints=http"
-      - "traefik.http.routers.jellyfin.rule=Host(`jellyfin.${DOMAIN}`)"
-      - "traefik.http.middlewares.jellyfin-https-redirect.redirectscheme.scheme=https"
-      - "traefik.http.routers.jellyfin.middlewares=jellyfin-https-redirect"
       - "traefik.http.routers.jellyfin-secure.entrypoints=https"
       - "traefik.http.routers.jellyfin-secure.rule=Host(`jellyfin.${DOMAIN}`)"
       - "traefik.http.routers.jellyfin-secure.tls=true"
@@ -31,6 +27,9 @@ services:
       - "homepage.icon=/images/jellyfin.png"
       - "homepage.href=https://jellyfin.${DOMAIN}/"
       - env=production
+    read_only: true
+    tmpfs:
+      - /tmp:size=256m,mode=1777
     security_opt:
       - no-new-privileges:true  # helps to increase security
 
