@@ -45,7 +45,7 @@ services:
       - /tmp:size=64m,mode=1777
 
   umami_db:
-    image: docker.io/postgres:15.20-alpine3.24  #15.17-alpine3.23  # pinned to 15-alpine https://github.com/umami-software/umami/blob/master/docker-compose.yml
+    image: docker.io/postgres:15.20-alpine3.25  #15.17-alpine3.23  # pinned to 15-alpine https://github.com/umami-software/umami/blob/master/docker-compose.yml
     container_name: umami_db
     volumes:
       - ${HOME}/config_storage/umami/data:/var/lib/postgresql/data:Z
