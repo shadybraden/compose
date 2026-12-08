@@ -2,7 +2,7 @@
 name: open-webui
 services:
   open-webui:
-    image: ghcr.io/open-webui/open-webui:v0.13.5
+    image: ghcr.io/open-webui/open-webui:v0.14.0
     container_name: open-webui
     volumes:
       - /data/config_storage/ai/open-webui:/app/backend/data
@@ -26,13 +26,13 @@ services:
       - "homepage.name=AI"
       - "homepage.icon=/images/open-webui-light.png"
       - "homepage.href=https://ai.${DOMAIN}"
+    dns:
+      - ${DNS_SERVER1}
+      - ${DNS_SERVER2}
 #    environment:
 #      - OLLAMA_BASE_URL=https://ollama.${DOMAIN}
     security_opt:
       - no-new-privileges:true  # helps to increase security
-    dns:
-      - ${DNS_SERVER1}
-      - ${DNS_SERVER2}
 
 networks:
   intranet:
