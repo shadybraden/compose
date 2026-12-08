@@ -2,7 +2,7 @@
 name: beszel
 services:
   beszel:
-    image: henrygd/beszel:0.21.2
+    image: git.holmlab.org/shady/beszel:0.21.2
     container_name: beszel
     volumes:
       - ${HOME}/config_storage/beszel-podman/beszel_data:/beszel_data:Z
