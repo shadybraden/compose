@@ -16,7 +16,7 @@ services:
     restart: "unless-stopped"
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
-      interval: 30s
+      interval: 10s
       timeout: 3s
       start_period: 3s
       retries: 3
