@@ -2,7 +2,7 @@
 name: traefik
 services:
   traefik:
-    image: docker.io/traefik:v3.8.0
+    image: docker.io/traefik:v3.8.1
     container_name: traefik
     volumes:
       - ./logs:/var/log/traefik:z  # there are no podman logs, so they will be in this folder. :z (shared) so alloy in grafana-podman can read it
