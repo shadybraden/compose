@@ -4,7 +4,6 @@ services:
   ntfy:
     image: binwiederhier/ntfy:v2.38.4
     container_name: ntfy
-    command: serve
     volumes:
       - ./server.yml:/etc/ntfy/server.yml:ro,Z
       - ${HOME}/config_storage/ntfy-podman/data:/var/cache/ntfy:Z
@@ -15,6 +14,7 @@ services:
       no_proxy: "localhost,127.0.0.1"
     networks:
       - intranet-backend  # no egress needed without upstream-base-url
+    command: serve
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "env", "-u", "http_proxy", "-u", "https_proxy", "-u", "HTTP_PROXY", "-u", "HTTPS_PROXY", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/v1/health"]
@@ -32,10 +32,10 @@ services:
     cap_drop:
       - ALL
     read_only: true
-    tmpfs:
-      - /tmp:size=16m,mode=1777
     security_opt:
       - no-new-privileges:true  # helps to increase security
+    tmpfs:
+      - /tmp:size=16m,mode=1777
 
 networks:
   intranet-backend:
