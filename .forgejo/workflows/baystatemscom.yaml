@@ -1,0 +1,108 @@
+name: baystatemscom
+
+concurrency:
+  group: baystatemscom-build
+  cancel-in-progress: false
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'baystatemscom/Dockerfile'
+      - 'baystatemscom/default.conf'
+      - '.forgejo/workflows/baystatemscom.yaml'
+  schedule:
+    - cron: '*/120 * * * *'
+  workflow_dispatch:
+
+jobs:
+  Build-Site:
+    runs-on: tools_container
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Checkout site
+        uses: actions/checkout@v7.0.1
+        with:
+          repository: shady/baystatemscom
+          ref: main
+          path: site
+
+      - name: Determine hash and version
+        id: version
+        run: |
+          HASH=$(git -C site rev-parse --short=10 HEAD)
+          echo "Latest commit hash: $HASH"
+
+          echo "Fetching existing tags from registry..."
+          : > tags.txt
+          PAGE=1
+          while [ "$PAGE" -le 20 ]; do
+            BODY=$(curl -fsS \
+              "https://git.holmlab.org/api/v1/packages/shady?type=container&limit=50&page=$PAGE")
+            COUNT=$(echo "$BODY" | jq 'length')
+            [ "$COUNT" -eq 0 ] && break
+            echo "$BODY" | jq -r '.[] | select(.name == "baystatemscom") | .version' >> tags.txt
+            PAGE=$((PAGE + 1))
+          done
+
+          if grep -qE "^[0-9]+\.[0-9]+\.[0-9]+-${HASH}$" tags.txt; then
+            echo "Image for $HASH already exists, skipping build"
+            echo "build=false" >> $GITHUB_OUTPUT
+            exit 0
+          fi
+
+          LATEST=$(sed -n 's/^\([0-9]*\.[0-9]*\.[0-9]*\)-.*/\1/p' tags.txt \
+            | sort -t. -k1,1n -k2,2n -k3,3n \
+            | tail -n1)
+
+          if [ -z "$LATEST" ]; then
+            echo "No existing versions found, starting at 0.0.1"
+            NEW_VERSION="0.0.1"
+          else
+            echo "Latest version found: $LATEST"
+            MAJOR=$(echo "$LATEST" | cut -d. -f1)
+            MINOR=$(echo "$LATEST" | cut -d. -f2)
+            PATCH=$(echo "$LATEST" | cut -d. -f3)
+            NEW_VERSION="$MAJOR.$MINOR.$((PATCH + 1))"
+          fi
+
+          echo "New tag: $NEW_VERSION-$HASH"
+          echo "build=true" >> $GITHUB_OUTPUT
+          echo "tag=$NEW_VERSION-$HASH" >> $GITHUB_OUTPUT
+
+      - name: Stage build context
+        if: steps.version.outputs.build == 'true'
+        run: |
+          test -f site/index.html
+          rm -rf build
+          mkdir -p build/site
+          cp baystatemscom/Dockerfile baystatemscom/default.conf build/
+          git -C site archive HEAD | tar -x -C build/site
+
+      - name: Build image
+        if: steps.version.outputs.build == 'true'
+        run: |
+          cd build
+          podman --storage-driver vfs build \
+            -f Dockerfile \
+            -t baystatemscom:${{ steps.version.outputs.tag }} .
+
+      - name: Push image
+        if: steps.version.outputs.build == 'true'
+        run: |
+          buildah --storage-driver vfs push \
+            --all \
+            --creds "${{ secrets.REGISTRY_USERNAME }}:${{ secrets.REGISTRY_PASSWORD }}" \
+            baystatemscom:${{ steps.version.outputs.tag }} \
+            docker://git.holmlab.org/shady/baystatemscom:${{ steps.version.outputs.tag }}
+
+      - name: Notify failure
+        if: failure()
+        run: |
+          curl -X POST https://ntfy.holmlab.org/${{ secrets.NTFY_TOPIC }} \
+            -H "Title: ‼️ Actions failed" \
+            -H "Priority: low" \
+            -d "Workflow '${{ github.workflow }}' failed"
