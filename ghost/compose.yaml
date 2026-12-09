@@ -23,16 +23,12 @@ services:
       start_period: 30s
       start_interval: 10s
       retries: 120
-    dns:
-      - ${DNS_SERVER1}
-      - ${DNS_SERVER2}
     expose:
       - '3306'
     security_opt:
       - no-new-privileges:true  # helps to increase security
 
   ghost:
-    # Do not alter this without updating the Tinybird Sync container as well
     image: ghost:6.80.0-alpine3.23
     depends_on:
       db:
@@ -48,13 +44,6 @@ services:
       database__connection__password: ${DATABASE_PASSWORD}
       database__connection__database: ghost
       GHOST_PORT: 2368
-      mail__transport: SMTP
-      mail__options__host: ${mail__options__host}
-      mail__options__port: 465
-      mail__options__secure: true
-      mail__options__auth__user: ${mail__options__auth__user}
-      mail__options__auth__pass: ${mail__options__auth__pass}
-      mail__from: "'Support' <${mail__options__auth__user}>"
       TZ: America/New_York
     networks:
       - ghost_network
@@ -77,9 +66,6 @@ services:
       - "homepage.icon=/images/ghost.png"
       - "homepage.href=https://Ghost.${DOMAIN}/"
       - env=production
-    dns:
-      - ${DNS_SERVER1}
-      - ${DNS_SERVER2}
     security_opt:
       - no-new-privileges:true  # helps to increase security
 
