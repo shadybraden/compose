@@ -1,0 +1,47 @@
+---
+# Blue/green: playbooks/files/bluegreen-deploy.sh runs this file once per color (COLOR=blue or COLOR=green),
+# each as its own compose project. Only the live color also gets live.yaml, which holds the
+# Traefik and homepage labels. Traefik ignores the idle color because it has no traefik.enable label.
+name: baystatemscom
+services:
+  baystatemscom:
+    image: git.holmlab.org/shady/baystatemscom:0.0.1-a869ab901b
+    environment:
+      - TZ=America/New_York
+      - NO_PROXY=localhost
+      - no_proxy=localhost
+    networks:
+      - intranet-backend
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8088/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    user: "101:101"
+    cap_drop:
+      - ALL
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 64M
+        reservations:
+          memory: 16M
+    init: true
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - '/tmp:size=64m,mode=1777'
+      - '/var/cache/nginx:size=64m,mode=1777'
+      - '/var/run:size=8m,mode=1777'
+    ulimits:
+      nofile:
+        soft: 1024
+        hard: 2048
+
+networks:
+  intranet-backend:
+    external: true

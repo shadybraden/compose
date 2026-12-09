@@ -1,0 +1,16 @@
+---
+# Applied only to the live color by bluegreen-deploy.sh (compose.yaml -f live.yaml).
+services:
+  baystatemscom:
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: intranet-backend
+      traefik.http.routers.baystatemscom-secure.entrypoints: https
+      traefik.http.routers.baystatemscom-secure.rule: "Host(`baystatemscom.${DOMAIN}`)"
+      traefik.http.routers.baystatemscom-secure.tls: "true"
+      traefik.http.routers.baystatemscom-secure.service: baystatemscom
+      traefik.http.services.baystatemscom.loadbalancer.server.port: "8088"
+      homepage.group: Other
+      homepage.name: Bay State Mobile Service
+      homepage.icon: mdi-tools
+      homepage.href: "https://baystatemscom.${DOMAIN}/"
