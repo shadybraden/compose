@@ -1,0 +1,61 @@
+---
+name: forgejo
+services:
+  forgejo:
+    image: codeberg.org/forgejo/forgejo:17.0.2-rootless
+    container_name: forgejo
+    volumes:
+      - ${HOME}/config_storage/forgejo-podman:/var/lib/gitea:Z
+    environment:
+      TZ: America/New_York
+      FORGEJO__database__DB_TYPE: sqlite3
+      FORGEJO__database__PATH: /var/lib/gitea/data/forgejo.db
+      FORGEJO__server__ROOT_URL: https://git.${DOMAIN}/
+      FORGEJO__server__DOMAIN: git.${DOMAIN}
+      FORGEJO__server__HTTP_PORT: 3000
+      FORGEJO__server__DISABLE_SSH: "true"  # git over HTTPS only; port 22 is host SSH and the router allows no other git port
+      FORGEJO__server__OFFLINE_MODE: "true"  # no gravatar or CDN fetches; maul has no egress
+      FORGEJO__server__LFS_START_SERVER: "false"
+      FORGEJO__security__INSTALL_LOCK: "true"
+      FORGEJO__security__SECRET_KEY: ${FORGEJO_SECRET_KEY}
+      FORGEJO__security__INTERNAL_TOKEN: ${FORGEJO_INTERNAL_TOKEN}
+      FORGEJO__oauth2__JWT_SECRET: ${FORGEJO_OAUTH2_JWT_SECRET}
+      FORGEJO__service__DISABLE_REGISTRATION: "true"
+      FORGEJO__service__REQUIRE_SIGNIN_VIEW: "true"
+      FORGEJO__openid__ENABLE_OPENID_SIGNIN: "false"
+      FORGEJO__log__LEVEL: Info
+      NO_PROXY: "localhost,127.0.0.1"
+      no_proxy: "localhost,127.0.0.1"
+    networks:
+      - intranet-backend
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "env", "-u", "http_proxy", "-u", "https_proxy", "-u", "HTTP_PROXY", "-u", "HTTPS_PROXY", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.forgejo-secure.entrypoints=https"
+      - "traefik.http.routers.forgejo-secure.rule=Host(`git.${DOMAIN}`)"
+      - "traefik.http.routers.forgejo-secure.tls=true"
+      - "traefik.http.routers.forgejo-secure.service=forgejo"
+      - "traefik.http.services.forgejo.loadbalancer.server.port=3000"  # port of the service
+      - "traefik.docker.network=intranet-backend"
+      - "homepage.group=Other"
+      - "homepage.name=Forgejo"
+      - "homepage.icon=/images/forgejo.png"
+      - "homepage.href=https://git.${DOMAIN}/"
+      - env=production
+    cap_drop:
+      - ALL
+    read_only: true
+    security_opt:
+      - no-new-privileges:true  # helps to increase security
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    userns_mode: keep-id:uid=1000,gid=1000  # container user 1000 maps to maul, so the :Z data dir stays writable
+
+networks:
+  intranet-backend:
+    external: true
