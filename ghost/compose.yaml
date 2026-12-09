@@ -2,7 +2,7 @@
 name: ghost
 services:
   db:
-    image: mysql:8.4.13@sha256:32e5836cf9530d670b55a27114f647c7d6bca27efacb87b47f83b41e7362c378
+    image: docker.io/mysql:8.4.13
     container_name: ghost_db
     volumes:
       - ${HOME}/config_storage/ghost/mysql:/var/lib/mysql:Z
@@ -36,7 +36,7 @@ services:
     userns_mode: keep-id:uid=999,gid=999
 
   ghost:
-    image: ghost:6.80.0-alpine3.23
+    image: docker.io/ghost:6.80.0-alpine3.23
     container_name: ghost
     depends_on:
       db:
