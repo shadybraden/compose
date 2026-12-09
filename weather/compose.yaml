@@ -4,7 +4,7 @@ services:
 
   # Opens 127.0.0.1:8443 inside weather's network namespace and tunnels it to www.onthesnow.com:443 via squid (CONNECT).
   onthesnow-tunnel:
-    image: git.holmlab.org/shady/weather:0.6.14
+    image: git.holmlab.org/shady/weather:0.6.15
     depends_on:
       - weather
     network_mode: "service:weather"
@@ -20,7 +20,7 @@ services:
       - no-new-privileges:true
 
   weather:
-    image: git.holmlab.org/shady/weather:0.6.14
+    image: git.holmlab.org/shady/weather:0.6.15
     container_name: weather
     environment:
       - NO_PROXY=127.0.0.1
