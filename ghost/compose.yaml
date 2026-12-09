@@ -3,38 +3,46 @@ name: ghost
 services:
   db:
     image: mysql:8.4.13@sha256:32e5836cf9530d670b55a27114f647c7d6bca27efacb87b47f83b41e7362c378
+    container_name: ghost_db
     volumes:
-      - /data/config_storage/ghost/mysql:/var/lib/mysql
-      - /data/config_storage/ghost/mysql-init:/docker-entrypoint-initdb.d
+      - ${HOME}/config_storage/ghost/mysql:/var/lib/mysql:Z
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       MYSQL_USER: ghost
       MYSQL_PASSWORD: ${DATABASE_PASSWORD}
       MYSQL_DATABASE: ghost
-      MYSQL_MULTIPLE_DATABASES: activitypub
       TZ: America/New_York
     networks:
       - ghost_network
-      - intranet
-    restart: no
+    restart: unless-stopped
     healthcheck:
-      test: mysqladmin ping -p$$MYSQL_ROOT_PASSWORD -h 127.0.0.1
-      interval: 1s
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
       start_period: 30s
-      start_interval: 10s
-      retries: 120
     expose:
       - '3306'
+    cap_add:  # mysql entrypoint chowns the data dir and drops to its own user
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+      - SETGID
+      - SETUID
+    cap_drop:
+      - ALL
     security_opt:
       - no-new-privileges:true  # helps to increase security
+    userns_mode: keep-id:uid=999,gid=999
 
   ghost:
     image: ghost:6.80.0-alpine3.23
+    container_name: ghost
     depends_on:
       db:
         condition: service_healthy
     volumes:
-      - /data/config_storage/ghost/content:/var/lib/ghost/content
+      - ${HOME}/config_storage/ghost/content:/var/lib/ghost/content:Z
     environment:
       NODE_ENV: production
       url: https://ghost.${DOMAIN}
@@ -43,33 +51,37 @@ services:
       database__connection__user: ghost
       database__connection__password: ${DATABASE_PASSWORD}
       database__connection__database: ghost
+      privacy__useUpdateCheck: "false"  # no egress on maul, skip the update check
+      privacy__useGravatar: "false"
       GHOST_PORT: 2368
       TZ: America/New_York
     networks:
       - ghost_network
-      - intranet
-    restart: no
+      - intranet-backend
+    restart: unless-stopped
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.ghost.entrypoints=http"
-      - "traefik.http.routers.ghost.rule=Host(`ghost.${DOMAIN}`)"
-      - "traefik.http.middlewares.ghost-https-redirect.redirectscheme.scheme=https"
-      - "traefik.http.routers.ghost.middlewares=ghost-https-redirect"
       - "traefik.http.routers.ghost-secure.entrypoints=https"
       - "traefik.http.routers.ghost-secure.rule=Host(`ghost.${DOMAIN}`)"
       - "traefik.http.routers.ghost-secure.tls=true"
       - "traefik.http.routers.ghost-secure.service=ghost"
       - "traefik.http.services.ghost.loadbalancer.server.port=2368"  # port of the service.
-      - "traefik.docker.network=intranet"
+      - "traefik.docker.network=intranet-backend"
       - "homepage.group=Other"
       - "homepage.name=Ghost"
       - "homepage.icon=/images/ghost.png"
-      - "homepage.href=https://Ghost.${DOMAIN}/"
-      - env=production
+      - "homepage.href=https://ghost.${DOMAIN}/"
+    cap_drop:
+      - ALL
+    read_only: true
     security_opt:
       - no-new-privileges:true  # helps to increase security
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    userns_mode: keep-id:uid=1000,gid=1000
 
 networks:
   ghost_network:
-  intranet:
+    internal: true  # db has no egress
+  intranet-backend:
     external: true
