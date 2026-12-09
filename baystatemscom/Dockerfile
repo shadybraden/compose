@@ -1,5 +1,5 @@
 # renovate: datasource=docker depName=nginx
-ARG NGINX_VERSION=1.31.10
+ARG NGINX_VERSION=1.31.11
 
 FROM docker.io/nginx:${NGINX_VERSION}
 
