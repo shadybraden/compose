@@ -29,9 +29,9 @@ services:
       - SETUID
     cap_drop:
       - ALL
+    read_only: true
     security_opt:
       - no-new-privileges:true  # helps to increase security
-    read_only: true
     tmpfs:
       - /tmp:size=64m,mode=1777
       - /var/run/postgresql:size=16m,mode=0755
@@ -46,9 +46,6 @@ services:
       - redis-podman
     volumes:
       - model-cache-podman:/cache
-    read_only: true
-    tmpfs:
-      - /tmp:size=64m,mode=1777
     environment:
       - TZ=America/New_York
       - DB_HOSTNAME=database-podman
@@ -63,8 +60,11 @@ services:
       disable: true
     labels:
       - env=production
+    read_only: true
     security_opt:
       - no-new-privileges:true  # helps to increase security
+    tmpfs:
+      - /tmp:size=64m,mode=1777
 
   immich-server-podman:
     image: ghcr.io/immich-app/immich-server:v3.4.2
@@ -82,9 +82,6 @@ services:
       - DB_USERNAME=postgres
       - DB_DATABASE_NAME=immich
       - DB_PASSWORD=${IMMICH_DB_PASSWORD}
-    read_only: true
-    tmpfs:
-      - /tmp:size=64m,mode=1777
     networks:
       - intranet-backend
     restart: unless-stopped
@@ -103,8 +100,11 @@ services:
       - "homepage.icon=/images/immich.png"
       - "homepage.href=https://photos.${DOMAIN}/"
       - env=production
+    read_only: true
     security_opt:
       - no-new-privileges:true  # helps to increase security
+    tmpfs:
+      - /tmp:size=64m,mode=1777
 
   redis-podman:
     image: docker.io/valkey/valkey:9.2.2  # check: https://github.com/immich-app/immich/releases/latest/download/docker-compose.yml
@@ -123,9 +123,6 @@ services:
       test: redis-cli ping || exit 1
     labels:
       - env=production
-    read_only: true
-    tmpfs:
-      - /data:size=256m,mode=0755
     cap_add:  # valkey entrypoint chowns /data and drops to its own user
       - CHOWN
       - DAC_OVERRIDE
@@ -134,8 +131,11 @@ services:
       - SETUID
     cap_drop:
       - ALL
+    read_only: true
     security_opt:
       - no-new-privileges:true  # helps to increase security
+    tmpfs:
+      - /data:size=256m,mode=0755
 
 networks:
   intranet-backend:
