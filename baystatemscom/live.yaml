@@ -8,8 +8,9 @@ services:
       traefik.http.routers.baystatemscom-secure.entrypoints: https
       traefik.http.routers.baystatemscom-secure.rule: "Host(`${JARED_DOMAIN}`)"
       traefik.http.routers.baystatemscom-secure.tls: "true"
-      traefik.http.routers.s8dicom-secure.tls.certresolver: cloudflare
-      traefik.http.routers.baystatemscom-secure.service: ${JARED_DOMAIN}
+      traefik.http.routers.baystatemscom-secure.tls.certresolver: cloudflare
+      traefik.http.routers.baystatemscom-secure.tls.domains[0].main: "${JARED_DOMAIN}"
+      traefik.http.routers.baystatemscom-secure.service: baystatemscom
       traefik.http.services.baystatemscom.loadbalancer.server.port: "8088"
       homepage.group: Other
       homepage.name: "Bay State Mobile Service ${JARED_DOMAIN}"
