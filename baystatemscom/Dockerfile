@@ -1,5 +1,5 @@
 # renovate: datasource=docker depName=git.holmlab.org/shady/nginx
-ARG NGINX_VERSION=1.31.11
+ARG NGINX_VERSION=1.31.10
 
 FROM git.holmlab.org/shady/nginx:${NGINX_VERSION}
 
