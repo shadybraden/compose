@@ -8,8 +8,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'baystatemscom/Dockerfile'
-      - 'baystatemscom/default.conf'
+      - 'baystatemscom/**'
       - '.forgejo/workflows/baystatemscom.yaml'
   schedule:
     - cron: '*/120 * * * *'
@@ -22,6 +21,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
 
       - name: Checkout site
         uses: actions/checkout@v7.0.1
@@ -32,9 +33,21 @@ jobs:
 
       - name: Determine hash and version
         id: version
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
         run: |
           HASH=$(git -C site rev-parse --short=10 HEAD)
           echo "Latest commit hash: $HASH"
+
+          FOLDER_CHANGED=false
+          if [ "$EVENT_NAME" = "push" ]; then
+            if ! git diff --quiet "$BEFORE" "$AFTER" -- baystatemscom/; then
+              FOLDER_CHANGED=true
+            fi
+          fi
+          echo "baystatemscom/ changed in this push: $FOLDER_CHANGED"
 
           echo "Fetching existing tags from registry..."
           : > tags.txt
@@ -48,8 +61,8 @@ jobs:
             PAGE=$((PAGE + 1))
           done
 
-          if grep -qE "^[0-9]+\.[0-9]+\.[0-9]+-${HASH}$" tags.txt; then
-            echo "Image for $HASH already exists, skipping build"
+          if [ "$FOLDER_CHANGED" = "false" ] && grep -qE "^[0-9]+\.[0-9]+\.[0-9]+-${HASH}$" tags.txt; then
+            echo "Image for $HASH already exists and baystatemscom/ is unchanged, skipping build"
             echo "build=false" >> $GITHUB_OUTPUT
             exit 0
           fi
