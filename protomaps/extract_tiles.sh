@@ -5,7 +5,7 @@
 # Runs on maul with podman. Output is owned by maul (no --user), so the protomaps container can read it.
 set -euo pipefail
 
-SOURCE_URL="${SOURCE_URL:-https://build.protomaps.com/20261117.pmtiles}"  # pick a recent build from maps.protomaps.com/builds
+SOURCE_URL="${SOURCE_URL:-https://build.protomaps.com/20261209.pmtiles}"  # pick a recent build from maps.protomaps.com/builds
 PMTILES_IMAGE="${PMTILES_IMAGE:-protomaps/go-pmtiles:v1.31.2}"
 OUT_DIR="${OUT_DIR:-${HOME}/config_storage/protomaps/tiles}"
 LIST="${1:-$(dirname "$0")/areas.txt}"
