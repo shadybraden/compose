@@ -1,6 +1,7 @@
 # <name> <minlon,minlat,maxlon,maxlat> [maxzoom]
-utrecht -71.51201,42.537591,-71.20092,42.788492
-massachusetts -73.508,41.237,-69.928,42.887
-puerto_rico -67.95,17.88,-65.22,18.53
-central_florida -82.6,27.5,-80.9,29.3
-planet_z6 -180,-85,180,85 6
+# Coarse USA: countries, states, cities and towns. Roads and buildings are left out by the maxzoom cap.
+usa_conus -125,24.5,-66.9,49.4 10
+usa_alaska -180,51,-129.9,71.5 10
+usa_alaska_aleutians 170,51,180,53.5 10
+usa_hawaii -161,18.5,-154.5,22.5 10
+puerto_rico -67.95,17.88,-65.22,18.53 10
