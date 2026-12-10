@@ -1,6 +1,6 @@
 # <name> <minlon,minlat,maxlon,maxlat> [maxzoom]
 # Coarse USA: countries, states, cities and towns. Roads and buildings are left out by the maxzoom cap.
-usa_conus -125,24.5,-66.9,49.4 10
+usa_conus -125,24.5,-66.9,49.4 11
 usa_alaska -180,51,-129.9,71.5 10
 usa_alaska_aleutians 170,51,180,53.5 10
 usa_hawaii -161,18.5,-154.5,22.5 10
