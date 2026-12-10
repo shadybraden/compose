@@ -5,7 +5,7 @@
 name: baystatemscom
 services:
   baystatemscom:
-    image: git.holmlab.org/shady/baystatemscom:0.0.6-df00fb988d
+    image: git.holmlab.org/shady/baystatemscom:0.0.8-df00fb988d
     environment:
       - TZ=America/New_York
       - NO_PROXY=localhost
