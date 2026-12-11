@@ -11,10 +11,10 @@ services:
         limits:
           cpus: '2.0'
           memory: 8G
-    privileged: 'true'
     dns:
       - ${DNS_SERVER1}
       - ${DNS_SERVER2}
+    privileged: 'true'
 
   runner:
     image: 'data.forgejo.org/forgejo/runner:13.3.0'
@@ -36,8 +36,8 @@ services:
         limits:
           cpus: '2.0'
           memory: 8G
-    links:
-      - docker-in-docker
     dns:
       - ${DNS_SERVER1}
       - ${DNS_SERVER2}
+    links:
+      - docker-in-docker
