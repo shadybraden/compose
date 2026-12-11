@@ -8,7 +8,8 @@ on:
   push:
     branches: [main]
     paths:
-      - 'baystatemscom/**'
+      - 'baystatemscom/Dockerfile'
+      - 'baystatemscom/default.conf'
       - '.forgejo/workflows/baystatemscom.yaml'
   schedule:
     - cron: '*/120 * * * *'
@@ -43,11 +44,11 @@ jobs:
 
           FOLDER_CHANGED=false
           if [ "$EVENT_NAME" = "push" ]; then
-            if ! git diff --quiet "$BEFORE" "$AFTER" -- baystatemscom/; then
+            if ! git diff --quiet "$BEFORE" "$AFTER" -- baystatemscom/Dockerfile baystatemscom/default.conf; then
               FOLDER_CHANGED=true
             fi
           fi
-          echo "baystatemscom/ changed in this push: $FOLDER_CHANGED"
+          echo "Build inputs changed in this push: $FOLDER_CHANGED"
 
           echo "Fetching existing tags from registry..."
           : > tags.txt
