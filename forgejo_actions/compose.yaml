@@ -2,7 +2,7 @@
 name: forgejo-runner
 services:
   docker-in-docker:
-    image: docker:29.10.0-dind
+    image: docker:29.10.2-dind
     container_name: 'docker_dind'
     command: ['dockerd', '-H', 'tcp://0.0.0.0:2375', '--tls=false']
     restart: 'unless-stopped'
@@ -11,10 +11,10 @@ services:
         limits:
           cpus: '2.0'
           memory: 8G
-    privileged: 'true'
     dns:
       - ${DNS_SERVER1}
       - ${DNS_SERVER2}
+    privileged: 'true'
 
   runner:
     image: 'data.forgejo.org/forgejo/runner:13.3.0'
@@ -36,8 +36,8 @@ services:
         limits:
           cpus: '2.0'
           memory: 8G
-    links:
-      - docker-in-docker
     dns:
       - ${DNS_SERVER1}
       - ${DNS_SERVER2}
+    links:
+      - docker-in-docker
