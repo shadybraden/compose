@@ -6,6 +6,7 @@ services:
     container_name: pocket-id
     volumes:
       - /data/config_storage/pocket-id:/app/data
+      - /data/config_storage/pocket-id/pocket-id-cache:/app/cache
     environment:
       - PUID=1000
       - PGID=1000
