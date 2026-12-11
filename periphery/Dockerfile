@@ -1,4 +1,4 @@
-FROM ghcr.io/moghtech/komodo-periphery:2.3.4
+FROM ghcr.io/moghtech/komodo-periphery:2.4.0
 
 # Install infisical
 RUN curl -L 'https://artifacts-cli.infisical.com/setup.deb.sh' -o setup.deb.sh
