@@ -2,7 +2,7 @@
 name: komodo
 services:
   core:
-    image: ghcr.io/moghtech/komodo-core:2.3.4
+    image: ghcr.io/moghtech/komodo-core:2.4.0
     container_name: komodo-core
     depends_on:
       - mongo
@@ -76,7 +76,7 @@ services:
       - 10.1.1.1
 
   periphery:
-    image: git.holmlab.org/shady/periphery:2.3.4
+    image: git.holmlab.org/shady/periphery:2.4.0
     container_name: komodo-periphery
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
