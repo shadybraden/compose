@@ -1,0 +1,63 @@
+---
+name: immich_kiosk-podman
+services:
+  immich-kiosk-podman:
+    image: ghcr.io/damongolding/immich-kiosk:0.48.1
+    container_name: immich_kiosk-podman
+    environment:
+      TZ: America/New_York
+      LANG: en_US
+      KIOSK_IMMICH_URL: "http://immich-server-podman:2283"  # same Immich as immich-podman, reached on intranet-backend (no DNS or egress on maul)
+      KIOSK_IMMICH_API_KEY: "${KIOSK_IMMICH_API_KEY}"
+      KIOSK_SHOW_TIME: true
+      KIOSK_TIME_FORMAT: 12
+      KIOSK_SHOW_DATE: true
+      KIOSK_DATE_FORMAT: MM/DD/YY
+      KIOSK_CLOCK_SOURCE: client
+      KIOSK_DURATION: 30
+      KIOSK_SHOW_PROGRESS_BAR: true
+      KIOSK_SHOW_USER: true
+      KIOSK_SHOW_VIDEOS: true
+      KIOSK_LIVE_PHOTOS: true
+      KIOSK_SHOW_ANIMATED_GIFS: true
+      KIOSK_SHOW_OWNER: false
+      KIOSK_SHOW_IMAGE_TIME: true
+      KIOSK_IMAGE_TIME_FORMAT: 12
+      KIOSK_SHOW_IMAGE_DATE: true
+      KIOSK_IMAGE_DATE_FORMAT: MM-DD-YYYY
+      KIOSK_SHOW_IMAGE_LOCATION: true
+      KIOSK_CACHE: true
+      KIOSK_PREFETCH: true
+      KIOSK_THEME: fade
+      KIOSK_LAYOUT: splitview
+      NO_PROXY: "localhost,127.0.0.1,immich-server-podman"
+      no_proxy: "localhost,127.0.0.1,immich-server-podman"
+    networks:
+      - intranet-backend
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "/kiosk", "--healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.immich-kiosk-secure.entrypoints=https"
+      - "traefik.http.routers.immich-kiosk-secure.rule=Host(`frame.${DOMAIN}`)"
+      - "traefik.http.routers.immich-kiosk-secure.tls=true"
+      - "traefik.http.routers.immich-kiosk-secure.service=immich-kiosk"
+      - "traefik.http.services.immich-kiosk.loadbalancer.server.port=3000"  # port of the service
+      - "traefik.docker.network=intranet-backend"
+      - env=production
+    cap_drop:
+      - ALL
+    read_only: true
+    security_opt:
+      - no-new-privileges:true  # helps to increase security
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+
+networks:
+  intranet-backend:
+    external: true
