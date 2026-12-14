@@ -116,6 +116,8 @@ services:
     networks:
       - nextcloud-aio
       - intranet
+    extra_hosts:
+      - "nextcloud.shadybraden.com:10.89.0.1"  # document server callbacks; intranet gateway is host haproxy on :443
     restart: "unless-stopped"
     healthcheck:
       test: /healthcheck.sh
