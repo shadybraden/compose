@@ -46,3 +46,7 @@ services:
       - /var/lib/nginx/tmp:size=256m,mode=1777  # nginx request body buffers
       - /var/log/nginx:size=8m,mode=0755
     userns_mode: keep-id:uid=82,gid=82  # www-data in the Alpine image is uid 82; /app files belong to maul
+
+networks:
+  intranet-backend:
+    external: true
