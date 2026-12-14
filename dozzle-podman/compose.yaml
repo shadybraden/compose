@@ -8,8 +8,8 @@ services:
       - ./data:/data:Z
     environment:
       - DOCKER_HOST=tcp://dozzle-socket-proxy:2375  # socket-proxy-podman, allows start/stop/restart only
-      - NO_PROXY=localhost,127.0.0.1,socket-proxy,dozzle-socket-proxy
-      - no_proxy=localhost,127.0.0.1,socket-proxy,dozzle-socket-proxy
+      - NO_PROXY=localhost,127.0.0.1,socket-proxy,dozzle-socket-proxy,ntfy.shadybraden.com
+      - no_proxy=localhost,127.0.0.1,socket-proxy,dozzle-socket-proxy,ntfy.shadybraden.com
       - DOZZLE_ENABLE_ACTIONS=true
       - DOZZLE_NO_ANALYTICS=true
     networks:
