@@ -33,6 +33,7 @@ services:
       - "traefik.http.routers.automad-secure.service=automad"
       - "traefik.http.services.automad.loadbalancer.server.port=8080"  # port of the service.
       - "traefik.docker.network=intranet-backend"
+    user: "0:0"  # keep-id would otherwise run as 82. supervisord must start as root and drops nginx and php-fpm to www-data
     cap_add:
       - CHOWN  # nginx chowns its temp dirs to www-data at startup
       - SETUID  # supervisord, nginx and php-fpm start as root and drop to www-data
