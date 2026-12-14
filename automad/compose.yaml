@@ -2,7 +2,7 @@
 name: automad
 services:
   automad:
-    image: automad/automad:2.0.0-beta.77
+    image: automad/automad:2.0.0-beta.78
     container_name: automad
     volumes:
       - ${HOME}/config_storage/automad/app:/app:Z
