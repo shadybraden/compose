@@ -128,6 +128,8 @@ Jobs, in order:
 
 Failure notifications go to ntfy via `NTFY_TOPIC`. `playbooks/maul.yaml` also compares maul's `VERSION` from `/etc/os-release` with the `metal` release in the Fedora CoreOS stable stream (`builds.coreos.fedoraproject.org/streams/stable.json`, x86_64) and posts to ntfy when they differ. The check runs on the runner, not maul.
 
+**PR smoke test: `.forgejo/workflows/shadybradencom-smoke.yaml`.** On pull requests that touch `shadybradencom/**`, it runs `.forgejo/scripts/compose_smoke.py shadybradencom` on `tools_container`. The script reads `compose.yaml` and starts the image with rootful podman (`--storage-driver vfs`, host network), then polls `podman healthcheck run` until it passes (up to 180s). The runner is privileged, so nested podman works. The job uses the compose settings but skips resource limits and `init`. Renovate's PR for a new tag triggers it. Other services are not covered yet.
+
 ## Deploying a service: `playbooks/maul_service.yaml`
 
 For each service name, the runner:
