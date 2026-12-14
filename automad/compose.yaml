@@ -1,0 +1,10 @@
+services:
+  automad:
+    container_name: automad
+    image: automad/automad:2.0.0-beta.77
+    environment:
+      UID: 1000 # your host UID
+    ports:
+      - 8080:80
+    volumes:
+      - ./app:/app
