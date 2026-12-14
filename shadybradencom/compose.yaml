@@ -5,7 +5,7 @@
 name: shadybradencom
 services:
   shadybradencom:
-    image: git.holmlab.org/shady/shadybradencom:1.0.14
+    image: git.holmlab.org/shady/shadybradencom:1.0.13
     environment:
       - TZ=America/New_York
       - NO_PROXY=localhost
