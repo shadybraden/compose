@@ -310,6 +310,7 @@
     {
       "matchDatasources": ["docker"],
       "matchPackageNames": ["automad/automad", "docker.io/automad/automad"],
+      "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-beta\\.(?<build>\\d+)$",
       "ignoreUnstable": false,
       "sourceUrl": "https://github.com/marcantondahmen/automad"
     },
