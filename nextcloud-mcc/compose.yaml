@@ -115,7 +115,7 @@ services:
       - no_proxy=localhost,127.0.0.1,nextcloud-aio-apache,nextcloud-aio-nextcloud,nextcloud-aio-notify-push,nextcloud-aio-redis,nextcloud-aio-database,nextcloud-aio-eurooffice,.shadybraden.com,shadybraden.com
     networks:
       - nextcloud-aio
-      - intranet-backend
+      - intranet
     restart: "unless-stopped"
     healthcheck:
       test: /healthcheck.sh
@@ -142,7 +142,7 @@ services:
       - "traefik.http.routers.eurooffice-secure.tls=true"
       - "traefik.http.routers.eurooffice-secure.service=eurooffice"
       - "traefik.http.services.eurooffice.loadbalancer.server.port=80"
-      - "traefik.docker.network=intranet-backend"
+      - "traefik.docker.network=intranet"
     init: true
     security_opt:
       - no-new-privileges:true  # helps to increase security
