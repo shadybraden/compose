@@ -192,6 +192,14 @@
         - { path: apache, mode: "0777" }  # apache writes as uid 33, which is not maul, and shares no keep-id mapping with nextcloud
       when: service == 'nextcloud-mcc'
 
+    - name: Give the eurooffice bind mounts to its converter user (ds, 105:107)
+      ansible.builtin.shell: podman unshare chown 105:107 ~/config_storage/nextcloud-mcc/{{ item }}
+      loop:
+        - eurooffice
+        - eurooffice-data
+      changed_when: false
+      when: service == 'nextcloud-mcc'
+
     - name: Create image archive directory
       ansible.builtin.file:
         path: "{{ remote_images_dir }}"
