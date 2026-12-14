@@ -11,8 +11,8 @@ on:
       - 'baystatemscom/Dockerfile'
       - 'baystatemscom/default.conf'
       - '.forgejo/workflows/baystatemscom.yaml'
-  schedule:
-    - cron: '*/120 * * * *'
+#  schedule:
+#    - cron: '*/120 * * * *'
   workflow_dispatch:
 
 jobs:
