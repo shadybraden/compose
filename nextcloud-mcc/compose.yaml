@@ -45,6 +45,7 @@ services:
       - "traefik.http.routers.nextcloud-internal.entrypoints=internal"  # intranet-only :443 for document server callbacks (traefik-podman/traefik.yaml)
       - "traefik.http.routers.nextcloud-internal.rule=Host(`nextcloud.${DOMAIN}`)"
       - "traefik.http.routers.nextcloud-internal.tls=true"
+      - "traefik.http.routers.nextcloud-internal.tls.options=internal@file"  # no post-quantum-only curves, see config.yaml
       - "traefik.http.routers.nextcloud-internal.service=nextcloud"
       - "traefik.http.services.nextcloud.loadbalancer.server.port=11000" # APACHE_PORT
       - "traefik.docker.network=intranet-backend"
