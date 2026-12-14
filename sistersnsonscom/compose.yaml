@@ -2,7 +2,7 @@
 name: sistersnsons
 services:
   sistersnsons:
-    image: automad/automad:2.0.0-beta.77
+    image: automad/automad:2.0.0-beta.78
     container_name: sistersnsons
     volumes:
       - ${HOME}/config_storage/sistersnsonscom/app:/app:Z
