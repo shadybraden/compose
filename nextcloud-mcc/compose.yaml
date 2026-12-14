@@ -200,6 +200,8 @@ services:
     networks:
       - nextcloud-aio
       - intranet
+    extra_hosts:
+      - "nextcloud.shadybraden.com:10.89.0.1"  # the app's own callback requests run from this container
     restart: "unless-stopped"
     healthcheck:
       test: /healthcheck.sh
