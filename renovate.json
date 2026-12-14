@@ -309,6 +309,12 @@
     },
     {
       "matchDatasources": ["docker"],
+      "matchPackageNames": ["automad/automad", "docker.io/automad/automad"],
+      "ignoreUnstable": false,
+      "sourceUrl": "https://github.com/marcantondahmen/automad"
+    },
+    {
+      "matchDatasources": ["docker"],
       "matchPackageNames": ["renovate/renovate"],
       "automerge": false
     }
