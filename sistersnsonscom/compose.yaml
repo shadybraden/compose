@@ -1,43 +1,53 @@
-name: sistersnsonscom
+---
+name: sistersnsons
 services:
-  sistersnsonscom:
-    image: git.holmlab.org/shady/sistersnsonscom:0.0.6
+  sistersnsons:
+    image: automad/automad:2.0.0-beta.77
+    container_name: sistersnsons
+    volumes:
+      - ${HOME}/config_storage/sistersnsonscom/app:/app:Z
+      - ./automad.conf:/etc/nginx/sites-enabled/automad.conf:ro,Z
+      - ./php-hardening.ini:/usr/local/etc/php/conf.d/99-hardening.ini:ro,Z
     environment:
-      - TZ=America/New_York
-      - NO_PROXY=localhost
-      - no_proxy=localhost
+      TZ: America/New_York
+      NO_PROXY: "localhost,127.0.0.1"
+      no_proxy: "localhost,127.0.0.1"
+      COMPOSER_HOME: /tmp/composer  # root filesystem is read-only; /tmp is tmpfs
+      COMPOSER_CACHE_DIR: /tmp/composer/cache
     networks:
-      - intranet-backend
-    restart: unless-stopped
+      - intranet  # no egress. First-run composer needs internet, so /app is staged by hand (see AGENTS.md)
+    restart: "unless-stopped"
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8088/"]
+      test: ["CMD", "env", "-u", "http_proxy", "-u", "https_proxy", "-u", "HTTP_PROXY", "-u", "HTTPS_PROXY", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/dashboard"]
       interval: 30s
       timeout: 5s
       retries: 3
-      start_period: 10s
-    user: "101:101"
+      start_period: 30s
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.sistersnsons-secure.entrypoints=https"
+      - "traefik.http.routers.sistersnsons-secure.rule=Host(`sistersnsons.${DOMAIN}`)"
+      - "traefik.http.routers.sistersnsons-secure.tls=true"
+      - "traefik.http.routers.sistersnsons-secure.service=sistersnsons"
+      - "traefik.http.services.sistersnsons.loadbalancer.server.port=8080"  # port of the service.
+      - "traefik.docker.network=intranet"
+    user: "0:0"  # keep-id would otherwise run as 82. supervisord must start as root and drops nginx and php-fpm to www-data
+    cap_add:
+      - CHOWN  # nginx chowns its temp dirs to www-data at startup
+      - SETUID  # supervisord, nginx and php-fpm start as root and drop to www-data
+      - SETGID
     cap_drop:
       - ALL
-    deploy:
-      resources:
-        limits:
-          cpus: '0.5'
-          memory: 64M
-        reservations:
-          memory: 16M
-    init: true
     read_only: true
     security_opt:
-      - no-new-privileges:true
+      - no-new-privileges:true  # helps to increase security
     tmpfs:
-      - '/tmp:size=64m,mode=1777'
-      - '/var/cache/nginx:size=64m,mode=1777'
-      - '/var/run:size=8m,mode=1777'
-    ulimits:
-      nofile:
-        soft: 1024
-        hard: 2048
+      - /tmp:size=256m,mode=1777  # PHP sessions and uploads
+      - /run:size=8m,mode=0755  # supervisord and nginx pid files
+      - /var/lib/nginx/tmp:size=256m,mode=1777  # nginx request body buffers
+      - /var/log/nginx:size=8m,mode=0755
+    userns_mode: keep-id:uid=82,gid=82  # www-data in the Alpine image is uid 82; /app files belong to maul
 
 networks:
-  intranet-backend:
+  intranet:
     external: true
