@@ -12,6 +12,8 @@ services:
       TZ: America/New_York
       NO_PROXY: "localhost,127.0.0.1"
       no_proxy: "localhost,127.0.0.1"
+      COMPOSER_HOME: /tmp/composer  # root filesystem is read-only; /tmp is tmpfs
+      COMPOSER_CACHE_DIR: /tmp/composer/cache
     networks:
       - intranet-backend  # no egress. First-run composer needs internet, so /app is staged by hand (see AGENTS.md)
     restart: "unless-stopped"
