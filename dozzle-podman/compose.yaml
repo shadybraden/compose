@@ -8,12 +8,13 @@ services:
       - ./data:/data:Z
     environment:
       - DOCKER_HOST=tcp://dozzle-socket-proxy:2375  # socket-proxy-podman, allows start/stop/restart only
-      - NO_PROXY=localhost,127.0.0.1,socket-proxy,dozzle-socket-proxy,ntfy.shadybraden.com
-      - no_proxy=localhost,127.0.0.1,socket-proxy,dozzle-socket-proxy,ntfy.shadybraden.com
+      - NO_PROXY=localhost,127.0.0.1,socket-proxy,dozzle-socket-proxy,ntfy,10.90.0.0/24
+      - no_proxy=localhost,127.0.0.1,socket-proxy,dozzle-socket-proxy,ntfy,10.90.0.0/24
       - DOZZLE_ENABLE_ACTIONS=true
       - DOZZLE_NO_ANALYTICS=true
     networks:
       - intranet
+      - intranet-backend  # ntfy (http://ntfy:8080)
       - docker-socket-control  # socket-proxy-podman, start/stop/restart
     restart: unless-stopped
     labels:
@@ -43,6 +44,8 @@ services:
 
 networks:
   intranet:
+    external: true
+  intranet-backend:
     external: true
   docker-socket-control:  # docker network create --internal docker-socket-control (no egress)
     external: true
