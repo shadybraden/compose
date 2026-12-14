@@ -15,7 +15,7 @@ services:
       COMPOSER_HOME: /tmp/composer  # root filesystem is read-only; /tmp is tmpfs
       COMPOSER_CACHE_DIR: /tmp/composer/cache
     networks:
-      - intranet  # no egress. First-run composer needs internet, so /app is staged by hand (see AGENTS.md)
+      - intranet-backend  # no egress. First-run composer needs internet, so /app is staged by hand (see AGENTS.md)
     restart: "unless-stopped"
     healthcheck:
       test: ["CMD", "env", "-u", "http_proxy", "-u", "https_proxy", "-u", "HTTP_PROXY", "-u", "HTTPS_PROXY", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/dashboard"]
@@ -30,7 +30,7 @@ services:
       - "traefik.http.routers.sistersnsons-secure.tls=true"
       - "traefik.http.routers.sistersnsons-secure.service=sistersnsons"
       - "traefik.http.services.sistersnsons.loadbalancer.server.port=8080"  # port of the service.
-      - "traefik.docker.network=intranet"
+      - "traefik.docker.network=intranet-backend"
     user: "0:0"  # keep-id would otherwise run as 82. supervisord must start as root and drops nginx and php-fpm to www-data
     cap_add:
       - CHOWN  # nginx chowns its temp dirs to www-data at startup
@@ -49,5 +49,5 @@ services:
     userns_mode: keep-id:uid=82,gid=82  # www-data in the Alpine image is uid 82; /app files belong to maul
 
 networks:
-  intranet:
+  intranet-backend:
     external: true
