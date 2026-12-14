@@ -42,6 +42,10 @@ services:
       - "traefik.http.routers.nextcloud-secure.rule=Host(`nextcloud.${DOMAIN}`)"
       - "traefik.http.routers.nextcloud-secure.tls=true"
       - "traefik.http.routers.nextcloud-secure.service=nextcloud"
+      - "traefik.http.routers.nextcloud-internal.entrypoints=internal"  # intranet-only :443 for document server callbacks (traefik-podman/traefik.yaml)
+      - "traefik.http.routers.nextcloud-internal.rule=Host(`nextcloud.${DOMAIN}`)"
+      - "traefik.http.routers.nextcloud-internal.tls=true"
+      - "traefik.http.routers.nextcloud-internal.service=nextcloud"
       - "traefik.http.services.nextcloud.loadbalancer.server.port=11000" # APACHE_PORT
       - "traefik.docker.network=intranet-backend"
       - "homepage.group=Useful"
@@ -117,7 +121,7 @@ services:
       - nextcloud-aio
       - intranet
     extra_hosts:
-      - "nextcloud.shadybraden.com:10.89.0.1"  # document server callbacks; intranet gateway is host haproxy on :443
+      - "nextcloud.shadybraden.com:10.89.0.250"  # document server callbacks; traefik's intranet address, internal entrypoint on :443
     restart: "unless-stopped"
     healthcheck:
       test: /healthcheck.sh
@@ -201,7 +205,7 @@ services:
       - nextcloud-aio
       - intranet
     extra_hosts:
-      - "nextcloud.shadybraden.com:10.89.0.1"  # the app's own callback requests run from this container
+      - "nextcloud.shadybraden.com:10.89.0.250"  # the app's own callback requests run from this container
     restart: "unless-stopped"
     healthcheck:
       test: /healthcheck.sh
