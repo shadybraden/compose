@@ -13,7 +13,7 @@ services:
       - DOZZLE_ENABLE_ACTIONS=true
       - DOZZLE_NO_ANALYTICS=true
     networks:
-      - intranet-backend
+      - intranet
       - docker-socket-control  # socket-proxy-podman, start/stop/restart
     restart: unless-stopped
     labels:
@@ -23,7 +23,7 @@ services:
       - "traefik.http.routers.dozzle-secure.tls=true"
       - "traefik.http.routers.dozzle-secure.service=dozzle"
       - "traefik.http.services.dozzle.loadbalancer.server.port=8080"  # port of the service.
-      - "traefik.docker.network=intranet-backend"
+      - "traefik.docker.network=intranet"
       - "traefik.http.middlewares.dozzle-tinyauth.forwardauth.address=http://tinyauth:3000/api/auth/traefik"
       - "traefik.http.middlewares.dozzle-tinyauth.forwardauth.trustforwardheader=false"
       - "traefik.http.middlewares.dozzle-tinyauth.forwardauth.maxresponsebodysize=1048576"  # 1 MiB
@@ -42,7 +42,7 @@ services:
       - /tmp:size=16m,mode=1777
 
 networks:
-  intranet-backend:
+  intranet:
     external: true
   docker-socket-control:  # docker network create --internal docker-socket-control (no egress)
     external: true
