@@ -4,6 +4,11 @@ tls:
     default:
       minVersion: VersionTLS13  # latest TLS version Traefik supports
       sniStrict: true  # reject requests whose SNI does not match a configured cert
+      curvePreferences:  # post-quantum hybrid key exchanges only
+        - X25519MLKEM768
+        - SecP256r1MLKEM768
+        - SecP384r1MLKEM1024
+        - MLKEM1024
 
 http:
   serversTransports:
