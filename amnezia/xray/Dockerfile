@@ -1,4 +1,4 @@
-FROM alpine:3.21.10
+FROM alpine:3.25.0
 
 LABEL maintainer="AmneziaVPN"
 
