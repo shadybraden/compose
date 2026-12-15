@@ -38,6 +38,8 @@ jobs:
               case "$new" in ''|scratch|*'$'*) continue ;; esac
               case "$old" in ''|scratch|*'$'*) continue ;; esac
               [ "$old" = "$new" ] && continue
+              case "$old" in git.holmlab.org/*) ;; *) continue ;; esac
+              case "$new" in git.holmlab.org/*) ;; *) continue ;; esac
               printf '%s|%s|%s\n' "$file" "$old" "$new" >> "$PAIRS"
             done
           done
