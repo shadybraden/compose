@@ -2,7 +2,7 @@
 name: speedtest
 services:
   speedtest:
-    image: ghcr.io/librespeed/speedtest:6.3.2
+    image: ghcr.io/librespeed/speedtest:6.3.3
     container_name: speedtest
     environment:
       MODE: standalone
