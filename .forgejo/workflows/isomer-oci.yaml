@@ -1,0 +1,61 @@
+name: atomdrift Isomer OCI
+
+on:
+  pull_request:
+
+jobs:
+  Isomer-OCI:
+    runs-on: tools_container
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Compare changed images with isomer
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          WORK=$(mktemp -d)
+          trap 'rm -rf "$WORK"' EXIT
+          PAIRS="$WORK/pairs.txt"
+          : > "$PAIRS"
+
+          img_value() {
+            sed -E 's/^[+-][[:space:]]*(image:|[Ff][Rr][Oo][Mm][[:space:]])[[:space:]]*//; s/^--platform=[^[:space:]]+[[:space:]]+//; s/[[:space:]]+[Aa][Ss][[:space:]].*$//; s/[[:space:]]+#.*$//; s/[[:space:]]+$//; s/["'\'']//g'
+          }
+
+          mapfile -t FILES < <(git diff --name-only "$BASE_SHA...$HEAD_SHA" -- ':(glob)**/compose.y*ml' ':(glob)**/Dockerfile*')
+          for file in "${FILES[@]}"; do
+            git diff -U0 "$BASE_SHA...$HEAD_SHA" -- "$file" > "$WORK/diff.txt"
+            mapfile -t OLDS < <(awk 'tolower($0) ~ /^-[[:space:]]*(image:|from[[:space:]])/' "$WORK/diff.txt" | img_value)
+            mapfile -t NEWS < <(awk 'tolower($0) ~ /^\+[[:space:]]*(image:|from[[:space:]])/' "$WORK/diff.txt" | img_value)
+            for i in "${!NEWS[@]}"; do
+              new=${NEWS[$i]}
+              old=${OLDS[$i]:-}
+              case "$new" in ''|scratch|*'$'*) continue ;; esac
+              case "$old" in ''|scratch|*'$'*) continue ;; esac
+              [ "$old" = "$new" ] && continue
+              printf '%s|%s|%s\n' "$file" "$old" "$new" >> "$PAIRS"
+            done
+          done
+
+          if [ ! -s "$PAIRS" ]; then
+            echo "No image changes with a baseline to compare"
+            exit 0
+          fi
+
+          FAILED=0
+          while IFS='|' read -r file old new; do
+            echo
+            echo "== $file: $old -> $new"
+            isomer oci "$old" "$new" || {
+              rc=$?
+              echo "isomer exited $rc for $old -> $new"
+              FAILED=1
+            }
+          done < "$PAIRS"
+
+          exit "$FAILED"
