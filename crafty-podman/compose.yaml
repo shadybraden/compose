@@ -2,7 +2,7 @@
 name: crafty
 services:
   crafty:
-    image: registry.gitlab.com/crafty-controller/crafty-4:4.11.1
+    image: registry.gitlab.com/crafty-controller/crafty-4:4.11.2
     container_name: crafty
     depends_on:
       - egress
