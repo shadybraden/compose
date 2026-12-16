@@ -24,7 +24,7 @@ def podman(*args, **kwargs):
 
 
 def build_run_args(name, svc):
-    args = ["run", "-d", "--name", name, "--network", "host", "--cgroups", "disabled"]
+    args = ["run", "-d", "--name", name, "--network", "host"]
 
     env = svc.get("environment", [])
     pairs = [f"{k}={v}" for k, v in env.items()] if isinstance(env, dict) else env
