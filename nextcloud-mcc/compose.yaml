@@ -131,6 +131,14 @@ services:
       start_period: 60s
       start_interval: 5s
       retries: 9
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.eurooffice-secure.entrypoints=https"
+      - "traefik.http.routers.eurooffice-secure.rule=Host(`office.${DOMAIN}`)"
+      - "traefik.http.routers.eurooffice-secure.tls=true"
+      - "traefik.http.routers.eurooffice-secure.service=eurooffice"
+      - "traefik.http.services.eurooffice.loadbalancer.server.port=80"
+      - "traefik.docker.network=intranet"
     cap_add:  # document server entrypoint chowns its dirs and drops to its service users; nginx binds port 80
       - CHOWN
       - DAC_OVERRIDE
@@ -142,14 +150,6 @@ services:
       - ALL
     expose:
       - '80'
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.eurooffice-secure.entrypoints=https"
-      - "traefik.http.routers.eurooffice-secure.rule=Host(`office.${DOMAIN}`)"
-      - "traefik.http.routers.eurooffice-secure.tls=true"
-      - "traefik.http.routers.eurooffice-secure.service=eurooffice"
-      - "traefik.http.services.eurooffice.loadbalancer.server.port=80"
-      - "traefik.docker.network=intranet"
     init: true
     security_opt:
       - no-new-privileges:true  # helps to increase security
