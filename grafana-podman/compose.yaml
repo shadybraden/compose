@@ -110,7 +110,7 @@ services:
     userns_mode: keep-id:uid=10001,gid=10001  # the image runs as 10001, and the data dir stays owned by maul
 
   node-exporter:
-    image: quay.io/prometheus/node-exporter:v1.12.1
+    image: quay.io/prometheus/node-exporter:v1.13.1
     container_name: node-exporter
     environment:
       TZ: America/New_York
