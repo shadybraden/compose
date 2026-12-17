@@ -24,6 +24,10 @@ services:
       - "traefik.http.routers.error-pages-catchall.service=error-pages"
     cap_drop:
       - ALL
+    cap_add:
+      - CHOWN  # nginx chowns its temp dirs to the worker user at startup
+      - SETUID  # master (root) drops to the worker user
+      - SETGID
     mem_limit: 64m
     pids_limit: 50
     read_only: true
