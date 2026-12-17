@@ -12,3 +12,8 @@ scrape_configs:
     metrics_path: /metrics
     static_configs:
       - targets: ["crowdsec:6060"]  # crowdsec's prometheus endpoint, reachable on the metrics network only
+
+  - job_name: node
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["node-exporter:9100"]  # host cpu, memory, disk, network and pressure stats (node-exporter on the metrics network)

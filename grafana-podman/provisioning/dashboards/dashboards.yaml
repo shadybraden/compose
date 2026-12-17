@@ -15,3 +15,10 @@ providers:
     allowUiUpdates: false  # change dashboards in git, not in the UI
     options:
       path: /etc/grafana/crowdsec-dashboards
+  - name: system
+    folder: Maul
+    type: file
+    disableDeletion: true
+    allowUiUpdates: false  # change dashboards in git, not in the UI
+    options:
+      path: /etc/grafana/system-dashboards
