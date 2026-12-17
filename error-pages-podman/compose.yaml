@@ -18,7 +18,7 @@ services:
       - "traefik.http.services.error-pages.loadbalancer.server.port=8080"
       # catch-all for requests no other router matches. priority=1 keeps it below every Host() router
       - "traefik.http.routers.error-pages-catchall.entrypoints=https"
-      - "traefik.http.routers.error-pages-catchall.rule=HostRegexp(`{host:.+}`)"
+      - "traefik.http.routers.error-pages-catchall.rule=Host(`*`)"
       - "traefik.http.routers.error-pages-catchall.priority=1"
       - "traefik.http.routers.error-pages-catchall.tls=true"  # no certresolver on purpose, so Traefik doesn't request certs for arbitrary hosts
       - "traefik.http.routers.error-pages-catchall.service=error-pages"
