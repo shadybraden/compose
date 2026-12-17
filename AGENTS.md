@@ -175,6 +175,7 @@ Notes:
 
 ## Traefik on maul (`traefik-podman/`)
 
+- Unmatched requests (no router matches the host and path) go to a catch-all router in `error-pages-podman/` (`error-pages`, nginx serving a custom 404 page). It is `priority=1` on `https` with `tls=true` and no certresolver. Don't give it a certresolver, or Traefik would request certs for any hostname that reaches it.
 - Only HTTPS. Host `:443` belongs to `haproxy-podman`, which forwards TCP to Traefik's `:8443` (loopback-only publish, `insecure` PROXY protocol). No `http` entrypoint, no port 80, no HTTP-to-HTTPS redirect. Don't add HTTP routers to maul services.
 - Traefik also has an `internal` entrypoint on `:443` (intranet only, not published, no PROXY protocol, no middlewares). Traefik is on `intranet` at the fixed address `10.89.0.250`. Traefik gets `NET_BIND_SERVICE` to bind 443. Use it only for container-to-container calls that need a public-looking HTTPS hostname, pinned with `extra_hosts`, like `nextcloud-internal`. Its routers use the `internal@file` TLS option (`config.yaml`): TLS 1.3 and SNI check, but no post-quantum-only `curvePreferences`, because the document server's OpenSSL 3.0 can't offer the hybrid groups and the default option rejects it with `handshake failure`.
 - Routers come from container labels via the docker provider (the podman socket). `config.yaml` (file provider) holds the `default-security-headers` middleware and the TLS options. The dashboard is `api@internal`, behind tinyauth ForwardAuth (`traefik-tinyauth`) and basic auth (`traefik-auth`).
