@@ -559,7 +559,7 @@
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "dark-gray"
+                  "fixedColor": "#555555"
                 }
               }
             ]
@@ -660,7 +660,7 @@
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "dark-gray"
+                  "fixedColor": "#555555"
                 }
               }
             ]
@@ -761,7 +761,7 @@
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "dark-gray"
+                  "fixedColor": "#555555"
                 }
               }
             ]
@@ -852,7 +852,7 @@
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "dark-gray"
+                  "fixedColor": "#555555"
                 }
               }
             ]
@@ -943,7 +943,7 @@
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "dark-gray"
+                  "fixedColor": "#555555"
                 }
               }
             ]
