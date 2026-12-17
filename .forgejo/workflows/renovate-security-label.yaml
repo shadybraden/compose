@@ -1,0 +1,75 @@
+name: Label Renovate security PRs
+
+# Adds the `security` label to Renovate PRs whose body or comments mention a
+# CVE, advisory, or other security keyword. Runs on PR open/edit/sync and on
+# new or edited PR comments. Labels are only added, never removed.
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+  issue_comment:
+    types: [created, edited]
+
+jobs:
+  Security-Label:
+    if: github.event_name == 'pull_request' || github.event.issue.pull_request != null
+    runs-on: tools_container
+    env:
+      REPO: ${{ github.repository }}
+      PR_NUMBER: ${{ github.event.pull_request.number || github.event.issue.number }}
+      RENOVATE_USER: renovate
+      TOKEN: ${{ secrets.MR_COMMENT_TOKEN }}
+    steps:
+      - name: Add security label when a Renovate PR mentions a security issue
+        shell: bash
+        run: |
+          set -euo pipefail
+          WORK=$(mktemp -d)
+          trap 'rm -rf "$WORK"' EXIT
+          API="https://git.holmlab.org/api/v1/repos/$REPO"
+          AUTH="Authorization: token $TOKEN"
+
+          curl -fsS "$API/issues/$PR_NUMBER" -H "$AUTH" > "$WORK/pr.json"
+          AUTHOR=$(jq -r '.user.login' "$WORK/pr.json")
+          if [ "${AUTHOR,,}" != "${RENOVATE_USER,,}" ]; then
+            echo "PR #$PR_NUMBER is by $AUTHOR, not $RENOVATE_USER. Skipping."
+            exit 0
+          fi
+
+          # Renovate PR body plus every comment (paginated).
+          {
+            jq -r '.body // ""' "$WORK/pr.json"
+            page=1
+            while :; do
+              curl -fsS "$API/issues/$PR_NUMBER/comments?limit=50&page=$page" -H "$AUTH" > "$WORK/comments.json"
+              n=$(jq 'length' "$WORK/comments.json")
+              [ "$n" -eq 0 ] && break
+              jq -r '.[].body // ""' "$WORK/comments.json"
+              page=$((page + 1))
+            done
+          } > "$WORK/text.md"
+
+          KEYWORDS='\bCVE\b|CVE-[0-9]{4}-[0-9]+|GHSA-[a-z0-9]{4}-|\bsecurity\b|\bvulnerab|\bexploit|\badvisory\b|\bCVSS\b'
+          if ! grep -Eiq "$KEYWORDS" "$WORK/text.md"; then
+            echo "No security keywords found in PR #$PR_NUMBER."
+            exit 0
+          fi
+          echo "Security keyword found in PR #$PR_NUMBER:"
+          grep -Eio "$KEYWORDS" "$WORK/text.md" | sort | uniq -c
+
+          if jq -e '.labels[] | select(.name == "security")' "$WORK/pr.json" > /dev/null; then
+            echo "PR #$PR_NUMBER already has the security label."
+            exit 0
+          fi
+
+          curl -fsS "$API/labels?limit=100" -H "$AUTH" > "$WORK/labels.json"
+          LABEL_ID=$(jq -r '.[] | select(.name == "security") | .id' "$WORK/labels.json")
+          if [ -z "$LABEL_ID" ]; then
+            LABEL_ID=$(jq -n '{name: "security", color: "d73a4a", description: "Security-related update"}' \
+              | curl -fsS -X POST "$API/labels" -H "$AUTH" -H "Content-Type: application/json" --data-binary @- \
+              | jq -r '.id')
+          fi
+
+          jq -n --argjson id "$LABEL_ID" '{labels: [$id]}' \
+            | curl -fsS -X POST "$API/issues/$PR_NUMBER/labels" -H "$AUTH" -H "Content-Type: application/json" --data-binary @- > /dev/null
+          echo "Added security label to PR #$PR_NUMBER."
