@@ -2,7 +2,7 @@
 name: forgejo
 services:
   forgejo:
-    image: codeberg.org/forgejo/forgejo:17.0.3-rootless
+    image: codeberg.org/forgejo/forgejo:17.0.4-rootless
     container_name: forgejo
     volumes:
       - ${HOME}/config_storage/forgejo-podman:/var/lib/gitea:Z
