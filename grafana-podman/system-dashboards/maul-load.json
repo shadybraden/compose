@@ -24,7 +24,7 @@
           "type": "prometheus",
           "uid": "prometheus"
         },
-        "enable": true,
+        "enable": false,
         "expr": "changes(traefik_config_reloads_total[2m]) > 0",
         "iconColor": "orange",
         "step": "60s",
