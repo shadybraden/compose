@@ -31,6 +31,35 @@ services:
       - /tmp:size=16m,mode=1777
     userns_mode: keep-id:uid=473,gid=473  # the image runs as alloy (473), and the data dir stays owned by maul
 
+  container-exporter:
+    image: docker.io/library/python:3.15.3-alpine3.25
+    container_name: container-exporter
+    volumes:
+      - ./container-exporter/exporter.py:/app/exporter.py:ro,Z  # stdlib only. reads per-container stats, serves them on :9101 for prometheus
+    environment:
+      TZ: America/New_York
+      API: http://socket-proxy:2375  # read-only container API through socket-proxy-podman. Never the raw socket
+      NO_PROXY: "localhost,127.0.0.1,socket-proxy"
+      no_proxy: "localhost,127.0.0.1,socket-proxy"
+    networks:
+      - docker-socket-read  # reaches socket-proxy (read-only API)
+      - metrics  # prometheus scrapes :9101
+    command:
+      - python3
+      - -u
+      - /app/exporter.py
+    restart: unless-stopped
+    user: "65534:65534"  # the image runs as root by default. the script only reads
+    cap_drop:
+      - ALL
+    mem_limit: 128m
+    pids_limit: 100
+    read_only: true
+    security_opt:
+      - no-new-privileges:true  # helps to increase security
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+
   grafana:
     image: grafana/grafana:13.4.0
     container_name: grafana
@@ -110,7 +139,7 @@ services:
     userns_mode: keep-id:uid=10001,gid=10001  # the image runs as 10001, and the data dir stays owned by maul
 
   node-exporter:
-    image: quay.io/prometheus/node-exporter:v1.12.1
+    image: quay.io/prometheus/node-exporter:v1.13.1
     container_name: node-exporter
     environment:
       TZ: America/New_York
@@ -122,35 +151,6 @@ services:
     read_only: true
     security_opt:
       - no-new-privileges:true  # helps to increase security
-
-  container-exporter:
-    image: docker.io/library/python:3.15.3-alpine3.25
-    container_name: container-exporter
-    volumes:
-      - ./container-exporter/exporter.py:/app/exporter.py:ro,Z  # stdlib only. reads per-container stats, serves them on :9101 for prometheus
-    environment:
-      TZ: America/New_York
-      API: http://socket-proxy:2375  # read-only container API through socket-proxy-podman. Never the raw socket
-      NO_PROXY: "localhost,127.0.0.1,socket-proxy"
-      no_proxy: "localhost,127.0.0.1,socket-proxy"
-    networks:
-      - docker-socket-read  # reaches socket-proxy (read-only API)
-      - metrics  # prometheus scrapes :9101
-    command:
-      - python3
-      - -u
-      - /app/exporter.py
-    restart: unless-stopped
-    user: "65534:65534"  # the image runs as root by default. the script only reads
-    cap_drop:
-      - ALL
-    mem_limit: 128m
-    pids_limit: 100
-    read_only: true
-    security_opt:
-      - no-new-privileges:true  # helps to increase security
-    tmpfs:
-      - /tmp:size=16m,mode=1777
 
   prometheus:
     image: prom/prometheus:v3.17.0
