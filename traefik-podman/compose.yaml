@@ -50,10 +50,10 @@ services:
       - "traefik.http.routers.traefik-secure.tls.domains[0].main=${DOMAIN}"
       - "traefik.http.routers.traefik-secure.tls.domains[0].sans=*.${DOMAIN}"
       - "traefik.http.routers.traefik-secure.service=api@internal"
-    cap_drop:
-      - ALL
     cap_add:
       - NET_BIND_SERVICE  # binds the internal entrypoint on :443 (root in the container, no other caps)
+    cap_drop:
+      - ALL
     mem_limit: 512m
     pids_limit: 100
     read_only: true
