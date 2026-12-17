@@ -123,6 +123,35 @@ services:
     security_opt:
       - no-new-privileges:true  # helps to increase security
 
+  container-exporter:
+    image: docker.io/library/python:3.15.3-alpine3.25
+    container_name: container-exporter
+    volumes:
+      - ./container-exporter/exporter.py:/app/exporter.py:ro,Z  # stdlib only. reads per-container stats, serves them on :9101 for prometheus
+    environment:
+      TZ: America/New_York
+      API: http://socket-proxy:2375  # read-only container API through socket-proxy-podman. Never the raw socket
+      NO_PROXY: "localhost,127.0.0.1,socket-proxy"
+      no_proxy: "localhost,127.0.0.1,socket-proxy"
+    networks:
+      - docker-socket-read  # reaches socket-proxy (read-only API)
+      - metrics  # prometheus scrapes :9101
+    command:
+      - python3
+      - -u
+      - /app/exporter.py
+    restart: unless-stopped
+    user: "65534:65534"  # the image runs as root by default. the script only reads
+    cap_drop:
+      - ALL
+    mem_limit: 128m
+    pids_limit: 100
+    read_only: true
+    security_opt:
+      - no-new-privileges:true  # helps to increase security
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+
   prometheus:
     image: prom/prometheus:v3.17.0
     container_name: prometheus
@@ -131,8 +160,8 @@ services:
       - ./prometheus-data:/prometheus:Z
     environment:
       TZ: America/New_York
-      NO_PROXY: "localhost,127.0.0.1,traefik,crowdsec,node-exporter,10.96.0.0/24"
-      no_proxy: "localhost,127.0.0.1,traefik,crowdsec,node-exporter,10.96.0.0/24"
+      NO_PROXY: "localhost,127.0.0.1,traefik,crowdsec,node-exporter,container-exporter,10.96.0.0/24"
+      no_proxy: "localhost,127.0.0.1,traefik,crowdsec,node-exporter,container-exporter,10.96.0.0/24"
     networks:
       - metrics  # only traefik's metrics entrypoint (10.96.0.9:8080), crowdsec:6060 and node-exporter:9100 are reachable from here
     command:
@@ -154,6 +183,8 @@ services:
 
 networks:
   intranet-backend:  # docker network create --internal intranet-backend (no egress)
+    external: true
+  docker-socket-read:  # created by playbooks/maul.yaml (internal, no egress). only socket-proxy and its clients
     external: true
   metrics:  # created by playbooks/maul.yaml, 10.96.0.0/24 (no egress)
     external: true

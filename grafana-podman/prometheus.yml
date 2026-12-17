@@ -17,3 +17,8 @@ scrape_configs:
     metrics_path: /metrics
     static_configs:
       - targets: ["node-exporter:9100"]  # host cpu, memory, disk, network and pressure stats (node-exporter on the metrics network)
+
+  - job_name: containers
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["container-exporter:9101"]  # per-container cpu, memory and network from the read-only API (container-exporter)
