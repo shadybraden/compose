@@ -2,7 +2,7 @@
 name: immich
 services:
   database:
-    image: ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0@sha256:bcf63357191b76a916ae5eb93464d65c07511da41e3bf7a8416db519b40b1c23
+    image: ghcr.io/immich-app/postgres:19-vectorchord1.5.0-upgrade
     container_name: immich_postgres
     volumes:
       - /data/config_storage/immich/postgres:/var/lib/postgresql/data
@@ -42,6 +42,7 @@ services:
       - /data/immich/UPLOAD_LOCATION/UPLOAD_LOCATION:/usr/src/app/upload
       - /etc/localtime:/etc/localtime:ro
       - /data/immich/external_libraries:/mnt/4tb/immich/external_libraries
+      - /data/config_storage/immich:/cache
     environment:
       - IMMICH_TRUSTED_PROXIES=172.0.0.0/8
     env_file:
