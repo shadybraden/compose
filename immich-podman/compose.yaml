@@ -2,7 +2,7 @@
 name: immich-podman
 services:
   database-podman:
-    image: ghcr.io/immich-app/postgres:19-vectorchord1.5.0-upgrade
+    image: ghcr.io/immich-app/postgres:19-vectorchord1.5.0
     container_name: immich_postgres-podman
     volumes:
       - ${HOME}/config_storage/immich-podman/postgres:/var/lib/postgresql/data:Z
@@ -17,7 +17,7 @@ services:
       - DB_USERNAME=postgres
       - DB_DATABASE_NAME=immich
     networks:
-      - intranet
+      - intranet-backend
     restart: unless-stopped
     labels:
       - env=production
@@ -54,7 +54,7 @@ services:
       - DB_DATABASE_NAME=immich
       - POSTGRES_PASSWORD=${IMMICH_DB_PASSWORD}
     networks:
-      - intranet
+      - intranet-backend
     restart: unless-stopped
     healthcheck:
       disable: true
@@ -77,14 +77,14 @@ services:
       - ${HOME}/config_storage/immich-podman/cache:/cache
     environment:
       - TZ=America/New_York
-      - IMMICH_TRUSTED_PROXIES=10.90.0.0/24  # intranet, where traefik connects from
+      - IMMICH_TRUSTED_PROXIES=10.90.0.0/24  # intranet-backend, where traefik connects from
       - DB_HOSTNAME=database-podman
       - REDIS_HOSTNAME=redis-podman
       - DB_USERNAME=postgres
       - DB_DATABASE_NAME=immich
       - DB_PASSWORD=${IMMICH_DB_PASSWORD}
     networks:
-      - intranet
+      - intranet-backend
     restart: unless-stopped
     healthcheck:
       disable: true
@@ -95,7 +95,7 @@ services:
       - "traefik.http.routers.immich-secure.tls=true"
       - "traefik.http.routers.immich-secure.service=immich"
       - "traefik.http.services.immich.loadbalancer.server.port=2283"  # port of the service
-      - "traefik.docker.network=intranet"
+      - "traefik.docker.network=intranet-backend"
       - "homepage.group=Useful"
       - "homepage.name=Immich"
       - "homepage.icon=/images/immich.png"
@@ -118,7 +118,7 @@ services:
       - DB_DATABASE_NAME=immich
       - POSTGRES_PASSWORD=${IMMICH_DB_PASSWORD}
     networks:
-      - intranet
+      - intranet-backend
     restart: unless-stopped
     healthcheck:
       test: redis-cli ping || exit 1
@@ -139,7 +139,7 @@ services:
       - /data:size=256m,mode=0755
 
 networks:
-  intranet:
+  intranet-backend:
     external: true
 
 volumes:
