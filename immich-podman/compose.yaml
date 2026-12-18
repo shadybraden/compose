@@ -74,7 +74,7 @@ services:
       - redis-podman
     volumes:
       - ${HOME}/config_storage/immich-podman/upload:/usr/src/app/upload:Z
-      - ${HOME}/config_storage/immich-podman/cache:/cache
+      - ${HOME}/config_storage/immich-podman/cache:/cache:z
     environment:
       - TZ=America/New_York
       - IMMICH_TRUSTED_PROXIES=10.90.0.0/24  # intranet-backend, where traefik connects from
