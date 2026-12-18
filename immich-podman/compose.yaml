@@ -2,7 +2,7 @@
 name: immich-podman
 services:
   database-podman:
-    image: ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0
+    image: ghcr.io/immich-app/postgres:19-vectorchord1.5.0-upgrade
     container_name: immich_postgres-podman
     volumes:
       - ${HOME}/config_storage/immich-podman/postgres:/var/lib/postgresql/data:Z
@@ -39,7 +39,7 @@ services:
     userns_mode: keep-id:uid=999,gid=999
 
   immich-machine-learning-podman:
-    image: ghcr.io/immich-app/immich-machine-learning:v3.4.3
+    image: ghcr.io/immich-app/immich-machine-learning:v4.0.0
     container_name: immich_machine_learning-podman
     depends_on:
       - database-podman
@@ -67,13 +67,14 @@ services:
       - /tmp:size=64m,mode=1777
 
   immich-server-podman:
-    image: ghcr.io/immich-app/immich-server:v3.4.3
+    image: ghcr.io/immich-app/immich-server:v4.0.0
     container_name: immich_server-podman
     depends_on:
       - database-podman
       - redis-podman
     volumes:
       - ${HOME}/config_storage/immich-podman/upload:/usr/src/app/upload:Z
+      - ${HOME}/config_storage/immich-podman/cache:/cache
     environment:
       - TZ=America/New_York
       - IMMICH_TRUSTED_PROXIES=10.90.0.0/24  # intranet-backend, where traefik connects from
