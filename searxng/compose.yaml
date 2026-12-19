@@ -2,7 +2,7 @@
 name: searxng
 services:
   searxng:
-    image: docker.io/searxng/searxng:2026.12.18-8a0c3b7db
+    image: docker.io/searxng/searxng:2026.12.19-d32e8c0b9
     container_name: searxng
     volumes:
       - /data/config_storage/searxng:/etc/searxng:rw
