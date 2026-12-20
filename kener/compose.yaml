@@ -12,6 +12,7 @@ services:
       ORIGIN: "https://kener.${DOMAIN}"
       DATABASE_URL: "postgresql://kener:${POSTGRES_PASSWORD}@kener_postgres:5432/kener"
       REDIS_URL: "redis://kener_redis:6379"
+      TZ: America/New_York
     networks:
       - intranet
     restart: unless-stopped
