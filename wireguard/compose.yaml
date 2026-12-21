@@ -20,6 +20,11 @@ services:
         driver_opts:
           com.docker.network.endpoint.ifname: enp2s0
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "/usr/bin/wg show \"$${WG_INTERFACE:-wg0}\" public-key >/dev/null 2>&1 || /usr/bin/awg show \"$${WG_INTERFACE:-wg0}\" public-key >/dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.wireguard.entrypoints=http"
