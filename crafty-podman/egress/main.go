@@ -29,6 +29,28 @@ const (
 	answerTTL    = 60
 )
 
+// blockedDomains are refused in the relay before any CONNECT reaches squid,
+// even if squid's allowlist would permit them. Subdomains are blocked too.
+var blockedDomains = []string{
+	"craftycontrol.com",
+	"google.com",
+	"ntp.org",
+	"modrinth.com",
+	"viaversion.com",
+	"papermc.ai",
+	"jitpack.io",
+	"gitlab.com",
+}
+
+func isBlocked(host string) bool {
+	for _, d := range blockedDomains {
+		if host == d || strings.HasSuffix(host, "."+d) {
+			return true
+		}
+	}
+	return false
+}
+
 func main() {
 	go func() { log.Fatal(serveDNS()) }()
 	log.Fatal(serveRelay())
@@ -59,6 +81,11 @@ func handleConn(client net.Conn) {
 		return
 	}
 	client.SetReadDeadline(time.Time{})
+
+	if isBlocked(host) {
+		log.Printf("block %s: explicit denylist", host)
+		return
+	}
 
 	upstream, err := connectViaSquid(host)
 	if err != nil {

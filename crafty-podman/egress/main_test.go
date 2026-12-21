@@ -45,6 +45,24 @@ func TestValidHost(t *testing.T) {
 	}
 }
 
+func TestIsBlocked(t *testing.T) {
+	for _, h := range []string{"craftycontrol.com", "www.craftycontrol.com", "a.b.craftycontrol.com"} {
+		if !isBlocked(h) {
+			t.Errorf("isBlocked(%q) = false, want true", h)
+		}
+	}
+	for _, h := range []string{"google.com", "www.google.com", "pool.ntp.org", "cdn.modrinth.com", "repo.viaversion.com", "api.papermc.ai", "jitpack.io", "gitlab.com", "registry.gitlab.com"} {
+		if !isBlocked(h) {
+			t.Errorf("isBlocked(%q) = false, want true", h)
+		}
+	}
+	for _, h := range []string{"notcraftycontrol.com", "craftycontrol.com.evil.org", "launcher.mojang.com", "notgoogle.com"} {
+		if isBlocked(h) {
+			t.Errorf("isBlocked(%q) = true, want false", h)
+		}
+	}
+}
+
 func TestAnswerQueryA(t *testing.T) {
 	q := buildQuery(0x1234, 1)
 	resp, name, err := answerQuery(q)
