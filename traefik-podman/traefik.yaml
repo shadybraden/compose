@@ -41,7 +41,7 @@ providers:
     endpoint: "tcp://socket-proxy:2375"  # socket-proxy-podman, read-only
     exposedByDefault: false
   file:
-    filename: /etc/traefik/config.yaml # example provided gives A+ rating https://www.ssllabs.com/ssltest/
+    filename: /etc/traefik/config.yaml
 experimental:
   plugins:
     bouncer:  # CrowdSec bouncer. Traefik downloads it at startup from plugins.traefik.io (allowed through squid)
