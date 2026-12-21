@@ -1,4 +1,4 @@
-FROM amneziavpn/amneziawg-go:3.1.20261116
+FROM amneziavpn/amneziawg-go:3.1.20261221
 
 LABEL maintainer="AmneziaVPN"
 
