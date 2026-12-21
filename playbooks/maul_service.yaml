@@ -102,6 +102,7 @@
         src: "{{ service_dir }}/"
         dest: "{{ remote_dir }}/"
         mode: preserve
+      register: service_files
 
     - name: Look up the public IP from the runner
       ansible.builtin.uri:
@@ -232,7 +233,7 @@
       when: bluegreen
 
     - name: Deploy with podman compose
-      ansible.builtin.shell: XDG_RUNTIME_DIR=/run/user/$(id -u) podman compose -f {{ remote_dir }}/compose.yaml up -d
+      ansible.builtin.shell: XDG_RUNTIME_DIR=/run/user/$(id -u) podman compose -f {{ remote_dir }}/compose.yaml up -d{{ ' --force-recreate' if service_files.changed and service not in ['grafana-podman', 'homepage-podman'] else '' }}
       when: not bluegreen
 
     - name: Deploy blue/green
