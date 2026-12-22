@@ -61,7 +61,7 @@ services:
       - /tmp:size=16m,mode=1777
 
   grafana:
-    image: grafana/grafana:13.4.0
+    image: grafana/grafana:13.4.1
     container_name: grafana
     depends_on:
       - loki
