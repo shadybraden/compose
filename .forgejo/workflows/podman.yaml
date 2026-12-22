@@ -22,7 +22,7 @@ jobs:
     runs-on: tools_container
     steps:
       - name: Checkout
-        uses: actions/checkout@v7.0.1
+        uses: https://git.holmlab.org/shady/checkout@v7.0.1
 
       - name: Set up SSH
         run: |

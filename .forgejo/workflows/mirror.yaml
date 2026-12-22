@@ -14,7 +14,7 @@ jobs:
       mirrors: ${{ steps.find.outputs.mirrors }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v7.0.1
+        uses: https://git.holmlab.org/shady/checkout@v7.0.1
 
       - name: List mirror folders
         id: find
@@ -40,7 +40,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v7.0.1
+        uses: https://git.holmlab.org/shady/checkout@v7.0.1
 
       - name: Read upstream image
         id: image

@@ -63,7 +63,7 @@ jobs:
       MAUL_SERVICES: "baystatemscom socket-proxy-podman chhoto-url crowdsec traefik-podman tinyauth-podman homepage-podman dozzle-podman s8dicom shadybradencom sistersnsonscom mealie-podman jetlag immich-podman immich_kiosk-podman umami crafty-podman jellyfin-podman trek-podman weather filebrowser-podman nextcloud-mcc fluxer forgejo-podman grafana-podman haproxy-podman ntfy-podman protomaps beszel-podman beszel-agent-podman error-pages-podman"
     steps:
       - name: Checkout
-        uses: actions/checkout@v7.0.1
+        uses: https://git.holmlab.org/shady/checkout@v7.0.1
         with:
           fetch-depth: 0
 
@@ -90,7 +90,7 @@ jobs:
     runs-on: tools_container
     steps:
       - name: Checkout
-        uses: actions/checkout@v7.0.1
+        uses: https://git.holmlab.org/shady/checkout@v7.0.1
 
       - name: Set up SSH
         run: |
@@ -124,7 +124,7 @@ jobs:
     runs-on: tools_container
     steps:
       - name: Checkout
-        uses: actions/checkout@v7.0.1
+        uses: https://git.holmlab.org/shady/checkout@v7.0.1
 
       - name: Set up SSH
         run: |
@@ -163,7 +163,7 @@ jobs:
     runs-on: tools_container
     steps:
       - name: Checkout
-        uses: actions/checkout@v7.0.1
+        uses: https://git.holmlab.org/shady/checkout@v7.0.1
 
       - name: Set up SSH
         run: |

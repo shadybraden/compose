@@ -13,7 +13,7 @@ jobs:
     runs-on: tools_container
 
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: https://git.holmlab.org/shady/checkout@v7.0.1
         with:
           fetch-depth: 0
 
