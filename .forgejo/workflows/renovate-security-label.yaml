@@ -28,8 +28,10 @@ jobs:
           trap 'rm -rf "$WORK"' EXIT
           API="https://git.holmlab.org/api/v1/repos/$REPO"
           AUTH="Authorization: token $TOKEN"
+          # Retry all failures: the runner's resolver can fail transiently ("Could not resolve host").
+          CURL=(curl -fsS --retry 5 --retry-all-errors --retry-delay 5)
 
-          curl -fsS "$API/issues/$PR_NUMBER" -H "$AUTH" > "$WORK/pr.json"
+          "${CURL[@]}" "$API/issues/$PR_NUMBER" -H "$AUTH" > "$WORK/pr.json"
           AUTHOR=$(jq -r '.user.login' "$WORK/pr.json")
           if [ "${AUTHOR,,}" != "${RENOVATE_USER,,}" ]; then
             echo "PR #$PR_NUMBER is by $AUTHOR, not $RENOVATE_USER. Skipping."
@@ -41,7 +43,7 @@ jobs:
             jq -r '.body // ""' "$WORK/pr.json"
             page=1
             while :; do
-              curl -fsS "$API/issues/$PR_NUMBER/comments?limit=50&page=$page" -H "$AUTH" > "$WORK/comments.json"
+              "${CURL[@]}" "$API/issues/$PR_NUMBER/comments?limit=50&page=$page" -H "$AUTH" > "$WORK/comments.json"
               n=$(jq 'length' "$WORK/comments.json")
               [ "$n" -eq 0 ] && break
               jq -r '.[].body // ""' "$WORK/comments.json"
@@ -62,14 +64,14 @@ jobs:
             exit 0
           fi
 
-          curl -fsS "$API/labels?limit=100" -H "$AUTH" > "$WORK/labels.json"
+          "${CURL[@]}" "$API/labels?limit=100" -H "$AUTH" > "$WORK/labels.json"
           LABEL_ID=$(jq -r '.[] | select(.name == "security") | .id' "$WORK/labels.json")
           if [ -z "$LABEL_ID" ]; then
             LABEL_ID=$(jq -n '{name: "security", color: "d73a4a", description: "Security-related update"}' \
-              | curl -fsS -X POST "$API/labels" -H "$AUTH" -H "Content-Type: application/json" --data-binary @- \
+              | "${CURL[@]}" -X POST "$API/labels" -H "$AUTH" -H "Content-Type: application/json" --data-binary @- \
               | jq -r '.id')
           fi
 
           jq -n --argjson id "$LABEL_ID" '{labels: [$id]}' \
-            | curl -fsS -X POST "$API/issues/$PR_NUMBER/labels" -H "$AUTH" -H "Content-Type: application/json" --data-binary @- > /dev/null
+            | "${CURL[@]}" -X POST "$API/issues/$PR_NUMBER/labels" -H "$AUTH" -H "Content-Type: application/json" --data-binary @- > /dev/null
           echo "Added security label to PR #$PR_NUMBER."
