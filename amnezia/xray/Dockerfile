@@ -3,7 +3,7 @@ FROM alpine:3.25.1
 LABEL maintainer="AmneziaVPN"
 
 # renovate: datasource=github-releases depName=XTLS/Xray-core
-ARG XRAY_RELEASE=v26.11.9
+ARG XRAY_RELEASE=v26.12.22
 
 RUN apk add --no-cache bash curl unzip iptables dumb-init \
   && curl -fL -o /tmp/xray.zip "https://github.com/XTLS/Xray-core/releases/download/${XRAY_RELEASE}/Xray-linux-64.zip" \
