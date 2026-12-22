@@ -9,7 +9,7 @@ services:
     networks:
       - intranet
     command: archlinux_en_all_maxi_2022-12.zim
-              *.zim
+      '*.zim'
     restart: unless-stopped
     labels:
       - "traefik.enable=true"
