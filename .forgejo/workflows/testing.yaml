@@ -1,0 +1,20 @@
+name: Podman Install and config
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.forgejo/workflows/testing.yaml'
+  workflow_dispatch:
+
+jobs:
+  testing:
+    runs-on: podman_tools_container
+    steps:
+      - name: Checkout
+        uses: https://git.holmlab.org/shady/checkout@v7.0.1
+
+      - name: Set up SSH
+        run: |
+          pwd
+          podman --version
