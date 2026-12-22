@@ -1,5 +1,5 @@
 ---
-name:
+name: kiwix
 services:
   kiwix-serve:
     image: ghcr.io/kiwix/kiwix-serve:4.0.0
