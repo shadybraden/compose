@@ -2,7 +2,7 @@
 name: audiobookshelf
 services:
   audiobookshelf:
-    image: ghcr.io/advplyr/audiobookshelf:3.0.0
+    image: ghcr.io/advplyr/audiobookshelf:3.0.1
     container_name: audiobookshelf
     volumes:
       - /data/audiobooks:/audiobooks:ro
