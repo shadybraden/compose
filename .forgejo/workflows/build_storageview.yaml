@@ -76,7 +76,7 @@ jobs:
           cd storageview/
           buildah --storage-driver vfs push \
             --all \
-            --creds "${{ secrets.REGISTRY_USERNAME }}:${{ secrets.REGISTRY_PASSWORD }}" \
+            --creds "shady:${{ secrets.REGISTRY_PASSWORD }}" \
             storageview:${{ steps.version.outputs.version }} \
             docker://git.holmlab.org/shady/storageview:${{ steps.version.outputs.version }}
 

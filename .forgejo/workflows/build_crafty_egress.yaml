@@ -74,7 +74,7 @@ jobs:
         run: |
           buildah --storage-driver vfs push \
             --all \
-            --creds "${{ secrets.REGISTRY_USERNAME }}:${{ secrets.REGISTRY_PASSWORD }}" \
+            --creds "shady:${{ secrets.REGISTRY_PASSWORD }}" \
             crafty-egress:${{ steps.version.outputs.version }} \
             docker://git.holmlab.org/shady/crafty-egress:${{ steps.version.outputs.version }}
 

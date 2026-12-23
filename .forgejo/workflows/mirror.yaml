@@ -86,7 +86,7 @@ jobs:
         run: |
           buildah --storage-driver vfs push \
             --all \
-            --creds "${{ secrets.REGISTRY_USERNAME }}:${{ secrets.REGISTRY_PASSWORD }}" \
+            --creds "shady:${{ secrets.REGISTRY_PASSWORD }}" \
             ${{ steps.image.outputs.source }} \
             docker://git.holmlab.org/shady/${{ matrix.mirror }}:${{ steps.image.outputs.tag }}
 

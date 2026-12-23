@@ -41,7 +41,7 @@ jobs:
         run: |
           buildah --storage-driver vfs push \
             --all \
-            --creds "${{ secrets.REGISTRY_USERNAME }}:${{ secrets.REGISTRY_PASSWORD }}" \
+            --creds "shady:${{ secrets.REGISTRY_PASSWORD }}" \
             squid:${{ steps.version.outputs.version }} \
             docker://git.holmlab.org/shady/squid:${{ steps.version.outputs.version }}
 
