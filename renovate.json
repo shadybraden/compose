@@ -346,6 +346,18 @@
     {
       "customType": "regex",
       "managerFilePatterns": [
+        "/(^|/)compose[^/]*\\.ya?ml$/"
+      ],
+      "matchStrings": [
+        "image:\\s*(?:docker\\.io/library/)?haproxy:(?<currentValue>\\d+\\.\\d+-alpine\\d+\\.\\d+)"
+      ],
+      "depNameTemplate": "haproxy",
+      "datasourceTemplate": "docker",
+      "versioningTemplate": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)-alpine(?<patch>\\d+)\\.(?<build>\\d+)$"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
         "/(^|/)compose[^/]*\\.ya?ml$/",
         "/^mirrors\\/.+\\.ya?ml$/"
       ],
