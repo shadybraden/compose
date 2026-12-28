@@ -15,6 +15,8 @@ services:
       - ${DNS_SERVER1}
       - ${DNS_SERVER2}
     privileged: 'true'
+    volumes:
+      - /data/config_storage/forgejo-action/build-cache:/build-cache
 
   runner:
     image: 'data.forgejo.org/forgejo/runner:13.3.0'
