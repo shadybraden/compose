@@ -2,7 +2,7 @@
 name: renovate
 services:
   renovate:
-    image: renovate/renovate:45.56.0
+    image: renovate/renovate:45.57.0
     container_name: renovate
     environment:
       - LOG_LEVEL=INFO
