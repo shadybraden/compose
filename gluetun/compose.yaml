@@ -20,10 +20,10 @@ services:
       - DOT=off
       - HTTPPROXY=on
     ports:
+      - '0.0.0.0:${TORRENTING_PORT}:${TORRENTING_PORT}'  # qbit torrenting port
       - '0.0.0.0:8388:8388/tcp'  # Shadowsocks
       - '0.0.0.0:8888:8888/tcp'  # HTTP proxy
       - '0.0.0.0:8388:8388/udp'  # Shadowsocks
-      - '0.0.0.0:${TORRENTING_PORT}:${TORRENTING_PORT}'  # qbit torrenting port
     networks:
       - gluetun_net
       - intranet
