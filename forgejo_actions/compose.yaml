@@ -17,6 +17,7 @@ services:
     privileged: 'true'
     volumes:
       - /data/config_storage/forgejo-action/build-cache:/build-cache
+      - /data/config_storage/forgejo-action/docker:/var/lib/docker
 
   runner:
     image: 'data.forgejo.org/forgejo/runner:13.3.0'
